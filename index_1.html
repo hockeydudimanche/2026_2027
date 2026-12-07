@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0F2236">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Hockey du dimanche 2026-27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ice:#EEF4F8; --board:#FFFFFF; --ink:#0F2236; --muted:#5B6F82;
+  --line:#C9D7E2; --red:#C8102E; --redbg:#FBE4E7; --blue:#1B4FA0; --good:#1C7C54; --goodbg:#E2F2EA;
+  --warn:#9A5B00; --warnbg:#FBEFD9; --opt:#4C8A1E; --optbg:#E6F2DA;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ice:#0E1822; --board:#16232F; --ink:#E8F0F6; --muted:#93A6B7;
+    --line:#2A3B4B; --red:#EF4A5E; --redbg:#3A1820; --blue:#6E9BE6; --good:#5CC99A; --goodbg:#163428;
+    --warn:#E8AE55; --warnbg:#3A2C14; --opt:#9ACD63; --optbg:#22331A; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ice:#0E1822; --board:#16232F; --ink:#E8F0F6; --muted:#93A6B7;
+  --line:#2A3B4B; --red:#EF4A5E; --redbg:#3A1820; --blue:#6E9BE6; --good:#5CC99A; --goodbg:#163428;
+  --warn:#E8AE55; --warnbg:#3A2C14; --opt:#9ACD63; --optbg:#22331A; color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 60px)}
+body{margin:0;background:var(--ice);color:var(--ink);font:400 16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ice)}
+main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+
+header{border-bottom:3px solid var(--red);padding-bottom:16px;margin-bottom:9px;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;background:var(--blue)}
+h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:0;letter-spacing:.01em}
+.season{display:inline-block;margin-top:8px;font:600 1rem/1 "Barlow Condensed",sans-serif;color:#fff;background:var(--blue);padding:5px 10px;border-radius:6px}
+.sub{color:var(--muted);margin:8px 0 0}
+
+.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ice);display:flex;gap:8px;padding:18px 0 12px;margin-bottom:8px}
+.tabs button{flex:1;font:600 1.05rem "Barlow Condensed",sans-serif;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--board);color:var(--ink);cursor:pointer;min-height:44px}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--ice);border-color:var(--ink)}
+[hidden]{display:none!important}
+
+.score{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:24px}
+.score div{background:var(--board);padding:12px 10px;text-align:center}
+.score b{display:block;font:800 1.9rem/1.1 "Barlow Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums}
+.score span{font-size:.85rem;color:var(--muted)}
+.score .in b{color:var(--good)} .score .due b{color:var(--red)}
+
+.player{background:var(--board);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.player.paid{border-left-color:var(--good)}
+.player.owing{border-left-color:var(--red)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.name{font:600 1.35rem/1.2 "Barlow Condensed",sans-serif}
+.me{font:500 .8rem Barlow,sans-serif;color:var(--muted);margin-left:6px}
+.status{font-size:.85rem;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.status.ok{background:var(--goodbg);color:var(--good)}
+.status.no{background:var(--warnbg);color:var(--warn)}
+.status.none{color:var(--muted)}
+
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:500 .95rem Barlow,sans-serif;background:transparent;color:var(--ink);border:0;padding:9px 12px;cursor:pointer;min-height:40px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--blue);color:#fff}
+.seg button:disabled{cursor:default}
+.seg button:disabled:not([aria-pressed="true"]){opacity:.35}
+.paybtn{font:600 .95rem Barlow,sans-serif;border:1px solid var(--good);color:var(--good);background:transparent;border-radius:8px;padding:9px 14px;min-height:40px;cursor:pointer}
+.paybtn[aria-pressed="true"]{background:var(--good);color:#fff}
+.paybtn:disabled{opacity:.4;cursor:default}
+.paydate{margin-top:10px;font-size:.95rem;font-weight:600;color:var(--good)}
+.confirm{margin-top:12px;padding:12px;border-radius:8px;background:var(--redbg);color:var(--red);font-weight:600;font-size:.95rem}
+.cbtns{display:flex;gap:8px;margin-top:10px}
+.cbtn{flex:1;font:600 .95rem Barlow,sans-serif;min-height:42px;border-radius:8px;border:1px solid var(--red);background:var(--board);color:var(--red);cursor:pointer}
+.cbtn.yes{background:var(--red);color:#fff}
+.reason{margin-top:12px;padding:12px;border-radius:8px;background:var(--ice);border:1px solid var(--line);font-weight:600;font-size:.95rem;display:flex;flex-direction:column;gap:8px}
+.reason select,.reason input,.reason textarea{font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--board);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px;width:100%}
+.reason textarea{resize:vertical;line-height:1.4}
+.reason .cbtns{margin-top:2px}
+.rchips{display:flex;flex-wrap:wrap;gap:6px}
+.rchip{font:500 .9rem Barlow,sans-serif;border:1px solid var(--line);background:var(--board);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
+.rchip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.subs{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.subhead{font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+.subs .chips{margin-bottom:8px}
+.chip.sub{border-color:var(--blue);color:var(--blue)}
+.subadd{display:flex;gap:8px}
+.subadd input{flex:1;min-width:0;font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--ice);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
+.addbtn{font:600 .95rem Barlow,sans-serif;border:1px solid var(--blue);color:var(--blue);background:transparent;border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+
+.games{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font-size:.95rem;color:var(--muted)}
+.games strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.low{color:var(--red)!important}
+
+/* Calendrier */
+.next{background:var(--ink);color:var(--ice);border-radius:10px;padding:16px;margin-bottom:20px}
+.next small{opacity:.75;font-size:.9rem}
+.next .d{font:800 2rem/1.1 "Barlow Condensed",Impact,sans-serif;margin:2px 0 6px}
+.next .p{font-size:.95rem}
+.hint{color:var(--muted);font-size:.9rem;margin:0 0 16px}
+.month{font:600 1.15rem "Barlow Condensed",sans-serif;color:var(--muted);margin:22px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.game{background:var(--board);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.game.past{opacity:.6}
+.game.isnext{border:2px solid var(--blue)}
+.game.opt{border-left:5px solid var(--opt)}
+.ghead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.gdate{font:600 1.25rem/1.2 "Barlow Condensed",sans-serif}
+.gnum{font-size:.85rem;color:var(--muted)}
+.gcount{font-size:.85rem;font-weight:600;color:var(--good)}
+.gcount.short{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 .9rem Barlow,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 12px;min-height:38px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--redbg);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.optrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:.9rem;color:var(--opt);font-weight:600}
+.optbtn{font:600 .85rem Barlow,sans-serif;border:1px solid var(--opt);color:var(--opt);background:transparent;border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer}
+.optbtn[aria-pressed="true"]{background:var(--opt);color:#fff}
+
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;color:var(--muted);font-size:.85rem;gap:12px}
+
+.sync{font-size:.85rem;color:var(--muted);margin:10px 0 0}
+.sync.bad{color:var(--red);font-weight:600}
+.planlbl{font-size:.95rem;color:var(--muted)}
+.planlbl strong{color:var(--ink)}
+.optstate{font-size:.85rem}
+.panel{background:var(--board);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0}
+.panel h2{font:600 1.35rem/1.2 "Barlow Condensed",sans-serif;margin:0 0 8px}
+.panel p{margin:0 0 12px;color:var(--muted)}
+.field{width:100%;font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--ice);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px;margin-bottom:10px}
+.btn{font:600 1rem Barlow,sans-serif;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--blue)}
+.whos{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.whos .btn{text-align:left;background:var(--board);color:var(--ink);border-color:var(--line)}
+.msg{font-size:.9rem;color:var(--red);font-weight:600;min-height:1.2em;margin:0}
+.foot{flex-direction:column;align-items:flex-start}
+.foot .links{display:flex;flex-wrap:wrap;gap:6px 16px}
+.link{background:none;border:0;color:var(--blue);font:500 .9rem Barlow,sans-serif;cursor:pointer;text-decoration:underline;padding:6px 0}
+.adminbox{width:100%}
+.adminbox .panel{margin:8px 0 0}
+.logrow{background:var(--board);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.logrow .when{font-size:.8rem;color:var(--muted)}
+.logrow .who{font-weight:600}
+.logday{font:600 1.05rem "Barlow Condensed",sans-serif;color:var(--muted);margin:18px 0 6px}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Hockey du dimanche</h1>
+    <span class="season">Saison 2026-27</span>
+    <p class="sync" id="sync" aria-live="polite"></p>
+  </header>
+
+  <section id="setup" hidden>
+    <div class="panel">
+      <h2>Connexion à la feuille Google</h2>
+      <p>Colle l’adresse de synchronisation (elle se termine par /exec). Si tu es un joueur, demande plutôt le lien à Eric.</p>
+      <input class="field" id="setupUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+      <p class="msg" id="setupMsg"></p>
+      <button class="btn" id="setupGo">Connecter</button>
+    </div>
+  </section>
+
+  <section id="whoami" hidden>
+    <div class="panel">
+      <h2>Qui es-tu ?</h2>
+      <p>Ton nom sert seulement à savoir qui a fait chaque changement.</p>
+      <div class="whos" id="whoList"></div>
+      <input class="field" id="whoOther" type="text" maxlength="40" placeholder="Autre nom (ex. un remplaçant)">
+      <button class="btn ghost" id="whoOtherGo">Continuer avec ce nom</button>
+    </div>
+  </section>
+
+  <div id="app" hidden>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="t-calendrier" data-tab="calendrier" aria-selected="true">Calendrier</button>
+    <button role="tab" id="t-paiements" data-tab="paiements" aria-selected="false">Paiements</button>
+    <button role="tab" id="t-archives" data-tab="archives" aria-selected="false">Archives</button>
+    <button role="tab" id="t-log" data-tab="log" aria-selected="false" hidden>Log</button>
+  </nav>
+
+  <section id="paiements" hidden>
+    <p class="sub" style="margin:0 0 14px">10 games pour 120 $ ou 20 games pour 240 $</p>
+    <div class="score" aria-label="Résumé">
+      <div class="in"><b id="sIn">0 $</b><span>Encaissé</span></div>
+      <div class="due"><b id="sDue">0 $</b><span>À recevoir</span></div>
+      <div><b id="sPaid">0/5</b><span>Joueurs payés</span></div>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <section id="calendrier">
+    <div class="next" id="next"></div>
+    <p class="hint">Touche le nom d’un joueur pour le marquer absent. Pour le remettre présent, touche-le de nouveau et confirme.</p>
+    <div id="cal"></div>
+  </section>
+
+  <section id="archives" hidden>
+    <p class="hint">Les matchs passés, du plus ancien au plus récent.</p>
+    <div id="arch"></div>
+  </section>
+
+  <section id="log" hidden>
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <p class="hint" style="margin:0">Les 500 derniers changements, du plus récent au plus ancien.</p>
+      <button class="btn ghost" id="logRefresh">Actualiser</button>
+    </div>
+    <div id="logList"></div>
+  </section>
+
+  <div class="foot">
+    <span id="meLine"></span>
+    <div class="links">
+      <button class="link" id="changeWho">Changer de nom</button>
+      <button class="link" id="adminToggle"></button>
+    </div>
+    <div class="adminbox" id="adminBox"></div>
+  </div>
+  </div>
+</main>
+
+<script>
+// ===== Logique commune (page + script Google) =====
+var NB_JOUEURS = 5;
+function blankData(){
+  var players = [];
+  for(var k=0;k<NB_JOUEURS;k++) players.push({plan:0, paid:false, paidDate:null});
+  return {players:players, cal:{absent:{}, reasons:{}, subs:{}, confirmed:{}}};
+}
+function applyOp(D, op, isAdmin){
+  var okDate = function(s){ return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s); };
+  var okI = function(i){ return typeof i === "number" && i % 1 === 0 && i >= 0 && i < NB_JOUEURS; };
+  if(!D.players) D.players = blankData().players;
+  if(!D.cal) D.cal = blankData().cal;
+  var c = D.cal;
+  ["absent","reasons","subs","confirmed"].forEach(function(k){ if(!c[k]) c[k] = {}; });
+  op = op || {};
+  var adminOnly = {confirm:1, plan:1, pay:1, unpay:1, "import":1};
+  if(adminOnly[op.type] && !isAdmin) return "Seul l’administrateur peut faire ce changement.";
+  switch(op.type){
+    case "absent":
+      if(!okDate(op.date) || !okI(op.i)) return "Données invalides.";
+      c.absent[op.date] = (c.absent[op.date] || []).filter(function(x){ return x !== op.i; }).concat([op.i]);
+      c.reasons[op.date] = c.reasons[op.date] || {};
+      if(op.reason) c.reasons[op.date][op.i] = String(op.reason).slice(0,150);
+      else delete c.reasons[op.date][op.i];
+      return null;
+    case "present":
+      if(!okDate(op.date) || !okI(op.i)) return "Données invalides.";
+      c.absent[op.date] = (c.absent[op.date] || []).filter(function(x){ return x !== op.i; });
+      if(c.reasons[op.date]) delete c.reasons[op.date][op.i];
+      return null;
+    case "subAdd":
+      var name = String(op.name || "").trim().slice(0,40);
+      if(!okDate(op.date) || !name) return "Données invalides.";
+      c.subs[op.date] = (c.subs[op.date] || []).concat([name]);
+      return null;
+    case "subDel":
+      if(!okDate(op.date)) return "Données invalides.";
+      var list = c.subs[op.date] || [];
+      var idx = list.indexOf(op.name);
+      if(idx < 0) return null;
+      list.splice(idx, 1);
+      c.subs[op.date] = list;
+      return null;
+    case "confirm":
+      if(!okDate(op.date)) return "Données invalides.";
+      c.confirmed[op.date] = !!op.val;
+      return null;
+    case "plan":
+      if(!okI(op.i) || [0,10,20].indexOf(op.plan) < 0) return "Données invalides.";
+      if(D.players[op.i].paid) return "Ce joueur a déjà payé. Annule le paiement avant de changer le forfait.";
+      D.players[op.i].plan = op.plan;
+      return null;
+    case "pay":
+      if(!okI(op.i) || !okDate(op.day)) return "Données invalides.";
+      if(!D.players[op.i].plan) return "Choisis d’abord un forfait.";
+      D.players[op.i].paid = true; D.players[op.i].paidDate = op.day;
+      return null;
+    case "unpay":
+      if(!okI(op.i)) return "Données invalides.";
+      D.players[op.i].paid = false; D.players[op.i].paidDate = null;
+      return null;
+    case "import":
+      var src = op.data || {};
+      if(!src.players || src.players.length !== NB_JOUEURS || !src.cal) return "Données invalides.";
+      D.players = src.players.map(function(p){ return {plan:[10,20].indexOf(p.plan)>=0 ? p.plan : 0, paid:!!p.paid, paidDate:okDate(p.paidDate) ? p.paidDate : null}; });
+      D.cal = {absent:src.cal.absent || {}, reasons:src.cal.reasons || {}, subs:src.cal.subs || {}, confirmed:src.cal.confirmed || {}};
+      return null;
+  }
+  return "Action inconnue.";
+}
+// ===== Fin de la logique commune =====
+
+
+const PLAYERS = ["Nicolas Sénéchal","Nicolas Désy","Jonathan Lévesque","Simon Fleury","Eric Marchand"];
+const SHORT = ["Nicolas S.","Nicolas D.","Jonathan","Simon","Eric"];
+const ORDER = PLAYERS.map((n,i)=>i).filter(i=>i!==4).sort((a,b)=>PLAYERS[a].localeCompare(PLAYERS[b],"fr-CA")).concat(4);
+const PRICES = {10:120, 20:240};
+const TIME = "21 h 30";
+const REASONS = ["Travail","Malade","Blessé","Famille","Vacances","Autre"];
+const GAMES = [
+  ["2026-10-25",0],
+  ["2026-11-01",0],["2026-11-08",0],["2026-11-15",0],["2026-11-22",0],["2026-11-29",0],
+  ["2026-12-06",0],["2026-12-13",0],
+  ["2027-01-10",0],["2027-01-17",0],["2027-01-24",0],["2027-01-31",0],
+  ["2027-02-07",0],["2027-02-21",0],["2027-02-28",0],
+  ["2027-03-07",0],["2027-03-14",0],["2027-03-21",0],["2027-03-28",0],
+  ["2027-04-04",0],
+  ["2027-04-11",1],["2027-04-18",1],["2027-04-25",1],["2027-05-02",1]
+];
+const REG_TOTAL = GAMES.filter(g=>!g[1]).length;
+
+// Stockage local (réglages de cet appareil + copie des données)
+const K = {url:"hockey-sync-url", who:"hockey-who", code:"hockey-admin-code", cache:"hockey-cache", imported:"hockey-imported",
+           oldPlayers:"hockey-dimanche-v1", oldCal:"hockey-dimanche-cal-2026-27"};
+const ls = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+let D = (() => { try{ const c = JSON.parse(ls.get(K.cache)); if(c && c.players) return c; }catch(e){} return blankData(); })();
+let pendingUnpay = -1, pendingPresent = null, pendingSub = null, pendingAbsent = null;
+let saving = 0, deferred = false, lastSync = null, offline = false;
+let adminOpen = null; // null | "login" | "panel"
+let importArmed = false;
+
+const syncUrl = () => ls.get(K.url);
+const who = () => ls.get(K.who);
+const adminCode = () => ls.get(K.code);
+const isAdmin = () => !!adminCode();
+
+const money = n => n.toLocaleString("fr-CA") + " $";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function todayStr(){ const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function toDate(s){ const [y,m,d] = s.split("-").map(Number); return new Date(y,m-1,d); }
+function dayMonth(d){ return (d.getDate()===1 ? "1er" : d.getDate()) + " " + d.toLocaleDateString("fr-CA",{month:"long"}); }
+function fmtDate(s){ const d = toDate(s); const wd = d.toLocaleDateString("fr-CA",{weekday:"long"}); return wd.charAt(0).toUpperCase() + wd.slice(1) + " - " + dayMonth(d); }
+function fmtMonth(s){ const t = toDate(s).toLocaleDateString("fr-CA",{month:"long",year:"numeric"}); return t.charAt(0).toUpperCase()+t.slice(1); }
+function fmtTime(d){ return d.getHours() + " h " + String(d.getMinutes()).padStart(2,"0"); }
+
+const cal = () => D.cal;
+const reasonOf = (date,i) => ((cal().reasons||{})[date] || {})[i] || "";
+const isAbsentP = (date,i) => (cal().absent[date]||[]).includes(i);
+const counts = g => !g[1] || cal().confirmed[g[0]];
+
+function stats(i){
+  const t = todayStr();
+  let played = 0, absences = 0;
+  GAMES.forEach(g => {
+    if(!counts(g) || g[0] > t) return;
+    if(isAbsentP(g[0],i)) absences++; else played++;
+  });
+  return {played, absences};
+}
+
+/* ---------- Affichage ---------- */
+function renderPay(){
+  const admin = isAdmin();
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+  let inc = 0, due = 0, paidCount = 0;
+  ORDER.forEach(i => {
+    const p = D.players[i];
+    const name = PLAYERS[i];
+    const price = PRICES[p.plan] || 0;
+    if(p.plan){ if(p.paid){ inc += price; paidCount++; } else { due += price; } }
+    const el = document.createElement("article");
+    el.className = "player " + (p.plan ? (p.paid ? "paid" : "owing") : "");
+    let status;
+    if(!p.plan) status = '<span class="status none">Aucun forfait</span>';
+    else if(p.paid) status = `<span class="status ok">Payé ${money(price)}</span>`;
+    else status = `<span class="status no">Doit ${money(price)}</span>`;
+    const s = stats(i);
+    let gamesRow = "";
+    const paidRow = (p.plan && p.paid && p.paidDate) ? `<div class="paydate">Payé le ${dayMonth(toDate(p.paidDate))} ${toDate(p.paidDate).getFullYear()}</div>` : "";
+    if(p.plan){
+      const left = p.plan - s.played;
+      gamesRow = `<div class="games">Games joués : <strong>${s.played}/${p.plan}</strong>, ${left >= 0
+        ? `il en reste <strong class="${left<=2?'low':''}">${left}</strong>`
+        : `<strong class="low">${-left} de plus que son forfait</strong>`}. Absences : <strong>${s.absences}</strong></div>`;
+    }
+    const controls = admin ? `
+      <div class="row">
+        <div class="seg" role="group" aria-label="Forfait de ${name}">
+          <button data-i="${i}" data-plan="0" aria-pressed="${p.plan===0}" ${p.paid?'disabled':''}>Aucun</button>
+          <button data-i="${i}" data-plan="10" aria-pressed="${p.plan===10}" ${p.paid?'disabled':''}>10 games</button>
+          <button data-i="${i}" data-plan="20" aria-pressed="${p.plan===20}" ${p.paid?'disabled':''}>20 games</button>
+        </div>
+        <button class="paybtn" data-i="${i}" data-act="pay" aria-pressed="${!!p.paid}" ${p.plan?'':'disabled'}>${p.paid ? "✓ Payé" : "Marquer payé"}</button>
+      </div>` : `<div class="planlbl">Forfait : <strong>${p.plan ? p.plan + " games" : "aucun"}</strong></div>`;
+    el.innerHTML = `
+      <div class="top">
+        <span class="name">${name}${who()===name ? '<span class="me">(moi)</span>' : ''}</span>
+        ${status}
+      </div>
+      ${controls}
+      ${paidRow}${admin && pendingUnpay===i ? `<div class="confirm"><span>Annuler le paiement de ${name} ?</span><div class="cbtns"><button class="cbtn yes" data-i="${i}" data-act="unpay-yes">Oui, annuler</button><button class="cbtn" data-i="${i}" data-act="unpay-no">Non</button></div></div>` : ""}${gamesRow}`;
+    list.appendChild(el);
+  });
+  document.getElementById("sIn").textContent = money(inc);
+  document.getElementById("sDue").textContent = money(due);
+  document.getElementById("sPaid").textContent = `${paidCount}/${PLAYERS.length}`;
+}
+
+function renderCal(){
+  const admin = isAdmin();
+  const c = cal();
+  const t = todayStr();
+  const nextIdx = GAMES.findIndex(g => g[0] >= t);
+  const nextEl = document.getElementById("next");
+  if(nextIdx >= 0){
+    const g = GAMES[nextIdx];
+    const abs = c.absent[g[0]] || [];
+    const subs = c.subs[g[0]] || [];
+    const pres = PLAYERS.length - abs.length;
+    nextEl.innerHTML = `<small>Prochain match${g[0]===t ? " (aujourd’hui)" : ""}</small>
+      <div class="d">${fmtDate(g[0])}<br>${TIME}</div>
+      <div class="p">${pres} présent${pres>1?"s":""} sur ${PLAYERS.length}${abs.length ? ". Absent" + (abs.length>1?"s":"") + " : " + ORDER.filter(i=>abs.includes(i)).map(i=>SHORT[i] + (reasonOf(g[0],i) ? ` (${esc(reasonOf(g[0],i))})` : "")).join(", ") : ""}${subs.length ? ". Remplaçant" + (subs.length>1?"s":"") + " : " + subs.map(esc).join(", ") : ""}</div>`;
+  } else {
+    nextEl.innerHTML = `<small>Saison terminée</small><div class="d">Bon été!</div>`;
+  }
+
+  const wrap = document.getElementById("cal");
+  const arch = document.getElementById("arch");
+  wrap.innerHTML = ""; arch.innerHTML = "";
+  let regNum = 0;
+  const upEls = [], pastEls = [];
+  GAMES.forEach((g, gi) => {
+    const [date, opt] = g;
+    if(!opt) regNum++;
+    const abs = c.absent[date] || [];
+    const pres = PLAYERS.length - abs.length;
+    const subs = c.subs[date] || [];
+    const el = document.createElement("article");
+    el.className = "game" + (gi===nextIdx ? " isnext" : "") + (opt ? " opt" : "");
+    const optRow = opt ? `<div class="optrow"><span>Partie en option</span>${admin
+      ? `<button class="optbtn" data-date="${date}" data-act="confirm" aria-pressed="${!!c.confirmed[date]}">${c.confirmed[date] ? "✓ Confirmée" : "Confirmer"}</button>`
+      : `<span class="optstate">${c.confirmed[date] ? "✓ Confirmée" : "Pas encore confirmée"}</span>`}</div>` : "";
+    el.innerHTML = `
+      ${optRow}
+      <div class="ghead">
+        <span><span class="gdate">${fmtDate(date)}, ${TIME}</span> <span class="gnum">${opt ? "" : `match ${regNum}/${REG_TOTAL}`}</span></span>
+        <span class="gcount ${pres+subs.length<PLAYERS.length?'short':''}">${pres}/${PLAYERS.length} présents${subs.length ? ` + ${subs.length} rempl.` : ""}</span>
+      </div>
+      <div class="chips">
+        ${ORDER.map(i=>`<button class="chip" data-date="${date}" data-p="${i}" aria-pressed="${abs.includes(i)}" aria-label="${PLAYERS[i]} ${abs.includes(i)?'absent':'présent'} le ${fmtDate(date)}">${SHORT[i]}</button>`).join("")}
+      </div>${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${PLAYERS[pendingAbsent.i]}</span><div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonOf(date,pendingPresent.i) ? `Raison : ${esc(reasonOf(date,pendingPresent.i))}<br>` : ""}Remettre ${PLAYERS[pendingPresent.i]} présent ?</span><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
+      <div class="subs">
+        <div class="subhead">Remplaçants</div>
+        ${subs.length ? `<div class="chips">${subs.map((n,k)=>`<button class="chip sub" data-date="${date}" data-act="sub-ask" data-k="${k}">${esc(n)}</button>`).join("")}</div>` : ""}
+        ${pendingSub && pendingSub.date===date && subs[pendingSub.k]!==undefined ? `<div class="confirm"><span>Retirer ${esc(subs[pendingSub.k])} ?</span><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="sub-yes">Oui, retirer</button><button class="cbtn" data-date="${date}" data-act="sub-no">Non</button></div></div>` : ""}
+        <div class="subadd"><input type="text" placeholder="Nom du remplaçant" maxlength="40" data-date="${date}" aria-label="Ajouter un remplaçant le ${fmtDate(date)}"><button class="addbtn" data-date="${date}" data-act="sub-add">Ajouter</button></div>
+      </div>`;
+    (date < t ? pastEls : upEls).push([date, el]);
+  });
+  const fill = (box, items) => {
+    let cm = "";
+    items.forEach(([date, el]) => {
+      const m = date.slice(0,7);
+      if(m !== cm){ cm = m; const h = document.createElement("h2"); h.className = "month"; h.textContent = fmtMonth(date); box.appendChild(h); }
+      box.appendChild(el);
+    });
+  };
+  fill(wrap, upEls);
+  fill(arch, pastEls);
+  if(!pastEls.length) arch.innerHTML = '<p class="hint">Aucun match passé pour le moment.</p>';
+}
+
+function renderFoot(){
+  document.getElementById("meLine").textContent = `Connecté en tant que ${who()}${isAdmin() ? " (administrateur)" : ""}.`;
+  document.getElementById("adminToggle").textContent = isAdmin() ? (adminOpen ? "Fermer les options admin" : "Options admin") : "Mode administrateur";
+  document.getElementById("t-log").hidden = !isAdmin();
+  const box = document.getElementById("adminBox");
+  if(adminOpen === "login" && !isAdmin()){
+    box.innerHTML = `<div class="panel"><h2>Mode administrateur</h2>
+      <input class="field" id="codeIn" type="password" autocomplete="off" placeholder="Code administrateur">
+      <p class="msg" id="codeMsg"></p>
+      <button class="btn" id="codeGo">Valider</button></div>`;
+  } else if(adminOpen === "panel" && isAdmin()){
+    const hasOld = !!ls.get(K.oldPlayers) && !ls.get(K.imported);
+    const share = location.origin + location.pathname + "?s=" + encodeURIComponent(syncUrl());
+    box.innerHTML = `<div class="panel"><h2>Lien pour les joueurs</h2>
+      <p>Envoie ce lien aux joueurs. En l’ouvrant, leur téléphone se connecte automatiquement à la feuille.</p>
+      <input class="field" id="shareLink" readonly value="${esc(share)}">
+      <button class="btn" id="copyLink">Copier le lien</button> <span class="hint" id="copyMsg"></span></div>
+      ${hasOld ? `<div class="panel"><h2>Anciennes données de cet appareil</h2>
+      <p>Cet appareil contient des paiements et absences entrés avant la synchronisation. Tu peux les envoyer dans la feuille. Attention : ça remplace ce qui s’y trouve déjà.</p>
+      <button class="btn" id="importGo">${importArmed ? "Toucher encore pour confirmer" : "Envoyer ces données"}</button></div>` : ""}
+      <div class="panel"><button class="link" id="adminOut">Quitter le mode administrateur sur cet appareil</button></div>`;
+  } else {
+    box.innerHTML = "";
+  }
+}
+
+function render(){
+  try { renderPay(); renderCal(); renderFoot(); renderSync(); }
+  catch(err){ showErr(err); }
+}
+function renderSync(msg, bad){
+  const el = document.getElementById("sync");
+  if(msg){ el.textContent = msg; el.className = "sync" + (bad ? " bad" : ""); return; }
+  if(saving) { el.textContent = "Enregistrement…"; el.className = "sync"; return; }
+  if(offline){ el.textContent = "Pas de connexion. Les données affichées peuvent être en retard."; el.className = "sync bad"; return; }
+  el.textContent = lastSync ? `À jour (${fmtTime(lastSync)})` : "Connexion…";
+  el.className = "sync";
+}
+function showErr(err){
+  let box = document.getElementById("errbox");
+  if(!box){ box = document.createElement("div"); box.id = "errbox"; box.style.cssText = "background:#C8102E;color:#fff;padding:10px 12px;border-radius:8px;margin:0 0 12px;font-size:.9rem"; document.querySelector("main").prepend(box); }
+  box.textContent = "Erreur : " + (err && err.message ? err.message : err) + ". Fais une capture d’écran et envoie-la à Claude.";
+}
+window.addEventListener("error", e => showErr(e.error || e.message));
+
+/* ---------- Synchronisation ---------- */
+function setData(d){
+  if(!d || !d.players) return;
+  D = d;
+  ls.set(K.cache, JSON.stringify(D));
+}
+function busyTyping(){
+  const a = document.activeElement;
+  return !!pendingAbsent || (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA"));
+}
+async function refresh(){
+  if(!syncUrl() || saving) return;
+  try{
+    const r = await fetch(syncUrl() + "?action=get&t=" + Date.now());
+    const j = await r.json();
+    if(!j.ok) throw new Error(j.error || "Réponse invalide");
+    if(saving) return;
+    setData(j.data); offline = false; lastSync = new Date();
+    if(busyTyping()){ deferred = true; renderSync(); } else render();
+  }catch(e){ offline = true; renderSync(); }
+}
+let chain = Promise.resolve();
+function send(op, desc){
+  // Affichage immédiat, puis confirmation par la feuille
+  const err = applyOp(D, JSON.parse(JSON.stringify(op)), isAdmin());
+  if(err){ renderSync(err, true); return; }
+  saving++; render();
+  chain = chain.then(async () => {
+    try{
+      const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify({op, desc, who: who(), code: adminCode() || ""})});
+      const j = await r.json();
+      if(j.data) setData(j.data);
+      saving--; offline = false; lastSync = new Date();
+      render();
+      if(!j.ok) renderSync(j.error || "Le changement a été refusé.", true);
+    }catch(e){
+      saving--; offline = true;
+      render();
+      renderSync("Pas de connexion : le dernier changement n’a pas été enregistré.", true);
+      refresh();
+    }
+  });
+}
+function afterAction(){ if(deferred && !busyTyping()){ deferred = false; } render(); }
+
+/* ---------- Actions ---------- */
+document.getElementById("list").addEventListener("click", e => {
+  if(!isAdmin()) return;
+  const b = e.target.closest("button"); if(!b) return;
+  const i = +b.dataset.i, p = D.players[i], name = PLAYERS[i];
+  if(b.dataset.plan !== undefined){
+    if(p.paid) return;
+    const plan = +b.dataset.plan;
+    if(plan === p.plan) return;
+    send({type:"plan", i, plan}, `Forfait de ${name} : ${plan ? plan + " games" : "aucun"}`);
+  } else if(b.dataset.act === "pay"){
+    if(p.paid){ pendingUnpay = i; render(); }
+    else { pendingUnpay = -1; send({type:"pay", i, day: todayStr()}, `${name} a payé ${money(PRICES[p.plan])} (${p.plan} games)`); }
+  } else if(b.dataset.act === "unpay-yes"){
+    pendingUnpay = -1; send({type:"unpay", i}, `Paiement de ${name} annulé`);
+  } else if(b.dataset.act === "unpay-no"){
+    pendingUnpay = -1; render();
+  }
+});
+
+["cal","arch"].forEach(id => document.getElementById(id).addEventListener("click", e => {
+  try { calClick(e); } catch(err){ showErr(err); }
+}));
+function calClick(e){
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.act === "rpick"){
+    const box = b.closest(".reason");
+    const on = b.getAttribute("aria-pressed") !== "true";
+    box.querySelectorAll(".rchip").forEach(c => c.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    box.querySelector(".rtxt").hidden = !(on && b.dataset.r === "Autre");
+    return;
+  }
+  const date = b.dataset.date;
+  const c = cal();
+  if(b.dataset.act === "confirm"){
+    if(!isAdmin()) return;
+    const val = !c.confirmed[date];
+    send({type:"confirm", date, val}, `Partie en option du ${fmtDate(date)} ${val ? "confirmée" : "remise à non confirmée"}`);
+  } else if(b.dataset.p !== undefined){
+    const i = +b.dataset.p;
+    if(isAbsentP(date, i)){ pendingPresent = {date, i}; pendingAbsent = null; }
+    else { pendingAbsent = {date, i}; pendingPresent = null; }
+    render();
+  } else if(b.dataset.act === "abs-yes" && pendingAbsent){
+    if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    const i = pendingAbsent.i;
+    const box = b.closest(".reason");
+    const picked = box.querySelector('.rchip[aria-pressed="true"]');
+    const sel = picked ? picked.dataset.r : "";
+    const txt = box.querySelector(".rtxt").value.trim();
+    const reason = sel === "Autre" ? (txt || "Autre") : sel;
+    pendingAbsent = null; deferred = false;
+    send({type:"absent", date, i, reason}, `${PLAYERS[i]} absent le ${fmtDate(date)}${reason ? " (raison : " + reason + ")" : ""}`);
+  } else if(b.dataset.act === "abs-no"){
+    pendingAbsent = null; afterAction();
+  } else if(b.dataset.act === "pres-yes" && pendingPresent){
+    const i = pendingPresent.i;
+    pendingPresent = null;
+    send({type:"present", date, i}, `${PLAYERS[i]} remis présent le ${fmtDate(date)}`);
+  } else if(b.dataset.act === "pres-no"){
+    pendingPresent = null; render();
+  } else if(b.dataset.act === "sub-add"){
+    const inp = b.closest(".subadd").querySelector("input");
+    const name = inp.value.trim();
+    if(!name){ inp.focus(); return; }
+    inp.blur(); pendingSub = null;
+    send({type:"subAdd", date, name}, `Remplaçant ${name} ajouté le ${fmtDate(date)}`);
+  } else if(b.dataset.act === "sub-ask"){
+    pendingSub = {date, k:+b.dataset.k}; render();
+  } else if(b.dataset.act === "sub-yes" && pendingSub){
+    const name = (c.subs[date] || [])[pendingSub.k];
+    pendingSub = null;
+    if(name !== undefined) send({type:"subDel", date, name}, `Remplaçant ${name} retiré le ${fmtDate(date)}`);
+    else render();
+  } else if(b.dataset.act === "sub-no"){
+    pendingSub = null; render();
+  }
+}
+["cal","arch"].forEach(id => document.getElementById(id).addEventListener("keydown", e => {
+  if(e.key !== "Enter" || !e.target.matches(".subadd input")) return;
+  e.preventDefault();
+  e.target.closest(".subadd").querySelector(".addbtn").click();
+}));
+document.addEventListener("focusout", () => setTimeout(() => { if(deferred && !busyTyping()){ deferred = false; render(); } }, 300));
+
+/* ---------- Log (admin) ---------- */
+async function loadLog(){
+  const box = document.getElementById("logList");
+  box.innerHTML = '<p class="hint">Chargement…</p>';
+  try{
+    const r = await fetch(syncUrl() + "?action=log&code=" + encodeURIComponent(adminCode() || "") + "&t=" + Date.now());
+    const j = await r.json();
+    if(!j.ok){ box.innerHTML = `<p class="msg">${esc(j.error || "Impossible de lire le log.")}</p>`; return; }
+    if(!j.log.length){ box.innerHTML = '<p class="hint">Aucun changement pour le moment.</p>'; return; }
+    let html = "", day = "";
+    j.log.forEach(([when, w, what]) => {
+      const d = new Date(when);
+      const ds = isNaN(d) ? "" : d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+      if(ds && ds !== day){ day = ds; html += `<h2 class="logday">${fmtDate(ds)}</h2>`; }
+      html += `<div class="logrow"><div class="when">${isNaN(d) ? esc(when) : fmtTime(d)}</div><div><span class="who">${esc(w)}</span> : ${esc(what)}</div></div>`;
+    });
+    box.innerHTML = html;
+  }catch(e){ box.innerHTML = '<p class="msg">Pas de connexion. Réessaie plus tard.</p>'; }
+}
+document.getElementById("logRefresh").addEventListener("click", loadLog);
+
+/* ---------- Onglets ---------- */
+const TABS = ["calendrier","paiements","archives","log"];
+function showTab(name){
+  if(name === "log" && !isAdmin()) name = "calendrier";
+  TABS.forEach(n => {
+    document.getElementById(n).hidden = n !== name;
+    document.getElementById("t-"+n).setAttribute("aria-selected", n === name);
+  });
+  if(name === "log") loadLog();
+}
+document.querySelector(".tabs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  showTab(b.dataset.tab);
+  window.scrollTo(0, 0);
+});
+
+/* ---------- Pied de page : nom, admin ---------- */
+document.getElementById("changeWho").addEventListener("click", () => { ls.del(K.who); start(); });
+document.getElementById("adminToggle").addEventListener("click", () => {
+  if(isAdmin()) adminOpen = adminOpen ? null : "panel";
+  else adminOpen = adminOpen ? null : "login";
+  importArmed = false;
+  renderFoot();
+});
+document.getElementById("adminBox").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.id === "codeGo"){
+    const code = document.getElementById("codeIn").value.trim();
+    const msg = document.getElementById("codeMsg");
+    if(!code){ msg.textContent = "Entre le code."; return; }
+    msg.textContent = "Vérification…";
+    try{
+      const r = await fetch(syncUrl() + "?action=check&code=" + encodeURIComponent(code) + "&t=" + Date.now());
+      const j = await r.json();
+      if(j.admin){ ls.set(K.code, code); adminOpen = "panel"; render(); }
+      else msg.textContent = "Code invalide.";
+    }catch(err){ msg.textContent = "Pas de connexion."; }
+  } else if(b.id === "copyLink"){
+    const inp = document.getElementById("shareLink");
+    const done = () => { document.getElementById("copyMsg").textContent = "Lien copié."; };
+    try{ await navigator.clipboard.writeText(inp.value); done(); }
+    catch(err){ inp.select(); try{ document.execCommand("copy"); done(); }catch(e2){ document.getElementById("copyMsg").textContent = "Garde ton doigt sur le lien pour le copier."; } }
+  } else if(b.id === "importGo"){
+    if(!importArmed){ importArmed = true; renderFoot(); setTimeout(() => { if(importArmed){ importArmed = false; renderFoot(); } }, 5000); return; }
+    importArmed = false;
+    try{
+      const oldP = JSON.parse(ls.get(K.oldPlayers));
+      const oldC = JSON.parse(ls.get(K.oldCal) || "{}");
+      send({type:"import", data:{players: oldP.map(p => ({plan:p.plan, paid:p.paid, paidDate:p.paidDate || null})), cal: oldC}}, "Anciennes données d’un appareil importées");
+      ls.set(K.imported, "1");
+      adminOpen = "panel"; render();
+    }catch(err){ showErr(err); }
+  } else if(b.id === "adminOut"){
+    ls.del(K.code); adminOpen = null; showTab("calendrier"); render();
+  }
+});
+
+/* ---------- Démarrage ---------- */
+function showOnly(id){
+  ["setup","whoami","app"].forEach(n => document.getElementById(n).hidden = n !== id);
+}
+function start(){
+  if(!syncUrl()){ showOnly("setup"); return; }
+  if(!who()){
+    document.getElementById("whoList").innerHTML = ORDER.map(i => `<button class="btn" data-who="${esc(PLAYERS[i])}">${PLAYERS[i]}</button>`).join("");
+    showOnly("whoami"); return;
+  }
+  showOnly("app");
+  render();
+  refresh();
+}
+document.getElementById("whoList").addEventListener("click", e => {
+  const b = e.target.closest("button[data-who]"); if(!b) return;
+  ls.set(K.who, b.dataset.who); start();
+});
+document.getElementById("whoOtherGo").addEventListener("click", () => {
+  const v = document.getElementById("whoOther").value.trim();
+  if(!v){ document.getElementById("whoOther").focus(); return; }
+  ls.set(K.who, v.slice(0,40)); start();
+});
+document.getElementById("setupGo").addEventListener("click", async () => {
+  const url = document.getElementById("setupUrl").value.trim();
+  const msg = document.getElementById("setupMsg");
+  if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url)){ msg.textContent = "L’adresse doit commencer par https://script.google.com/macros/s/ et finir par /exec."; return; }
+  msg.textContent = "Vérification…";
+  try{
+    const r = await fetch(url + "?action=get&t=" + Date.now());
+    const j = await r.json();
+    if(!j.ok) throw new Error();
+    ls.set(K.url, url); msg.textContent = ""; start();
+  }catch(e){ msg.textContent = "Impossible de joindre la feuille. Vérifie l’adresse et que l’accès est « Tout le monde »."; }
+});
+
+// Lien partagé : ?s=adresse
+(() => {
+  const s = new URLSearchParams(location.search).get("s");
+  if(s && /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(s)){
+    ls.set(K.url, s);
+    history.replaceState(null, "", location.pathname + location.hash);
+  }
+})();
+
+setInterval(() => { if(document.visibilityState === "visible") refresh(); }, 30000);
+document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") refresh(); });
+
+start();
+showTab(["#paiements","#archives"].includes(location.hash) ? location.hash.slice(1) : "calendrier");
+</script>
+</body>
+</html>
