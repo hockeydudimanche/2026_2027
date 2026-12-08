@@ -117,6 +117,10 @@ h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font:500 .9rem Barlow,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 12px;min-height:38px;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--redbg);border-color:var(--red);color:var(--red);text-decoration:line-through}
+.chip[data-tip]{position:relative}
+.chip[data-tip]::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:var(--ink);color:var(--ice);font:500 .85rem/1.35 Barlow,sans-serif;text-decoration:none;padding:6px 10px;border-radius:6px;width:max-content;max-width:240px;white-space:pre-line;text-align:left;pointer-events:none;opacity:0;transition:opacity .12s;z-index:4}
+@media (hover:hover){ .chip[data-tip]:hover::after{opacity:1} }
+@media (prefers-reduced-motion:reduce){ .chip[data-tip]::after{transition:none} }
 .optrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:.9rem;color:var(--opt);font-weight:600}
 .optbtn{font:600 .85rem Barlow,sans-serif;border:1px solid var(--opt);color:var(--opt);background:transparent;border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer}
 .optbtn[aria-pressed="true"]{background:var(--opt);color:#fff}
@@ -351,6 +355,14 @@ const reasonOf = (date,i) => ((cal().reasons||{})[date] || {})[i] || "";
 const isAbsentP = (date,i) => (cal().absent[date]||[]).includes(i);
 const counts = g => !g[1] || cal().confirmed[g[0]];
 
+function tipFor(date,i){
+  const s = stats(i);
+  const lines = [];
+  if(isAbsentP(date,i)) lines.push("Raison : " + (reasonOf(date,i) || "aucune indiquée"));
+  lines.push(`Parties jouées : ${s.played}`);
+  lines.push(`Parties manquées : ${s.absences}`);
+  return lines.join("\n");
+}
 function stats(i){
   const t = todayStr();
   let played = 0, absences = 0;
@@ -451,7 +463,7 @@ function renderCal(){
         <span class="gcount ${pres+subs.length<PLAYERS.length?'short':''}">${pres}/${PLAYERS.length} présents${subs.length ? ` + ${subs.length} rempl.` : ""}</span>
       </div>
       <div class="chips">
-        ${ORDER.map(i=>`<button class="chip" data-date="${date}" data-p="${i}" aria-pressed="${abs.includes(i)}" aria-label="${PLAYERS[i]} ${abs.includes(i)?'absent':'présent'} le ${fmtDate(date)}">${SHORT[i]}</button>`).join("")}
+        ${ORDER.map(i=>`<button class="chip" data-date="${date}" data-p="${i}" aria-pressed="${abs.includes(i)}" aria-label="${PLAYERS[i]} ${abs.includes(i)?'absent':'présent'} le ${fmtDate(date)}${abs.includes(i) && reasonOf(date,i) ? '. Raison : ' + esc(reasonOf(date,i)) : ''}" data-tip="${esc(tipFor(date,i))}">${SHORT[i]}</button>`).join("")}
       </div>${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${PLAYERS[pendingAbsent.i]}</span><div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonOf(date,pendingPresent.i) ? `Raison : ${esc(reasonOf(date,pendingPresent.i))}<br>` : ""}Remettre ${PLAYERS[pendingPresent.i]} présent ?</span><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
       <div class="subs">
         <div class="subhead">Remplaçants</div>
