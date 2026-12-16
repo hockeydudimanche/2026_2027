@@ -125,6 +125,8 @@ h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:
 .optrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:.9rem;color:var(--opt);font-weight:600}
 .optbtn{font:600 .85rem Barlow,sans-serif;border:1px solid var(--opt);color:var(--opt);background:transparent;border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer}
 .optbtn[aria-pressed="true"]{background:var(--opt);color:#fff}
+.game.extra{border-left:5px solid var(--warn)}
+.extrarow{font-size:.9rem;color:var(--warn);font-weight:600;margin-bottom:10px}
 
 button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;color:var(--muted);font-size:.85rem;gap:12px}
@@ -313,14 +315,15 @@ const REASONS = ["Travail","Malade","Blessé","Famille","Vacances","Autre"];
 const GAMES = [
   ["2026-10-25",0],
   ["2026-11-01",0],["2026-11-08",0],["2026-11-15",0],["2026-11-22",0],["2026-11-29",0],
-  ["2026-12-06",0],["2026-12-13",0],
+  ["2026-12-06",0],["2026-12-13",0],["2026-12-20",2],
   ["2027-01-10",0],["2027-01-17",0],["2027-01-24",0],["2027-01-31",0],
   ["2027-02-07",0],["2027-02-21",0],["2027-02-28",0],
   ["2027-03-07",0],["2027-03-14",0],["2027-03-21",0],["2027-03-28",0],
   ["2027-04-04",0],
   ["2027-04-11",1],["2027-04-18",1],["2027-04-25",1],["2027-05-02",1]
 ];
-const REG_TOTAL = GAMES.filter(g=>!g[1]).length;
+// 0 = match régulier, 1 = partie en option, 2 = extra match (hors forfait)
+const REG_TOTAL = GAMES.filter(g=>g[1]===0).length;
 
 // Stockage local (réglages de cet appareil + copie des données)
 const K = {url:"hockey-sync-url", who:"hockey-who", code:"hockey-admin-code", cache:"hockey-cache", imported:"hockey-imported",
@@ -354,7 +357,7 @@ function fmtTime(d){ return d.getHours() + " h " + String(d.getMinutes()).padS
 const cal = () => D.cal;
 const reasonOf = (date,i) => ((cal().reasons||{})[date] || {})[i] || "";
 const isAbsentP = (date,i) => (cal().absent[date]||[]).includes(i);
-const counts = g => !g[1] || cal().confirmed[g[0]];
+const counts = g => g[1]===0 || (g[1]===1 && !!cal().confirmed[g[0]]);
 
 function tipFor(date,i){
   const s = stats(i);
@@ -447,19 +450,19 @@ function renderCal(){
   const upEls = [], pastEls = [];
   GAMES.forEach((g, gi) => {
     const [date, opt] = g;
-    if(!opt) regNum++;
+    if(opt===0) regNum++;
     const abs = c.absent[date] || [];
     const pres = PLAYERS.length - abs.length;
     const subs = c.subs[date] || [];
     const el = document.createElement("article");
-    el.className = "game" + (gi===nextIdx ? " isnext" : "") + (opt ? " opt" : "");
-    const optRow = opt ? `<div class="optrow"><span>Partie en option</span>${admin
+    el.className = "game" + (gi===nextIdx ? " isnext" : "") + (opt===1 ? " opt" : "") + (opt===2 ? " extra" : "");
+    const optRow = opt===1 ? `<div class="optrow"><span>Partie en option</span>${admin
       ? `<button class="optbtn" data-date="${date}" data-act="confirm" aria-pressed="${!!c.confirmed[date]}">${c.confirmed[date] ? "✓ Confirmée" : "Confirmer"}</button>`
       : `<span class="optstate">${c.confirmed[date] ? "✓ Confirmée" : "Pas encore confirmée"}</span>`}</div>` : "";
     el.innerHTML = `
-      ${optRow}
+      ${optRow}${opt===2 ? `<div class="extrarow">Extra match (hors forfait)</div>` : ""}
       <div class="ghead">
-        <span><span class="gdate">${fmtDate(date)}, ${TIME}</span> <span class="gnum">${opt ? "" : `match ${regNum}/${REG_TOTAL}`}</span></span>
+        <span><span class="gdate">${fmtDate(date)}, ${TIME}</span> <span class="gnum">${opt===0 ? `match ${regNum}/${REG_TOTAL}` : ""}</span></span>
         <span class="gcount ${pres+subs.length<PLAYERS.length?'short':''}">${pres}/${PLAYERS.length} présents${subs.length ? ` + ${subs.length} rempl.` : ""}</span>
       </div>
       <div class="chips">
