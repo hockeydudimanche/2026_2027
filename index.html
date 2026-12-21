@@ -84,6 +84,12 @@ h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:
 .reason textarea{resize:vertical;line-height:1.4}
 .reason .cbtns{margin-top:2px}
 .rchips{display:flex;flex-wrap:wrap;gap:6px}
+.bonus{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:.95rem;color:var(--muted)}
+.bonushead{font-weight:600;color:var(--ink);margin-bottom:2px}
+.bonus .pres{color:var(--good);font-weight:600}
+.bonus .abs{color:var(--red);font-weight:600}
+.statline{font-size:.85rem;font-weight:500;color:var(--muted);line-height:1.4}
+.confirm .statline{margin-top:6px}
 .rchip{font:500 .9rem Barlow,sans-serif;border:1px solid var(--line);background:var(--board);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
 .rchip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
 .subs{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
@@ -357,13 +363,45 @@ function fmtTime(d){ return d.getHours() + " h " + String(d.getMinutes()).padS
 const cal = () => D.cal;
 const reasonOf = (date,i) => ((cal().reasons||{})[date] || {})[i] || "";
 const isAbsentP = (date,i) => (cal().absent[date]||[]).includes(i);
-const counts = g => g[1]===0 || (g[1]===1 && !!cal().confirmed[g[0]]);
+const counts = g => g[1]===0;
 
+// Extra matchs et parties en option : comptés à part (hors forfait)
+function bonusGames(i){
+  const t = todayStr();
+  let ke = 0, ko = 0;
+  const out = [];
+  GAMES.forEach(g => {
+    const [date, type] = g;
+    if(type === 0) return;
+    const label = type === 2 ? `Extra game ${++ke}` : `Partie en option ${++ko}`;
+    if(date > t) return;
+    if(type === 1 && !cal().confirmed[date]) return;
+    const d = toDate(date);
+    out.push({label, when: `${dayMonth(d)} ${d.getFullYear()}`, present: !isAbsentP(date, i)});
+  });
+  return out;
+}
+function bonusSummary(i){
+  const b = bonusGames(i);
+  if(!b.length) return "";
+  const p = b.filter(x => x.present).length, m = b.length - p;
+  return `<br>Extra / option : ${p} jouée${p>1?"s":""}, ${m} manquée${m>1?"s":""}`;
+}
+function bonusBlock(i){
+  const b = bonusGames(i);
+  if(!b.length) return "";
+  return `<div class="bonus"><div class="bonushead">Extra et parties en option</div>${b.map(x =>
+    `<div>${x.label} (${x.when}) : <span class="${x.present ? "pres" : "abs"}">${x.present ? "présent" : "absent"}</span></div>`).join("")}</div>`;
+}
+function statLine(i){
+  const s = stats(i);
+  return `<div class="statline">Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(i)}</div>`;
+}
 function tipFor(date,i){
   const s = stats(i);
   let out = "";
   if(isAbsentP(date,i)) out += `<span class="tr">Raison : ${esc(reasonOf(date,i) || "aucune indiquée")}</span><br>`;
-  out += `Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}`;
+  out += `Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(i)}`;
   return `<span class="tip" aria-hidden="true">${out}</span>`;
 }
 function stats(i){
@@ -417,7 +455,7 @@ function renderPay(){
         ${status}
       </div>
       ${controls}
-      ${paidRow}${admin && pendingUnpay===i ? `<div class="confirm"><span>Annuler le paiement de ${name} ?</span><div class="cbtns"><button class="cbtn yes" data-i="${i}" data-act="unpay-yes">Oui, annuler</button><button class="cbtn" data-i="${i}" data-act="unpay-no">Non</button></div></div>` : ""}${gamesRow}`;
+      ${paidRow}${admin && pendingUnpay===i ? `<div class="confirm"><span>Annuler le paiement de ${name} ?</span><div class="cbtns"><button class="cbtn yes" data-i="${i}" data-act="unpay-yes">Oui, annuler</button><button class="cbtn" data-i="${i}" data-act="unpay-no">Non</button></div></div>` : ""}${gamesRow}${bonusBlock(i)}`;
     list.appendChild(el);
   });
   document.getElementById("sIn").textContent = money(inc);
@@ -467,7 +505,7 @@ function renderCal(){
       </div>
       <div class="chips">
         ${ORDER.map(i=>`<button class="chip" data-date="${date}" data-p="${i}" aria-pressed="${abs.includes(i)}" aria-label="${PLAYERS[i]} ${abs.includes(i)?'absent':'présent'} le ${fmtDate(date)}${abs.includes(i) && reasonOf(date,i) ? '. Raison : ' + esc(reasonOf(date,i)) : ''}">${SHORT[i]}${tipFor(date,i)}</button>`).join("")}
-      </div>${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${PLAYERS[pendingAbsent.i]}</span><div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonOf(date,pendingPresent.i) ? `Raison : ${esc(reasonOf(date,pendingPresent.i))}<br>` : ""}Remettre ${PLAYERS[pendingPresent.i]} présent ?</span><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
+      </div>${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${PLAYERS[pendingAbsent.i]}</span>${statLine(pendingAbsent.i)}<div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonOf(date,pendingPresent.i) ? `Raison : ${esc(reasonOf(date,pendingPresent.i))}<br>` : ""}Remettre ${PLAYERS[pendingPresent.i]} présent ?</span>${statLine(pendingPresent.i)}<div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
       <div class="subs">
         <div class="subhead">Remplaçants</div>
         ${subs.length ? `<div class="chips">${subs.map((n,k)=>`<button class="chip sub" data-date="${date}" data-act="sub-ask" data-k="${k}">${esc(n)}</button>`).join("")}</div>` : ""}
