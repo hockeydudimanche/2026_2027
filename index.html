@@ -650,14 +650,14 @@ function pickerHtml(date, t, pos){
   const cur = luOf(date)[t][pos] || "";
   let cands = candidates(date).filter(v => v !== cur && !placedAt(date, v) && !valAbsent(date, v));
   // Gardiens : seulement à la position G (proposés en premier) ; jamais dans les lignes ou en défense
-  cands = pos === "G1G" ? cands.filter(isGoalie).concat(cands.filter(v => !isGoalie(v))) : cands.filter(v => !isGoalie(v));
+  cands = pos === "G1G" ? cands.filter(isGoalie) : cands.filter(v => !isGoalie(v));
   const opts = cands.map(v => {
     const at = placedAt(date, v);
     return `<button data-act="pick" data-val="${esc(v)}">${esc(valShort(v))}${isGoalie(v) ? " (G)" : ""}</button>`;
   }).join("");
   return `<div class="pick"><div class="phead"><span class="ttl">${TEAMS_LU[t]}, ${posLabel(pos)}</span><div class="row2">${cur ? `<button class="clr" data-act="clear">Vider</button>` : ""}<button data-act="pickcancel">Annuler</button></div></div>
-    <div class="opts">${opts || "<span>Tous les joueurs présents sont déjà placés.</span>"}</div>
-    <div class="other"><input type="text" maxlength="40" placeholder="Autre nom" aria-label="Autre nom"><button data-act="pickname">OK</button></div></div>`;
+    <div class="opts">${opts || `<span>${pos === "G1G" ? "Aucun gardien disponible." : "Tous les joueurs présents sont déjà placés."}</span>`}</div>
+    ${pos === "G1G" ? "" : `<div class="other"><input type="text" maxlength="40" placeholder="Autre nom" aria-label="Autre nom"><button data-act="pickname">OK</button></div>`}</div>`;
 }
 function setSlot(team, pos, val){
   const date = selDate();
@@ -737,8 +737,9 @@ function luDrop(e){
   const team = tg.dataset.team, pos = tg.dataset.pos, old = tg.dataset.val || "";
   if(d.team === team && d.pos === pos){ renderLU(); return; }
   // Un gardien ne va qu'à la position G (aussi lors d'un échange)
-  if((isGoalie(d.val) && pos !== "G1G") || (d.team && old && isGoalie(old) && d.pos !== "G1G")){
-    flash = {text:"Un gardien ne peut être placé qu’à la position G.", until:Date.now() + 4000};
+  const okAt = (v, ps) => isGoalie(v) === (ps === "G1G");
+  if(!okAt(d.val, pos) || (d.team && old && !okAt(old, d.pos))){
+    flash = {text:"La position G est réservée aux gardiens, et un gardien va seulement à la position G.", until:Date.now() + 4000};
     renderLU(); renderSync(); return;
   }
   setSlot(team, pos, d.val);
