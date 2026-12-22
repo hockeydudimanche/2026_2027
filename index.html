@@ -34,7 +34,8 @@
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 60px)}
 body{margin:0;background:var(--ice);color:var(--ink);font:400 16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--ice)}
-main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+main{max-width:1260px;margin:0 auto;padding:24px 16px 48px}
+header,.tabs,.foot,.center,.lutoggle,#setup,#whoami{max-width:640px;margin-left:auto;margin-right:auto}
 
 header{border-bottom:3px solid var(--red);padding-bottom:16px;margin-bottom:9px;position:relative}
 header::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;background:var(--blue)}
@@ -44,6 +45,8 @@ h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:
 
 .tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--ice);display:flex;gap:8px;padding:18px 0 12px;margin-bottom:8px}
 .tabs button{flex:1;font:600 1.05rem "Barlow Condensed",sans-serif;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--board);color:var(--ink);cursor:pointer;min-height:44px}
+.tabs button{min-width:0;padding-left:4px;padding-right:4px}
+@media (max-width:460px){.tabs{gap:5px}.tabs button{flex:1 1 auto;font-size:.95rem}}
 .tabs button[aria-selected="true"]{background:var(--ink);color:var(--ice);border-color:var(--ink)}
 [hidden]{display:none!important}
 
@@ -88,6 +91,73 @@ h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:
 .bonushead{font-weight:600;color:var(--ink);margin-bottom:2px}
 .bonus .pres{color:var(--good);font-weight:600}
 .bonus .abs{color:var(--red);font-weight:600}
+.teams{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.thint{font-weight:400}
+.tchip{font:500 .9rem Barlow,sans-serif;border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tchip .tlbl{font-size:.75rem;font-weight:600;opacity:.8}
+.tchip.tN{background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.tchip.tB{background:#151515;color:#fff;border:2px solid #151515}
+.tchip.tW{background:#fff;color:#151515;border:2px solid #151515}
+.nteams{margin-top:6px;font-weight:600}
+@media (prefers-color-scheme: dark){ .tchip.tB{border-color:#8a8a8a} }
+.board{display:flex;flex-direction:column;gap:16px}
+.center{width:100%;order:3}
+.luW{order:1}.luB{order:2}
+.lu{display:none;border-radius:12px;padding:14px;border:2px solid #151515}
+.board.show .lu{display:block}
+.board:not([data-tab="calendrier"]) .lu{display:none!important}
+.lutoggle{display:block;width:100%;font:600 1rem Barlow,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--board);color:var(--ink);cursor:pointer;margin-bottom:12px}
+@media (min-width:1100px){
+  .board{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,640px) minmax(240px,300px);justify-content:center;align-items:start;gap:20px}
+  .lu,.board.show .lu{display:block;position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto}
+  .center,.luW,.luB{order:0}
+  .lutoggle{display:none!important}
+}
+.luW{background:#fff;color:#151515}
+.luB{background:#151515;color:#fff}
+.lu h2{font:800 1.5rem/1.1 "Barlow Condensed",sans-serif;margin:0}
+.luhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.luclear{font:600 .85rem Barlow,sans-serif;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:5px 10px;min-height:34px;cursor:pointer}
+.luclear.armed{background:#C8102E;border-color:#C8102E;color:#fff}
+.dghost{position:fixed;top:-100px;left:-100px;font:600 .95rem Barlow,sans-serif;background:#1B4FA0;color:#fff;border-radius:999px;padding:6px 12px;white-space:nowrap;pointer-events:none}
+body.dragging .tip{display:none!important}
+.ludate{margin:2px 0 10px;font-size:.9rem;opacity:.75}
+.lugrp{margin-top:10px}
+.lugrp h3{font:600 1rem "Barlow Condensed",sans-serif;margin:0 0 4px;opacity:.8}
+.lurow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.lurow.d{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lurow.g{grid-template-columns:minmax(0,1fr)}
+.slot{font:500 .9rem/1.2 Barlow,sans-serif;min-height:52px;border-radius:8px;padding:5px 6px;cursor:pointer;text-align:center;overflow-wrap:anywhere;border:1px dashed currentColor;background:transparent;color:inherit}
+.slot .ps{display:block;font-size:.72rem;font-weight:700;opacity:.65}
+.slot.on{border-style:solid;font-weight:600}
+.luW .slot.on{background:#EEF1F4}
+.luB .slot.on{background:#2B2B2B}
+.slot.sel{outline:3px solid #1B4FA0;outline-offset:1px}
+.slot.over{outline:3px dashed #1B4FA0}
+.slot.absent{color:#C8102E;text-decoration:line-through}
+.luB .slot.absent{color:#FF6B7A}
+.pool{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;padding:6px;border-radius:8px;border:1px dashed currentColor}
+.pool.over{outline:3px dashed #1B4FA0}
+.pool .lbl{width:100%;font-size:.75rem;font-weight:700;opacity:.65}
+.pchip{font:500 .85rem Barlow,sans-serif;border-radius:999px;padding:5px 10px;min-height:34px;border:1px solid currentColor;background:transparent;color:inherit;cursor:grab}
+.pick{margin-top:8px;padding:10px;border-radius:8px;background:#EEF4F8;color:#0F2236;display:flex;flex-direction:column;gap:6px}
+.pick .ttl{font-weight:600;font-size:.9rem}
+.pick .phead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pick .phead .row2{flex:none}
+.pick .opts{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{font:500 .9rem Barlow,sans-serif;border:1px solid #C9D7E2;background:#fff;color:#0F2236;border-radius:999px;padding:6px 10px;min-height:36px;cursor:pointer}
+.pick .where{font-size:.72rem;opacity:.7;margin-left:4px}
+.pick .other,.pick .row2{display:flex;gap:6px}
+.pick input{flex:1;min-width:0;font:400 1rem Barlow,sans-serif;border:1px solid #C9D7E2;border-radius:8px;padding:6px 8px;min-height:38px}
+.pick .clr{color:#C8102E;border-color:#C8102E}
+@media (hover:hover){ .chip[draggable="true"]{cursor:grab} }
+.chip.mine{font-weight:600}
+.chip.placedW::before,.chip.placedB::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px;border:1.5px solid #151515}
+.chip.placedW::before{background:#fff}
+.chip.placedB::before{background:#151515}
+.lubtn{font:600 .85rem Barlow,sans-serif;border:1px solid var(--blue);color:var(--blue);background:transparent;border-radius:8px;padding:5px 10px;min-height:34px;cursor:pointer}
+.lubtn[aria-pressed="true"]{background:var(--blue);color:#fff}
+.lucount{display:inline-block;vertical-align:middle;font-size:.85rem;line-height:1.3;color:var(--muted);margin-left:6px}
 .statline{font-size:.85rem;font-weight:500;color:var(--muted);line-height:1.4}
 .confirm .statline{margin-top:6px}
 .rchip{font:500 .9rem Barlow,sans-serif;border:1px solid var(--line);background:var(--board);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
@@ -125,6 +195,7 @@ h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:
 .chip[aria-pressed="true"]{background:var(--redbg);border-color:var(--red);color:var(--red);text-decoration:line-through}
 .chip{position:relative}
 .tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:var(--board);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 14px rgba(15,34,54,.18);font:500 .85rem/1.4 Barlow,sans-serif;padding:7px 11px;border-radius:7px;width:max-content;max-width:240px;text-align:left;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s;z-index:4}
+.tip .since,.statline .since{font-size:.75rem;opacity:.7}
 .tip .tr{color:var(--red);font-weight:700}
 @media (hover:hover){ .chip:hover .tip{opacity:1;visibility:visible} }
 @media (prefers-reduced-motion:reduce){ .tip{transition:none} }
@@ -173,8 +244,8 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <section id="setup" hidden>
     <div class="panel">
       <h2>Connexion à la feuille Google</h2>
-      <p>Colle l’adresse de synchronisation (elle se termine par /exec). Si tu es un joueur, demande plutôt le lien à Eric.</p>
-      <input class="field" id="setupUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+      <p>Colle le lien reçu d’Eric (ou l’adresse qui se termine par /exec).</p>
+      <input class="field" id="setupUrl" type="url" placeholder="Colle le lien reçu ou l’adresse /exec" autocomplete="off">
       <p class="msg" id="setupMsg"></p>
       <button class="btn" id="setupGo">Connecter</button>
     </div>
@@ -197,6 +268,11 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
     <button role="tab" id="t-archives" data-tab="archives" aria-selected="false">Archives</button>
     <button role="tab" id="t-log" data-tab="log" aria-selected="false" hidden>Log</button>
   </nav>
+
+  <button class="lutoggle" id="luToggle" aria-expanded="false"></button>
+  <div class="board" id="board" data-tab="calendrier">
+  <aside class="lu luW" id="luW" aria-label="Équipe Blanc"></aside>
+  <div class="center">
 
   <section id="paiements" hidden>
     <p class="sub" style="margin:0 0 14px">10 games pour 120 $ ou 20 games pour 240 $</p>
@@ -226,6 +302,9 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
     </div>
     <div id="logList"></div>
   </section>
+  </div>
+  <aside class="lu luB" id="luB" aria-label="Équipe Noire"></aside>
+  </div>
 
   <div class="foot">
     <span id="meLine"></span>
@@ -244,7 +323,7 @@ var NB_JOUEURS = 5;
 function blankData(){
   var players = [];
   for(var k=0;k<NB_JOUEURS;k++) players.push({plan:0, paid:false, paidDate:null});
-  return {players:players, cal:{absent:{}, reasons:{}, subs:{}, confirmed:{}}};
+  return {players:players, cal:{absent:{}, reasons:{}, subs:{}, confirmed:{}, teams:{}, lineups:{}, absentN:{}, reasonsN:{}}};
 }
 function applyOp(D, op, isAdmin){
   var okDate = function(s){ return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s); };
@@ -252,12 +331,21 @@ function applyOp(D, op, isAdmin){
   if(!D.players) D.players = blankData().players;
   if(!D.cal) D.cal = blankData().cal;
   var c = D.cal;
-  ["absent","reasons","subs","confirmed"].forEach(function(k){ if(!c[k]) c[k] = {}; });
+  ["absent","reasons","subs","confirmed","teams","lineups","absentN","reasonsN"].forEach(function(k){ if(!c[k]) c[k] = {}; });
   op = op || {};
   var adminOnly = {confirm:1, plan:1, pay:1, unpay:1, "import":1};
   if(adminOnly[op.type] && !isAdmin) return "Seul l’administrateur peut faire ce changement.";
   switch(op.type){
     case "absent":
+      if(op.name !== undefined){
+        var an = String(op.name).trim().slice(0,40);
+        if(!okDate(op.date) || !an) return "Données invalides.";
+        c.absentN[op.date] = (c.absentN[op.date] || []).filter(function(x){ return x !== an; }).concat([an]);
+        c.reasonsN[op.date] = c.reasonsN[op.date] || {};
+        if(op.reason) c.reasonsN[op.date][an] = String(op.reason).slice(0,150);
+        else delete c.reasonsN[op.date][an];
+        return null;
+      }
       if(!okDate(op.date) || !okI(op.i)) return "Données invalides.";
       c.absent[op.date] = (c.absent[op.date] || []).filter(function(x){ return x !== op.i; }).concat([op.i]);
       c.reasons[op.date] = c.reasons[op.date] || {};
@@ -265,6 +353,13 @@ function applyOp(D, op, isAdmin){
       else delete c.reasons[op.date][op.i];
       return null;
     case "present":
+      if(op.name !== undefined){
+        var pn = String(op.name).trim().slice(0,40);
+        if(!okDate(op.date) || !pn) return "Données invalides.";
+        c.absentN[op.date] = (c.absentN[op.date] || []).filter(function(x){ return x !== pn; });
+        if(c.reasonsN[op.date]) delete c.reasonsN[op.date][pn];
+        return null;
+      }
       if(!okDate(op.date) || !okI(op.i)) return "Données invalides.";
       c.absent[op.date] = (c.absent[op.date] || []).filter(function(x){ return x !== op.i; });
       if(c.reasons[op.date]) delete c.reasons[op.date][op.i];
@@ -281,6 +376,38 @@ function applyOp(D, op, isAdmin){
       if(idx < 0) return null;
       list.splice(idx, 1);
       c.subs[op.date] = list;
+      if(list.indexOf(op.name) < 0 && c.teams[op.date] && c.teams[op.date].s) delete c.teams[op.date].s[op.name];
+      return null;
+    case "slot":
+      var POS = ["L1LW","L1C","L1RW","L2LW","L2C","L2RW","D1LD","D1RD","D2LD","D2RD","G1G"];
+      var val = String(op.val || "");
+      if(!okDate(op.date) || ["W","B"].indexOf(op.team) < 0 || POS.indexOf(op.pos) < 0) return "Données invalides.";
+      if(val && !/^p:[0-4]$/.test(val) && !/^n:.{1,40}$/.test(val)) return "Données invalides.";
+      var lu = c.lineups[op.date] = c.lineups[op.date] || {};
+      lu.W = lu.W || {}; lu.B = lu.B || {};
+      if(val){
+        ["W","B"].forEach(function(t){ POS.forEach(function(ps){ if(lu[t][ps] === val) delete lu[t][ps]; }); });
+        lu[op.team][op.pos] = val;
+      } else {
+        delete lu[op.team][op.pos];
+      }
+      return null;
+    case "clearTeam":
+      if(!okDate(op.date) || ["W","B"].indexOf(op.team) < 0) return "Données invalides.";
+      if(c.lineups[op.date]) c.lineups[op.date][op.team] = {};
+      return null;
+    case "team":
+      if(!okDate(op.date) || ["B","W",""].indexOf(op.team) < 0) return "Données invalides.";
+      var tm = c.teams[op.date] = c.teams[op.date] || {};
+      tm.p = tm.p || {}; tm.s = tm.s || {};
+      if(op.name !== undefined){
+        var sn = String(op.name);
+        if((c.subs[op.date] || []).indexOf(sn) < 0) return "Ce remplaçant n’est plus inscrit.";
+        if(op.team) tm.s[sn] = op.team; else delete tm.s[sn];
+      } else {
+        if(!okI(op.i)) return "Données invalides.";
+        if(op.team) tm.p[op.i] = op.team; else delete tm.p[op.i];
+      }
       return null;
     case "confirm":
       if(!okDate(op.date)) return "Données invalides.";
@@ -304,7 +431,7 @@ function applyOp(D, op, isAdmin){
       var src = op.data || {};
       if(!src.players || src.players.length !== NB_JOUEURS || !src.cal) return "Données invalides.";
       D.players = src.players.map(function(p){ return {plan:[10,20].indexOf(p.plan)>=0 ? p.plan : 0, paid:!!p.paid, paidDate:okDate(p.paidDate) ? p.paidDate : null}; });
-      D.cal = {absent:src.cal.absent || {}, reasons:src.cal.reasons || {}, subs:src.cal.subs || {}, confirmed:src.cal.confirmed || {}};
+      D.cal = {absent:src.cal.absent || {}, reasons:src.cal.reasons || {}, subs:src.cal.subs || {}, confirmed:src.cal.confirmed || {}, teams:src.cal.teams || {}, lineups:src.cal.lineups || {}, absentN:src.cal.absentN || {}, reasonsN:src.cal.reasonsN || {}};
       return null;
   }
   return "Action inconnue.";
@@ -313,7 +440,36 @@ function applyOp(D, op, isAdmin){
 
 
 const PLAYERS = ["Nicolas Sénéchal","Nicolas Désy","Jonathan Lévesque","Simon Fleury","Eric Marchand"];
-const SHORT = ["Nicolas S.","Nicolas D.","Jonathan","Simon","Eric"];
+// Autres joueurs de la ligue (disponibles pour les alignements)
+const LEAGUE = ["Olivier Désy","Marc Tardif","Jean-Daniel Larivière","Martin Blouin","Sylvain Tardif","Marc Tremblay",
+  "Francois Allaire","Philippe Létourneau","Mathieu Bouvette","Marc-Antoine Fortier","Hugo Bertrand",
+  "Kevin Pouliot","Dave Dupont","Nicolas Létourneau","Steve Beaumont","Yanick T-Blanchet","Zackary T-Blanchet"];
+const GOALIES = ["Marc Tremblay","Yanick T-Blanchet"];
+const ALL_NAMES = PLAYERS.concat(LEAGUE);
+// Nom affiché : prénom + initiale du nom de famille (ex. Nicolas Sénéchal → Nicolas S.)
+// Si deux joueurs auraient le même nom affiché (Marc Tardif, Marc Tremblay), on ajoute des lettres : Marc Ta., Marc Tr.
+function shortName(n){
+  const w = String(n).trim().split(/\s+/);
+  if(w.length < 2) return w[0];
+  const first = w[0], last = w[w.length-1];
+  for(let k = 1; k <= last.length; k++){
+    const pre = last.slice(0,k).toLowerCase();
+    const clash = ALL_NAMES.some(o => {
+      if(o === n) return false;
+      const ow = o.trim().split(/\s+/);
+      return ow.length > 1 && ow[0] === first && ow[ow.length-1].slice(0,k).toLowerCase() === pre;
+    });
+    if(!clash) return first + " " + last.charAt(0).toUpperCase() + last.slice(1,k) + ".";
+  }
+  return String(n);
+}
+const isGoalie = v => v.startsWith("n:") && GOALIES.includes(v.slice(2));
+// Tous les joueurs (tes 5 + la ligue), en ordre alphabétique, Eric à la fin
+const ALLK = PLAYERS.map((n,i) => "p:" + i).concat(LEAGUE.map(n => "n:" + n))
+  .sort((a,b) => (a === "p:4") - (b === "p:4") || kFull(a).localeCompare(kFull(b), "fr-CA"));
+const TOTAL = ALLK.length;
+function kFull(k){ return k.startsWith("p:") ? PLAYERS[+k.slice(2)] : k.slice(2); }
+const SHORT = PLAYERS.map(shortName);
 const ORDER = PLAYERS.map((n,i)=>i).filter(i=>i!==4).sort((a,b)=>PLAYERS[a].localeCompare(PLAYERS[b],"fr-CA")).concat(4);
 const PRICES = {10:120, 20:240};
 const TIME = "21 h 30";
@@ -361,12 +517,35 @@ function fmtMonth(s){ const t = toDate(s).toLocaleDateString("fr-CA",{month:"lon
 function fmtTime(d){ return d.getHours() + " h " + String(d.getMinutes()).padStart(2,"0"); }
 
 const cal = () => D.cal;
+const TEAM_NAME = {B:"Noir", W:"Blanc"};
+const NEXT_TEAM = {"":"B", B:"W", W:""};
+const teamsOf = date => { const t = (cal().teams || {})[date] || {}; return {p:t.p || {}, s:t.s || {}}; };
+// Liste des gens présents (joueurs non absents + remplaçants) avec leur équipe
+function rosterOf(date){
+  const t = teamsOf(date);
+  const abs = cal().absent[date] || [];
+  const out = ORDER.filter(i => !abs.includes(i)).map(i => ({key:"p", i, label:SHORT[i], full:PLAYERS[i], team:t.p[i] || ""}));
+  [...new Set(cal().subs[date] || [])].forEach(n => out.push({key:"s", name:n, label:n, full:n, team:t.s[n] || ""}));
+  return out;
+}
+function teamLines(date, sep){
+  const r = rosterOf(date);
+  return ["B","W"].map(k => { const l = r.filter(x => x.team === k).map(x => esc(x.label)); return l.length ? `${TEAM_NAME[k]} : ${l.join(", ")}` : ""; }).filter(Boolean).join(sep);
+}
 const reasonOf = (date,i) => ((cal().reasons||{})[date] || {})[i] || "";
 const isAbsentP = (date,i) => (cal().absent[date]||[]).includes(i);
+const isAbsK = (date,k) => k.startsWith("p:") ? isAbsentP(date, +k.slice(2)) : ((cal().absentN||{})[date] || []).includes(k.slice(2));
+const reasonK = (date,k) => k.startsWith("p:") ? reasonOf(date, +k.slice(2)) : (((cal().reasonsN||{})[date] || {})[k.slice(2)] || "");
+const absKeys = date => ALLK.filter(k => isAbsK(date, k));
 const counts = g => g[1]===0;
 
 // Extra matchs et parties en option : comptés à part (hors forfait)
+// Les présences des joueurs de la ligue sont suivies à partir de cette date
+const LEAGUE_START = "2026-12-22";
+const toK = x => typeof x === "number" ? "p:" + x : x;
+const tracked = (k, date) => k.startsWith("p:") || date >= LEAGUE_START;
 function bonusGames(i){
+  const k = toK(i);
   const t = todayStr();
   let ke = 0, ko = 0;
   const out = [];
@@ -376,8 +555,9 @@ function bonusGames(i){
     const label = type === 2 ? `Extra game ${++ke}` : `Partie en option ${++ko}`;
     if(date > t) return;
     if(type === 1 && !cal().confirmed[date]) return;
+    if(!tracked(k, date)) return;
     const d = toDate(date);
-    out.push({label, when: `${dayMonth(d)} ${d.getFullYear()}`, present: !isAbsentP(date, i)});
+    out.push({label, when: `${dayMonth(d)} ${d.getFullYear()}`, present: !isAbsK(date, k)});
   });
   return out;
 }
@@ -393,9 +573,213 @@ function bonusBlock(i){
   return `<div class="bonus"><div class="bonushead">Extra et parties en option</div>${b.map(x =>
     `<div>${x.label} (${x.when}) : <span class="${x.present ? "pres" : "abs"}">${x.present ? "présent" : "absent"}</span></div>`).join("")}</div>`;
 }
+/* ---------- Alignements (Blanc à gauche, Noir à droite) ---------- */
+const TEAMS_LU = {W:"Équipe Blanc", B:"Équipe Noire"};
+const TEAM_SHORT = {W:"Blanc", B:"Noir"};
+const GROUPS = [
+  {id:"L1", name:"Ligne 1", pos:["LW","C","RW"]},
+  {id:"L2", name:"Ligne 2", pos:["LW","C","RW"]},
+  {id:"D1", name:"Défense 1", pos:["LD","RD"]},
+  {id:"D2", name:"Défense 2", pos:["LD","RD"]},
+  {id:"G1", name:"Gardien", pos:["G"]}
+];
+let selGame = null, pendingSlot = null, luOpen = false, clearArmed = null, clearTimer = null;
+function selDate(){
+  if(selGame) return selGame;
+  const t = todayStr();
+  const g = GAMES.find(x => x[0] >= t) || GAMES[GAMES.length-1];
+  return g[0];
+}
+const luOf = date => { const l = (cal().lineups || {})[date] || {}; return {W:l.W || {}, B:l.B || {}}; };
+const valShort = v => v.startsWith("p:") ? SHORT[+v.slice(2)] : shortName(v.slice(2));
+const valFull = v => v.startsWith("p:") ? PLAYERS[+v.slice(2)] : v.slice(2);
+const valAbsent = (date, v) => isAbsK(date, v);
+function luCount(date){
+  const l = luOf(date);
+  const sk = t => Object.keys(l[t]).filter(ps => ps !== "G1G").length;
+  const w = sk("W"), b = sk("B"), g = (l.W.G1G ? 1 : 0) + (l.B.G1G ? 1 : 0);
+  return (w || b || g) ? `Blanc ${w}/10, Noir ${b}/10<br>Goaler ${g}/2` : "";
+}
+function luLines(date){
+  const l = luOf(date);
+  return ["W","B"].map(t => {
+    const names = GROUPS.flatMap(g => g.pos.map(ps => l[t][g.id+ps])).filter(Boolean).map(v => esc(valShort(v)));
+    return names.length ? `${TEAM_SHORT[t]} : ${names.join(", ")}` : "";
+  }).filter(Boolean).join("<br>");
+}
+function placedAt(date, v){
+  const l = luOf(date);
+  for(const t of ["W","B"]) for(const g of GROUPS) for(const ps of g.pos) if(l[t][g.id+ps] === v) return {t, pos:g.id+ps, label:`${TEAM_SHORT[t]} ${g.name} ${ps}`};
+  return null;
+}
+function candidates(date){
+  const abs = cal().absent[date] || [];
+  const list = ORDER.filter(i => !abs.includes(i)).map(i => "p:" + i);
+  LEAGUE.slice().sort((a,b) => a.localeCompare(b,"fr-CA")).forEach(n => { if(!isAbsK(date, "n:" + n)) list.push("n:" + n); });
+  [...new Set(cal().subs[date] || [])].forEach(n => { if(!list.includes("n:" + n)) list.push("n:" + n); });
+  const l = luOf(date);
+  ["W","B"].forEach(t => Object.values(l[t]).forEach(v => { if(!list.includes(v)) list.push(v); }));
+  return list;
+}
+function posLabel(pos){ const g = GROUPS.find(x => pos.startsWith(x.id)); return `${g.name} ${pos.slice(2)}`; }
+function renderLU(){
+  const date = selDate();
+  const l = luOf(date);
+  ["W","B"].forEach(t => {
+    const el = document.getElementById("lu" + t);
+    const groups = GROUPS.map(g => {
+      const row = g.pos.map(ps => {
+        const pos = g.id + ps, v = l[t][pos] || "";
+        const sel = pendingSlot && pendingSlot.team === t && pendingSlot.pos === pos;
+        return `<button class="slot${v ? " on" : ""}${sel ? " sel" : ""}${v && valAbsent(date, v) ? " absent" : ""}" data-act="slot" data-team="${t}" data-pos="${pos}" data-val="${esc(v)}" ${v ? 'draggable="true"' : ""} aria-label="${TEAMS_LU[t]}, ${g.name} ${ps} : ${v ? esc(valFull(v)) : "vide"}"><span class="ps">${ps}</span>${v ? esc(valShort(v)) : "—"}</button>`;
+      }).join("");
+      const pick = (pendingSlot && pendingSlot.team === t && pendingSlot.pos.startsWith(g.id)) ? pickerHtml(date, t, pendingSlot.pos) : "";
+      return `<div class="lugrp"><h3>${g.name}</h3><div class="lurow${g.id.startsWith("D") ? " d" : ""}${g.id === "G1" ? " g" : ""}">${row}</div>${pick}</div>`;
+    }).join("");
+    const n = Object.keys(l[t]).length;
+    const clr = n ? `<button class="luclear${clearArmed === t ? " armed" : ""}" data-act="luclear" data-team="${t}">${clearArmed === t ? "Confirmer ?" : "Clear"}</button>` : "";
+    el.innerHTML = `<div class="luhead"><h2>${TEAMS_LU[t]}</h2>${clr}</div><p class="ludate">${fmtDate(date)}</p>
+      ${groups}`;
+  });
+  const tg = document.getElementById("luToggle");
+  tg.textContent = (luOpen ? "Masquer l’alignement" : "Voir l’alignement") + " du " + fmtDate(date).replace(/^Dimanche - /, "");
+  tg.setAttribute("aria-expanded", luOpen);
+  document.getElementById("board").classList.toggle("show", luOpen);
+}
+function pickerHtml(date, t, pos){
+  const cur = luOf(date)[t][pos] || "";
+  let cands = candidates(date).filter(v => v !== cur && !placedAt(date, v) && !valAbsent(date, v));
+  // Gardiens : seulement à la position G (proposés en premier) ; jamais dans les lignes ou en défense
+  cands = pos === "G1G" ? cands.filter(isGoalie).concat(cands.filter(v => !isGoalie(v))) : cands.filter(v => !isGoalie(v));
+  const opts = cands.map(v => {
+    const at = placedAt(date, v);
+    return `<button data-act="pick" data-val="${esc(v)}">${esc(valShort(v))}${isGoalie(v) ? " (G)" : ""}</button>`;
+  }).join("");
+  return `<div class="pick"><div class="phead"><span class="ttl">${TEAMS_LU[t]}, ${posLabel(pos)}</span><div class="row2">${cur ? `<button class="clr" data-act="clear">Vider</button>` : ""}<button data-act="pickcancel">Annuler</button></div></div>
+    <div class="opts">${opts || "<span>Tous les joueurs présents sont déjà placés.</span>"}</div>
+    <div class="other"><input type="text" maxlength="40" placeholder="Autre nom" aria-label="Autre nom"><button data-act="pickname">OK</button></div></div>`;
+}
+function setSlot(team, pos, val){
+  const date = selDate();
+  const desc = val
+    ? `Alignement ${TEAM_SHORT[team]}, ${posLabel(pos)} : ${valFull(val)} (${fmtDate(date)})`
+    : `Alignement ${TEAM_SHORT[team]}, ${posLabel(pos)} vidé (${fmtDate(date)})`;
+  send({type:"slot", date, team, pos, val}, desc);
+}
+function luClick(e){
+  const b = e.target.closest("button"); if(!b) return;
+  const act = b.dataset.act;
+  if(act === "luclear"){
+    const t = b.dataset.team;
+    if(clearArmed !== t){
+      clearArmed = t; clearTimeout(clearTimer);
+      clearTimer = setTimeout(() => { clearArmed = null; renderLU(); }, 4000);
+      renderLU(); return;
+    }
+    clearArmed = null; clearTimeout(clearTimer); pendingSlot = null;
+    const date = selDate();
+    send({type:"clearTeam", date, team:t}, `Alignement ${TEAM_SHORT[t]} vidé au complet (${fmtDate(date)})`);
+    return;
+  }
+  if(act === "slot"){
+    const same = pendingSlot && pendingSlot.team === b.dataset.team && pendingSlot.pos === b.dataset.pos;
+    pendingSlot = same ? null : {team:b.dataset.team, pos:b.dataset.pos};
+    renderLU();
+  } else if(act === "pchip"){
+    if(pendingSlot){ const ps = pendingSlot; pendingSlot = null; setSlot(ps.team, ps.pos, b.dataset.val); }
+  } else if(act === "pick" && pendingSlot){
+    const ps = pendingSlot; pendingSlot = null; setSlot(ps.team, ps.pos, b.dataset.val);
+  } else if(act === "pickname" && pendingSlot){
+    const inp = b.closest(".other").querySelector("input");
+    const n = inp.value.trim();
+    if(!n){ inp.focus(); return; }
+    inp.blur();
+    const ps = pendingSlot; pendingSlot = null; setSlot(ps.team, ps.pos, "n:" + n.slice(0,40));
+  } else if(act === "clear" && pendingSlot){
+    const ps = pendingSlot; pendingSlot = null; setSlot(ps.team, ps.pos, "");
+  } else if(act === "pickcancel"){
+    pendingSlot = null; renderLU();
+  }
+}
+let drag = null;
+// Image de glisser : seulement le nom du joueur
+function dragGhost(e, label){
+  try{
+    const g = document.createElement("div");
+    g.className = "dghost"; g.textContent = label;
+    document.body.appendChild(g);
+    e.dataTransfer.setDragImage(g, 16, 16);
+    setTimeout(() => g.remove(), 0);
+  }catch(x){}
+  document.body.classList.add("dragging");
+}
+function luDragStart(e){
+  const b = e.target.closest("[draggable=true]"); if(!b) return;
+  drag = {val:b.dataset.val, team:b.dataset.team || null, pos:b.dataset.pos || null};
+  try{ e.dataTransfer.setData("text/plain", b.dataset.val); e.dataTransfer.effectAllowed = "move"; }catch(x){}
+  dragGhost(e, valShort(b.dataset.val));
+}
+function luTarget(e){ return e.target.closest ? e.target.closest(".slot, .pool") : null; }
+function luDragOver(e){
+  const tg = luTarget(e); if(!tg || !drag) return;
+  e.preventDefault();
+  document.querySelectorAll(".lu .over").forEach(x => x !== tg && x.classList.remove("over"));
+  tg.classList.add("over");
+}
+function luDrop(e){
+  const tg = luTarget(e); if(!tg || !drag) return;
+  e.preventDefault();
+  const d = drag; drag = null; pendingSlot = null; document.body.classList.remove("dragging");
+  if(tg.classList.contains("pool")){
+    if(d.team) setSlot(d.team, d.pos, ""); else renderLU();
+    return;
+  }
+  const team = tg.dataset.team, pos = tg.dataset.pos, old = tg.dataset.val || "";
+  if(d.team === team && d.pos === pos){ renderLU(); return; }
+  // Un gardien ne va qu'à la position G (aussi lors d'un échange)
+  if((isGoalie(d.val) && pos !== "G1G") || (d.team && old && isGoalie(old) && d.pos !== "G1G")){
+    flash = {text:"Un gardien ne peut être placé qu’à la position G.", until:Date.now() + 4000};
+    renderLU(); renderSync(); return;
+  }
+  setSlot(team, pos, d.val);
+  if(d.team && old) setSlot(d.team, d.pos, old);
+}
+["luW","luB"].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener("click", e => { try{ luClick(e); }catch(err){ showErr(err); } });
+  el.addEventListener("dragstart", luDragStart);
+  el.addEventListener("dragover", luDragOver);
+  el.addEventListener("dragleave", e => { const tg = luTarget(e); if(tg) tg.classList.remove("over"); });
+  el.addEventListener("drop", luDrop);
+  el.addEventListener("dragend", () => { drag = null; document.body.classList.remove("dragging"); document.querySelectorAll(".lu .over").forEach(x => x.classList.remove("over")); });
+  el.addEventListener("keydown", e => {
+    if(e.key === "Enter" && e.target.matches(".pick input")){ e.preventDefault(); e.target.closest(".other").querySelector("button").click(); }
+  });
+});
+document.getElementById("luToggle").addEventListener("click", () => { luOpen = !luOpen; renderLU(); });
+// Glisser un nom depuis une carte de match vers l'alignement
+["cal","arch"].forEach(id => document.getElementById(id).addEventListener("dragstart", e => {
+  const b = e.target.closest("[data-dv]"); if(!b) return;
+  drag = {val:b.dataset.dv, team:null, pos:null};
+  try{ e.dataTransfer.setData("text/plain", b.dataset.dv); e.dataTransfer.effectAllowed = "move"; }catch(x){}
+  dragGhost(e, valShort(b.dataset.dv));
+  if(b.dataset.date !== selDate()){ selGame = b.dataset.date; pendingSlot = null; renderLU(); }
+}));
+["cal","arch"].forEach(id => document.getElementById(id).addEventListener("dragend", () => {
+  drag = null; document.body.classList.remove("dragging"); document.querySelectorAll(".lu .over").forEach(x => x.classList.remove("over")); render();
+}));
+
+function tipForN(date, k){
+  const s = stats(k);
+  let out = "";
+  if(isAbsK(date, k)) out += `<span class="tr">Raison : ${esc(reasonK(date,k) || "aucune indiquée")}</span><br>`;
+  out += `Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(k)}<br><span class="since">Depuis le 22 décembre 2026</span>`;
+  return `<span class="tip" aria-hidden="true">${out}</span>`;
+}
 function statLine(i){
   const s = stats(i);
-  return `<div class="statline">Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(i)}</div>`;
+  const since = typeof i === "string" && i.startsWith("n:") ? `<br><span class="since">Depuis le 22 décembre 2026</span>` : "";
+  return `<div class="statline">Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(i)}${since}</div>`;
 }
 function tipFor(date,i){
   const s = stats(i);
@@ -405,11 +789,12 @@ function tipFor(date,i){
   return `<span class="tip" aria-hidden="true">${out}</span>`;
 }
 function stats(i){
+  const k = toK(i);
   const t = todayStr();
   let played = 0, absences = 0;
   GAMES.forEach(g => {
-    if(!counts(g) || g[0] > t) return;
-    if(isAbsentP(g[0],i)) absences++; else played++;
+    if(!counts(g) || g[0] > t || !tracked(k, g[0])) return;
+    if(isAbsK(g[0], k)) absences++; else played++;
   });
   return {played, absences};
 }
@@ -471,12 +856,12 @@ function renderCal(){
   const nextEl = document.getElementById("next");
   if(nextIdx >= 0){
     const g = GAMES[nextIdx];
-    const abs = c.absent[g[0]] || [];
+    const absK = absKeys(g[0]);
     const subs = c.subs[g[0]] || [];
-    const pres = PLAYERS.length - abs.length;
+    const pres = TOTAL - absK.length;
     nextEl.innerHTML = `<small>Prochain match${g[0]===t ? " (aujourd’hui)" : ""}</small>
       <div class="d">${fmtDate(g[0])}<br>${TIME}</div>
-      <div class="p">${pres} présent${pres>1?"s":""} sur ${PLAYERS.length}${abs.length ? ". Absent" + (abs.length>1?"s":"") + " : " + ORDER.filter(i=>abs.includes(i)).map(i=>SHORT[i] + (reasonOf(g[0],i) ? ` (${esc(reasonOf(g[0],i))})` : "")).join(", ") : ""}${subs.length ? ". Remplaçant" + (subs.length>1?"s":"") + " : " + subs.map(esc).join(", ") : ""}</div>`;
+      <div class="p">${pres} présent${pres>1?"s":""} sur ${TOTAL}${absK.length ? ". Absent" + (absK.length>1?"s":"") + " : " + absK.map(k=>esc(valShort(k)) + (reasonK(g[0],k) ? ` (${esc(reasonK(g[0],k))})` : "")).join(", ") : ""}${subs.length ? ". Remplaçant" + (subs.length>1?"s":"") + " : " + subs.map(n => esc(shortName(n))).join(", ") : ""}${luLines(g[0]) ? `<div class="nteams">${luLines(g[0])}</div>` : ""}</div>`;
   } else {
     nextEl.innerHTML = `<small>Saison terminée</small><div class="d">Bon été!</div>`;
   }
@@ -489,8 +874,8 @@ function renderCal(){
   GAMES.forEach((g, gi) => {
     const [date, opt] = g;
     if(opt===0) regNum++;
-    const abs = c.absent[date] || [];
-    const pres = PLAYERS.length - abs.length;
+    const absK = absKeys(date);
+    const pres = TOTAL - absK.length;
     const subs = c.subs[date] || [];
     const el = document.createElement("article");
     el.className = "game" + (gi===nextIdx ? " isnext" : "") + (opt===1 ? " opt" : "") + (opt===2 ? " extra" : "");
@@ -501,14 +886,17 @@ function renderCal(){
       ${optRow}${opt===2 ? `<div class="extrarow">Extra match (hors forfait)</div>` : ""}
       <div class="ghead">
         <span><span class="gdate">${fmtDate(date)}, ${TIME}</span> <span class="gnum">${opt===0 ? `match ${regNum}/${REG_TOTAL}` : ""}</span></span>
-        <span class="gcount ${pres+subs.length<PLAYERS.length?'short':''}">${pres}/${PLAYERS.length} présents${subs.length ? ` + ${subs.length} rempl.` : ""}</span>
+        <span><button class="lubtn" data-act="lu" data-date="${date}" aria-pressed="${date===selDate()}">Alignement</button><span class="lucount">${luCount(date)}</span></span>
+        <span class="gcount ${absK.length ? 'short' : ''}">${pres}/${TOTAL} présents${subs.length ? ` + ${subs.length} rempl.` : ""}</span>
       </div>
       <div class="chips">
-        ${ORDER.map(i=>`<button class="chip" data-date="${date}" data-p="${i}" aria-pressed="${abs.includes(i)}" aria-label="${PLAYERS[i]} ${abs.includes(i)?'absent':'présent'} le ${fmtDate(date)}${abs.includes(i) && reasonOf(date,i) ? '. Raison : ' + esc(reasonOf(date,i)) : ''}">${SHORT[i]}${tipFor(date,i)}</button>`).join("")}
-      </div>${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${PLAYERS[pendingAbsent.i]}</span>${statLine(pendingAbsent.i)}<div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonOf(date,pendingPresent.i) ? `Raison : ${esc(reasonOf(date,pendingPresent.i))}<br>` : ""}Remettre ${PLAYERS[pendingPresent.i]} présent ?</span>${statLine(pendingPresent.i)}<div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
+        ${ALLK.map(k=>{ const a = isAbsK(date,k), r = reasonK(date,k), isP = k.startsWith("p:"), at = placedAt(date,k);
+          return `<button class="chip${isP ? " mine" : ""}${at ? " placed" + at.t : ""}" data-date="${date}" data-k="${esc(k)}"${a || at ? "" : ` draggable="true" data-dv="${esc(k)}"`}${at ? ` title="${esc(at.label)}"` : ""} aria-pressed="${a}" aria-label="${esc(kFull(k))} ${a?'absent':'présent'} le ${fmtDate(date)}${a && r ? '. Raison : ' + esc(r) : ''}">${esc(valShort(k))}${isGoalie(k) ? " (G)" : ""}${isP ? tipFor(date, +k.slice(2)) : tipForN(date, k)}</button>`; }).join("")}
+      </div>${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${esc(kFull(pendingAbsent.k))}</span>${statLine(pendingAbsent.k.startsWith("p:") ? +pendingAbsent.k.slice(2) : pendingAbsent.k)}<div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonK(date,pendingPresent.k) ? `Raison : ${esc(reasonK(date,pendingPresent.k))}<br>` : ""}Remettre ${esc(kFull(pendingPresent.k))} présent ?</span>${statLine(pendingPresent.k.startsWith("p:") ? +pendingPresent.k.slice(2) : pendingPresent.k)}<div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
       <div class="subs">
         <div class="subhead">Remplaçants</div>
-        ${subs.length ? `<div class="chips">${subs.map((n,k)=>`<button class="chip sub" data-date="${date}" data-act="sub-ask" data-k="${k}">${esc(n)}</button>`).join("")}</div>` : ""}
+        ${subs.length ? `<div class="chips">${subs.map((n,k)=>{ const at = placedAt(date, "n:" + n);
+          return `<button class="chip sub${at ? " placed" + at.t : ""}" data-date="${date}" data-act="sub-ask" data-k="${k}"${at ? ` title="${esc(n)} : ${esc(at.label)}"` : ` draggable="true" data-dv="n:${esc(n)}" title="${esc(n)}"`}>${esc(shortName(n))}</button>`; }).join("")}</div>` : ""}
         ${pendingSub && pendingSub.date===date && subs[pendingSub.k]!==undefined ? `<div class="confirm"><span>Retirer ${esc(subs[pendingSub.k])} ?</span><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="sub-yes">Oui, retirer</button><button class="cbtn" data-date="${date}" data-act="sub-no">Non</button></div></div>` : ""}
         <div class="subadd"><input type="text" placeholder="Nom du remplaçant" maxlength="40" data-date="${date}" aria-label="Ajouter un remplaçant le ${fmtDate(date)}"><button class="addbtn" data-date="${date}" data-act="sub-add">Ajouter</button></div>
       </div>`;
@@ -554,11 +942,13 @@ function renderFoot(){
 }
 
 function render(){
-  try { renderPay(); renderCal(); renderFoot(); renderSync(); }
+  try { renderPay(); renderCal(); renderLU(); renderFoot(); renderSync(); }
   catch(err){ showErr(err); }
 }
+let flash = null;
 function renderSync(msg, bad){
   const el = document.getElementById("sync");
+  if(!msg && flash && Date.now() < flash.until){ msg = flash.text; bad = true; setTimeout(() => renderSync(), flash.until - Date.now() + 50); }
   if(msg){ el.textContent = msg; el.className = "sync" + (bad ? " bad" : ""); return; }
   if(saving) { el.textContent = "Enregistrement…"; el.className = "sync"; return; }
   if(offline){ el.textContent = "Pas de connexion. Les données affichées peuvent être en retard."; el.className = "sync bad"; return; }
@@ -580,7 +970,7 @@ function setData(d){
 }
 function busyTyping(){
   const a = document.activeElement;
-  return !!pendingAbsent || (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA"));
+  return !!pendingAbsent || !!pendingSlot || (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA"));
 }
 async function refresh(){
   if(!syncUrl() || saving) return;
@@ -652,31 +1042,46 @@ function calClick(e){
   }
   const date = b.dataset.date;
   const c = cal();
+  if(b.dataset.act === "lu"){
+    selGame = date; pendingSlot = null; luOpen = true; render();
+    if(window.innerWidth < 1100) window.scrollTo({top:0, behavior:"smooth"});
+    return;
+  }
+  if(b.dataset.act === "team"){
+    const team = NEXT_TEAM[b.dataset.team || ""];
+    const isSub = b.dataset.sname !== undefined;
+    const name = isSub ? b.dataset.sname : PLAYERS[+b.dataset.i];
+    const op = isSub ? {type:"team", date, name, team} : {type:"team", date, i:+b.dataset.i, team};
+    send(op, team ? `${name} dans l’équipe ${TEAM_NAME[team]} le ${fmtDate(date)}` : `${name} retiré des équipes le ${fmtDate(date)}`);
+    return;
+  }
   if(b.dataset.act === "confirm"){
     if(!isAdmin()) return;
     const val = !c.confirmed[date];
     send({type:"confirm", date, val}, `Partie en option du ${fmtDate(date)} ${val ? "confirmée" : "remise à non confirmée"}`);
-  } else if(b.dataset.p !== undefined){
-    const i = +b.dataset.p;
-    if(isAbsentP(date, i)){ pendingPresent = {date, i}; pendingAbsent = null; }
-    else { pendingAbsent = {date, i}; pendingPresent = null; }
+  } else if(b.dataset.k !== undefined && b.classList.contains("chip") && !b.dataset.act){
+    const k = b.dataset.k;
+    if(isAbsK(date, k)){ pendingPresent = {date, k}; pendingAbsent = null; }
+    else { pendingAbsent = {date, k}; pendingPresent = null; }
     render();
   } else if(b.dataset.act === "abs-yes" && pendingAbsent){
     if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    const i = pendingAbsent.i;
+    const k = pendingAbsent.k;
     const box = b.closest(".reason");
     const picked = box.querySelector('.rchip[aria-pressed="true"]');
     const sel = picked ? picked.dataset.r : "";
     const txt = box.querySelector(".rtxt").value.trim();
     const reason = sel === "Autre" ? (txt || "Autre") : sel;
     pendingAbsent = null; deferred = false;
-    send({type:"absent", date, i, reason}, `${PLAYERS[i]} absent le ${fmtDate(date)}${reason ? " (raison : " + reason + ")" : ""}`);
+    const who = k.startsWith("p:") ? {i:+k.slice(2)} : {name:k.slice(2)};
+    send(Object.assign({type:"absent", date, reason}, who), `${kFull(k)} absent le ${fmtDate(date)}${reason ? " (raison : " + reason + ")" : ""}`);
   } else if(b.dataset.act === "abs-no"){
     pendingAbsent = null; afterAction();
   } else if(b.dataset.act === "pres-yes" && pendingPresent){
-    const i = pendingPresent.i;
+    const k = pendingPresent.k;
     pendingPresent = null;
-    send({type:"present", date, i}, `${PLAYERS[i]} remis présent le ${fmtDate(date)}`);
+    const who = k.startsWith("p:") ? {i:+k.slice(2)} : {name:k.slice(2)};
+    send(Object.assign({type:"present", date}, who), `${kFull(k)} remis présent le ${fmtDate(date)}`);
   } else if(b.dataset.act === "pres-no"){
     pendingPresent = null; render();
   } else if(b.dataset.act === "sub-add"){
@@ -732,6 +1137,8 @@ function showTab(name){
     document.getElementById(n).hidden = n !== name;
     document.getElementById("t-"+n).setAttribute("aria-selected", n === name);
   });
+  document.getElementById("board").dataset.tab = name;
+  document.getElementById("luToggle").hidden = name !== "calendrier";
   if(name === "log") loadLog();
 }
 document.querySelector(".tabs").addEventListener("click", e => {
@@ -805,7 +1212,9 @@ document.getElementById("whoOtherGo").addEventListener("click", () => {
   ls.set(K.who, v.slice(0,40)); start();
 });
 document.getElementById("setupGo").addEventListener("click", async () => {
-  const url = document.getElementById("setupUrl").value.trim();
+  let url = document.getElementById("setupUrl").value.trim();
+  // Accepte aussi le lien complet envoyé aux joueurs (…?s=adresse)
+  try{ const s = new URL(url).searchParams.get("s"); if(s) url = s; }catch(e){}
   const msg = document.getElementById("setupMsg");
   if(!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(url)){ msg.textContent = "L’adresse doit commencer par https://script.google.com/macros/s/ et finir par /exec."; return; }
   msg.textContent = "Vérification…";
@@ -822,7 +1231,6 @@ document.getElementById("setupGo").addEventListener("click", async () => {
   const s = new URLSearchParams(location.search).get("s");
   if(s && /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(s)){
     ls.set(K.url, s);
-    history.replaceState(null, "", location.pathname + location.hash);
   }
 })();
 
