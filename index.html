@@ -105,7 +105,7 @@ h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:
 .luW{order:1}.luB{order:2}
 .lu{display:none;border-radius:12px;padding:14px;border:2px solid #151515}
 .board.show .lu{display:block}
-.board:not([data-tab="calendrier"]) .lu{display:none!important}
+.board[data-tab="paiements"] .lu,.board[data-tab="log"] .lu{display:none!important}
 .lutoggle{display:block;width:100%;font:600 1rem Barlow,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--board);color:var(--ink);cursor:pointer;margin-bottom:12px}
 @media (min-width:1100px){
   .board{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,640px) minmax(240px,300px);justify-content:center;align-items:start;gap:20px}
@@ -179,6 +179,7 @@ body.dragging .tip{display:none!important}
 .next small{opacity:.75;font-size:.9rem}
 .next .d{font:800 2rem/1.1 "Barlow Condensed",Impact,sans-serif;margin:2px 0 6px}
 .next .p{font-size:.95rem}
+.next .nline{margin-top:2px}
 .hint{color:var(--muted);font-size:.9rem;margin:0 0 16px}
 .month{font:600 1.15rem "Barlow Condensed",sans-serif;color:var(--muted);margin:22px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .game{background:var(--board);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
@@ -655,7 +656,7 @@ function pickerHtml(date, t, pos){
     const at = placedAt(date, v);
     return `<button data-act="pick" data-val="${esc(v)}">${esc(valShort(v))}${isGoalie(v) ? " (G)" : ""}</button>`;
   }).join("");
-  return `<div class="pick"><div class="phead"><span class="ttl">${TEAMS_LU[t]}, ${posLabel(pos)}</span><div class="row2">${cur ? `<button class="clr" data-act="clear">Vider</button>` : ""}<button data-act="pickcancel">Annuler</button></div></div>
+  return `<div class="pick"><div class="phead"><span class="ttl">${TEAMS_LU[t]}, ${posLabel(pos)}</span><div class="row2">${cur ? `<button class="clr" data-act="clear">Clear</button>` : ""}<button data-act="pickcancel">Annuler</button></div></div>
     <div class="opts">${opts || `<span>${pos === "G1G" ? "Aucun gardien disponible." : "Tous les joueurs présents sont déjà placés."}</span>`}</div>
     ${pos === "G1G" ? "" : `<div class="other"><input type="text" maxlength="40" placeholder="Autre nom" aria-label="Autre nom"><button data-act="pickname">OK</button></div>`}</div>`;
 }
@@ -862,7 +863,7 @@ function renderCal(){
     const pres = TOTAL - absK.length;
     nextEl.innerHTML = `<small>Prochain match${g[0]===t ? " (aujourd’hui)" : ""}</small>
       <div class="d">${fmtDate(g[0])}<br>${TIME}</div>
-      <div class="p">${pres} présent${pres>1?"s":""} sur ${TOTAL}${absK.length ? ". Absent" + (absK.length>1?"s":"") + " : " + absK.map(k=>esc(valShort(k)) + (reasonK(g[0],k) ? ` (${esc(reasonK(g[0],k))})` : "")).join(", ") : ""}${subs.length ? ". Remplaçant" + (subs.length>1?"s":"") + " : " + subs.map(n => esc(shortName(n))).join(", ") : ""}${luLines(g[0]) ? `<div class="nteams">${luLines(g[0])}</div>` : ""}</div>`;
+      <div class="p"><div class="nline"><strong>${pres} présent${pres>1?"s":""} sur ${TOTAL}</strong></div>${absK.length ? `<div class="nline">Absent${absK.length>1?"s":""}: ${absK.map(k=>esc(valShort(k)) + (reasonK(g[0],k) ? ` (${esc(reasonK(g[0],k))})` : "")).join(", ")}</div>` : ""}${subs.length ? `<div class="nline">Remplaçant${subs.length>1?"s":""}: ${subs.map(n => esc(shortName(n))).join(", ")}</div>` : ""}</div>`;
   } else {
     nextEl.innerHTML = `<small>Saison terminée</small><div class="d">Bon été!</div>`;
   }
@@ -1139,7 +1140,14 @@ function showTab(name){
     document.getElementById("t-"+n).setAttribute("aria-selected", n === name);
   });
   document.getElementById("board").dataset.tab = name;
-  document.getElementById("luToggle").hidden = name !== "calendrier";
+  document.getElementById("luToggle").hidden = !["calendrier","archives"].includes(name);
+  // Archives : montrer le dernier match passé ; Calendrier : revenir au prochain match
+  const today = todayStr();
+  if(name === "archives" && (!selGame || selGame >= today)){
+    const past = GAMES.filter(g => g[0] < today);
+    selGame = past.length ? past[past.length-1][0] : null; pendingSlot = null;
+  } else if(name === "calendrier" && selGame && selGame < today){ selGame = null; pendingSlot = null; }
+  if(document.getElementById("app") && !document.getElementById("app").hidden) render();
   if(name === "log") loadLog();
 }
 document.querySelector(".tabs").addEventListener("click", e => {
