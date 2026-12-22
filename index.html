@@ -14,20 +14,20 @@
 :root{
   --ice:#EEF4F8; --board:#FFFFFF; --ink:#0F2236; --muted:#5B6F82;
   --line:#C9D7E2; --red:#C8102E; --redbg:#FBE4E7; --blue:#1B4FA0; --good:#1C7C54; --goodbg:#E2F2EA;
-  --warn:#9A5B00; --warnbg:#FBEFD9; --opt:#4C8A1E; --optbg:#E6F2DA;
+  --warn:#9A5B00; --warnbg:#FBEFD9; --opt:#4C8A1E; --optbg:#E6F2DA; --chipbg:#E3E8EC; --chipbd:#CBD3DA;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --ice:#0E1822; --board:#16232F; --ink:#E8F0F6; --muted:#93A6B7;
     --line:#2A3B4B; --red:#EF4A5E; --redbg:#3A1820; --blue:#6E9BE6; --good:#5CC99A; --goodbg:#163428;
-    --warn:#E8AE55; --warnbg:#3A2C14; --opt:#9ACD63; --optbg:#22331A; color-scheme: dark;
+    --warn:#E8AE55; --warnbg:#3A2C14; --opt:#9ACD63; --optbg:#22331A; --chipbg:#2A3846; --chipbd:#3A4A5A; color-scheme: dark;
   }
 }
 :root[data-theme="dark"]{
   --ice:#0E1822; --board:#16232F; --ink:#E8F0F6; --muted:#93A6B7;
   --line:#2A3B4B; --red:#EF4A5E; --redbg:#3A1820; --blue:#6E9BE6; --good:#5CC99A; --goodbg:#163428;
-  --warn:#E8AE55; --warnbg:#3A2C14; --opt:#9ACD63; --optbg:#22331A; color-scheme: dark;
+  --warn:#E8AE55; --warnbg:#3A2C14; --opt:#9ACD63; --optbg:#22331A; --chipbg:#2A3846; --chipbd:#3A4A5A; color-scheme: dark;
 }
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*::before,*::after{box-sizing:inherit}
@@ -129,9 +129,9 @@ body.dragging .tip{display:none!important}
 .lurow.g{grid-template-columns:minmax(0,1fr)}
 .slot{font:500 .9rem/1.2 Barlow,sans-serif;min-height:52px;border-radius:8px;padding:5px 6px;cursor:pointer;text-align:center;overflow-wrap:anywhere;border:1px dashed currentColor;background:transparent;color:inherit}
 .slot .ps{display:block;font-size:.72rem;font-weight:700;opacity:.65}
-.slot.on{border-style:solid;font-weight:600}
-.luW .slot.on{background:#EEF1F4}
-.luB .slot.on{background:#2B2B2B}
+.slot.on{border-style:solid;font-weight:700}
+.luW .slot.on{background:#fff}
+.luB .slot.on{background:#000;color:#fff}
 .slot.sel{outline:3px solid #1B4FA0;outline-offset:1px}
 .slot.over{outline:3px dashed #1B4FA0}
 .slot.absent{color:#C8102E;text-decoration:line-through}
@@ -152,9 +152,6 @@ body.dragging .tip{display:none!important}
 .pick .clr{color:#C8102E;border-color:#C8102E}
 @media (hover:hover){ .chip[draggable="true"]{cursor:grab} }
 .chip.mine{font-weight:600}
-.chip.placedW::before,.chip.placedB::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px;border:1.5px solid #151515}
-.chip.placedW::before{background:#fff}
-.chip.placedB::before{background:#151515}
 .lubtn{font:600 .85rem Barlow,sans-serif;border:1px solid var(--blue);color:var(--blue);background:transparent;border-radius:8px;padding:5px 10px;min-height:34px;cursor:pointer}
 .lubtn[aria-pressed="true"]{background:var(--blue);color:#fff}
 .lucount{display:inline-block;vertical-align:middle;font-size:.85rem;line-height:1.3;color:var(--muted);margin-left:6px}
@@ -195,7 +192,13 @@ body.dragging .tip{display:none!important}
 .chip{font:500 .9rem Barlow,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 12px;min-height:38px;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--redbg);border-color:var(--red);color:var(--red);text-decoration:line-through}
 .chip{position:relative}
+/* Gris pâle par défaut ; blanc ou noir une fois placé dans une équipe */
+.chips .chip{background:var(--chipbg);border-color:var(--chipbd)}
+.chips .chip.placedW{background:#fff;color:#151515}
+.chips .chip.placedB{background:#151515;color:#fff}
+.chips .chip[aria-pressed="true"]{background:var(--redbg);border-color:var(--red);color:var(--red)}
 .tip{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);background:var(--board);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 14px rgba(15,34,54,.18);font:500 .85rem/1.4 Barlow,sans-serif;padding:7px 11px;border-radius:7px;width:max-content;max-width:240px;text-align:left;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .12s;z-index:4}
+.tip .tn{font-weight:700}
 .tip .since,.statline .since{font-size:.75rem;opacity:.7}
 .tip .tr{color:var(--red);font-weight:700}
 @media (hover:hover){ .chip:hover .tip{opacity:1;visibility:visible} }
@@ -465,9 +468,9 @@ function shortName(n){
   return String(n);
 }
 const isGoalie = v => v.startsWith("n:") && GOALIES.includes(v.slice(2));
-// Tous les joueurs (tes 5 + la ligue), en ordre alphabétique, Eric à la fin
+// Tous les joueurs (tes 5 + la ligue), en ordre alphabétique
 const ALLK = PLAYERS.map((n,i) => "p:" + i).concat(LEAGUE.map(n => "n:" + n))
-  .sort((a,b) => (a === "p:4") - (b === "p:4") || kFull(a).localeCompare(kFull(b), "fr-CA"));
+  .sort((a,b) => kFull(a).localeCompare(kFull(b), "fr-CA"));
 const TOTAL = ALLK.length;
 function kFull(k){ return k.startsWith("p:") ? PLAYERS[+k.slice(2)] : k.slice(2); }
 const SHORT = PLAYERS.map(shortName);
@@ -773,19 +776,18 @@ document.getElementById("luToggle").addEventListener("click", () => { luOpen = !
 
 function tipForN(date, k){
   const s = stats(k);
-  let out = "";
+  let out = `<span class="tn">${esc(kFull(k))}${isGoalie(k) ? " (G)" : ""}</span><br>`;
   if(isAbsK(date, k)) out += `<span class="tr">Raison : ${esc(reasonK(date,k) || "aucune indiquée")}</span><br>`;
-  out += `Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(k)}<br><span class="since">Depuis le 22 décembre 2026</span>`;
+  out += `Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(k)}`;
   return `<span class="tip" aria-hidden="true">${out}</span>`;
 }
 function statLine(i){
   const s = stats(i);
-  const since = typeof i === "string" && i.startsWith("n:") ? `<br><span class="since">Depuis le 22 décembre 2026</span>` : "";
-  return `<div class="statline">Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(i)}${since}</div>`;
+  return `<div class="statline">Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(i)}</div>`;
 }
 function tipFor(date,i){
   const s = stats(i);
-  let out = "";
+  let out = `<span class="tn">${esc(PLAYERS[i])}</span><br>`;
   if(isAbsentP(date,i)) out += `<span class="tr">Raison : ${esc(reasonOf(date,i) || "aucune indiquée")}</span><br>`;
   out += `Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(i)}`;
   return `<span class="tip" aria-hidden="true">${out}</span>`;
