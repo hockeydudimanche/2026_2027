@@ -187,7 +187,11 @@ body.dragging .tip{display:none!important}
 .game.past{opacity:.6}
 .game.isnext{border:2px solid var(--blue)}
 .game.opt{border-left:5px solid var(--opt)}
-.ghead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.ghead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.gleft{min-width:0}
+.gleft .gcount{margin-top:2px}
+.gright{flex:none;text-align:right}
+.gright .lucount{display:block;margin:4px 0 0;text-align:right}
 .gdate{font:600 1.25rem/1.2 "Barlow Condensed",sans-serif}
 .gnum{font-size:.85rem;color:var(--muted)}
 .gcount{font-size:.85rem;font-weight:600;color:var(--good)}
@@ -912,9 +916,9 @@ function renderCal(){
     el.innerHTML = `
       ${optRow}${opt===2 ? `<div class="extrarow">Extra match (hors forfait)</div>` : ""}
       <div class="ghead">
-        <span><span class="gdate">${fmtDate(date)}, ${TIME}</span> <span class="gnum">${opt===0 ? `match ${regNum}/${REG_TOTAL}` : ""}</span></span>
-        <span><button class="lubtn" data-act="lu" data-date="${date}" aria-pressed="${date===selDate()}">Alignement</button><span class="lucount">${luCount(date)}</span></span>
-        <span class="gcount ${absK.length ? 'short' : ''}">${pres}/${TOTAL} présents${subs.length ? ` + ${subs.length} rempl.` : ""}</span>
+        <div class="gleft"><span class="gdate">${fmtDate(date)}, ${TIME}</span> <span class="gnum">${opt===0 ? `match ${regNum}/${REG_TOTAL}` : ""}</span>
+          <div class="gcount ${absK.length ? 'short' : ''}">${pres}/${TOTAL} présents${subs.length ? ` + ${subs.length} rempl.` : ""}</div></div>
+        <div class="gright"><button class="lubtn" data-act="lu" data-date="${date}" aria-pressed="${date===selDate()}">Alignement</button>${luCount(date) ? `<div class="lucount">${luCount(date)}</div>` : ""}</div>
       </div>
       <div class="chips">
         ${ALLK.map(k=>{ const a = isAbsK(date,k), r = reasonK(date,k), isP = k.startsWith("p:"), at = placedAt(date,k);
