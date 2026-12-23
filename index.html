@@ -220,6 +220,9 @@ body.dragging .tip{display:none!important}
 button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;color:var(--muted);font-size:.85rem;gap:12px}
 
+.syncrow{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px;margin-top:10px}
+.syncrow .sync{margin:0}
+.contact{font-size:.85rem;color:var(--muted)}
 .sync{font-size:.85rem;color:var(--muted);margin:10px 0 0}
 .sync.bad{color:var(--red);font-weight:600}
 .planlbl{font-size:.95rem;color:var(--muted)}
@@ -250,7 +253,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <header>
     <h1>Hockey du dimanche</h1>
     <span class="season">Saison 2026-27</span>
-    <p class="sync" id="sync" aria-live="polite"></p>
+    <div class="syncrow"><p class="sync" id="sync" aria-live="polite"></p><span class="contact">Contact application - Eric Marchand</span></div>
   </header>
 
   <section id="setup" hidden>
