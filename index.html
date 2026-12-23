@@ -525,7 +525,10 @@ let importArmed = false;
 const syncUrl = () => ls.get(K.url);
 const who = () => ls.get(K.who);
 const adminCode = () => ls.get(K.code);
-const isAdmin = () => !!adminCode();
+// Administrateurs permis (Eric peut en ajouter d'autres ici, s'il donne aussi le code)
+const ADMINS = ["Eric Marchand"];
+const canBeAdmin = () => ADMINS.includes(who());
+const isAdmin = () => canBeAdmin() && !!adminCode();
 
 const money = n => n.toLocaleString("fr-CA") + " $";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -961,6 +964,8 @@ function renderCal(){
 function renderFoot(){
   document.getElementById("meLine").textContent = `Connecté en tant que ${who()}${isAdmin() ? " (administrateur)" : ""}.`;
   document.getElementById("adminToggle").textContent = isAdmin() ? (adminOpen ? "Fermer les options admin" : "Options admin") : "Mode administrateur";
+  document.getElementById("adminToggle").hidden = !canBeAdmin();
+  if(!canBeAdmin()) adminOpen = null;
   document.getElementById("t-log").hidden = !isAdmin();
   const box = document.getElementById("adminBox");
   if(adminOpen === "login" && !isAdmin()){
