@@ -881,6 +881,12 @@ function luDrop(e){
   });
 });
 document.getElementById("luToggle").addEventListener("click", () => { luOpen = !luOpen; renderLU(); });
+// Clic en dehors de la fenêtre de choix d'un joueur = fermer
+document.addEventListener("click", e => {
+  if(!pendingSlot || !e.target.isConnected) return;
+  if(e.target.closest(".pick") || e.target.closest(".slot")) return;
+  pendingSlot = null; renderLU();
+});
 // Petit écran : alignements sous « Prochain match » (ou en haut des Archives). Grand écran : colonnes à gauche et à droite.
 const wideLU = window.matchMedia ? matchMedia("(min-width:1100px)") : {matches:false, addEventListener(){}};
 function placeLU(){
