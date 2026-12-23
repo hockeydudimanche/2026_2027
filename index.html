@@ -786,7 +786,7 @@ function renderLU(){
       const row = g.pos.map(ps => {
         const pos = g.id + ps, v = l[t][pos] || "";
         const sel = pendingSlot && pendingSlot.team === t && pendingSlot.pos === pos;
-        return `<button class="slot${v ? " on" : ""}${sel ? " sel" : ""}${v && valAbsent(date, v) ? " absent" : ""}" data-act="slot" data-team="${t}" data-pos="${pos}" data-val="${esc(v)}" ${v ? 'draggable="true"' : ""} aria-label="${TEAMS_LU[t]}, ${g.name} ${ps} : ${v ? esc(valFull(v)) : "vide"}"><span class="ps">${ps}</span>${v ? esc(valShort(v)) : "—"}</button>`;
+        return `<button class="slot${v ? " on" : ""}${sel ? " sel" : ""}${v && valAbsent(date, v) ? " absent" : ""}" data-act="slot" data-team="${t}" data-pos="${pos}" data-val="${esc(v)}" draggable="true" aria-label="${TEAMS_LU[t]}, ${g.name} ${ps} : ${v ? esc(valFull(v)) : "vide"}"><span class="ps">${ps}</span>${v ? esc(valShort(v)) : "—"}</button>`;
       }).join("");
       const pick = (pendingSlot && pendingSlot.team === t && pendingSlot.pos.startsWith(g.id)) ? pickerHtml(date, t, pendingSlot.pos) : "";
       return `<div class="lugrp"><h3>${g.name}</h3><div class="lurow${g.id.startsWith("D") ? " d" : ""}${g.id === "G1" ? " g" : ""}">${row}</div>${pick}</div>`;
@@ -873,7 +873,7 @@ function luDragStart(e){
   const b = e.target.closest("[draggable=true]"); if(!b) return;
   drag = {val:b.dataset.val, team:b.dataset.team || null, pos:b.dataset.pos || null};
   try{ e.dataTransfer.setData("text/plain", b.dataset.val); e.dataTransfer.effectAllowed = "move"; }catch(x){}
-  dragGhost(e, valShort(b.dataset.val));
+  dragGhost(e, b.dataset.val ? valShort(b.dataset.val) : "Vider la position");
 }
 function luTarget(e){ return e.target.closest ? e.target.closest(".slot, .pool") : null; }
 function luDragOver(e){
@@ -887,10 +887,12 @@ function luDrop(e){
   e.preventDefault();
   const d = drag; drag = null; pendingSlot = null; document.body.classList.remove("dragging");
   if(tg.classList.contains("pool")){
-    if(d.team) setSlot(d.team, d.pos, ""); else renderLU();
+    if(d.team && d.val) setSlot(d.team, d.pos, ""); else renderLU();
     return;
   }
   const team = tg.dataset.team, pos = tg.dataset.pos, old = tg.dataset.val || "";
+  // Case vide glissée sur une position occupée = libérer cette position
+  if(!d.val){ if(old) setSlot(team, pos, ""); else renderLU(); return; }
   if(d.team === team && d.pos === pos){ renderLU(); return; }
   // Un gardien ne va qu'à la position G (aussi lors d'un échange)
   const okAt = (v, ps) => isGoalie(v) === (ps === "G1G");
