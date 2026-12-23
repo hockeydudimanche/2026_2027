@@ -1245,7 +1245,7 @@ function showOnly(id){
 function start(){
   if(!syncUrl()){ showOnly("setup"); return; }
   if(!who()){
-    document.getElementById("whoList").innerHTML = ORDER.map(i => `<button class="btn" data-who="${esc(PLAYERS[i])}">${PLAYERS[i]}</button>`).join("");
+    document.getElementById("whoList").innerHTML = ALLK.map(k => `<button class="btn" data-who="${esc(kFull(k))}">${esc(kFull(k))}</button>`).join("");
     showOnly("whoami"); return;
   }
   showOnly("app");
