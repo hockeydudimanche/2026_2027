@@ -107,7 +107,9 @@ h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:
 .board.show .lu{display:block}
 .board[data-tab="paiements"] .lu,.board[data-tab="log"] .lu{display:none!important}
 .lutoggle{display:block;width:100%;font:600 1rem Barlow,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--board);color:var(--ink);cursor:pointer;margin-bottom:12px}
+#luPanels .lu{display:block;margin-bottom:12px}
 @media (min-width:1100px){
+  #luWrap{display:none}
   .board{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,640px) minmax(240px,300px);justify-content:center;align-items:start;gap:20px}
   .lu,.board.show .lu{display:block;position:sticky;top:90px;max-height:calc(100vh - 110px);overflow:auto}
   .center,.luW,.luB{order:0}
@@ -275,7 +277,6 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
     <button role="tab" id="t-log" data-tab="log" aria-selected="false" hidden>Log</button>
   </nav>
 
-  <button class="lutoggle" id="luToggle" aria-expanded="false"></button>
   <div class="board" id="board" data-tab="calendrier">
   <aside class="lu luW" id="luW" aria-label="Équipe Blanc"></aside>
   <div class="center">
@@ -292,6 +293,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 
   <section id="calendrier">
     <div class="next" id="next"></div>
+    <div id="luWrap"><button class="lutoggle" id="luToggle" aria-expanded="false"></button><div id="luPanels" hidden></div></div>
     <p class="hint">Touche le nom d’un joueur pour le marquer absent. Pour le remettre présent, touche-le de nouveau et confirme.</p>
     <div id="cal"></div>
   </section>
@@ -653,6 +655,7 @@ function renderLU(){
   tg.textContent = (luOpen ? "Masquer l’alignement" : "Voir l’alignement") + " du " + fmtDate(date).replace(/^Dimanche - /, "");
   tg.setAttribute("aria-expanded", luOpen);
   document.getElementById("board").classList.toggle("show", luOpen);
+  document.getElementById("luPanels").hidden = !luOpen;
 }
 function pickerHtml(date, t, pos){
   const cur = luOf(date)[t][pos] || "";
@@ -766,6 +769,22 @@ function luDrop(e){
   });
 });
 document.getElementById("luToggle").addEventListener("click", () => { luOpen = !luOpen; renderLU(); });
+// Petit écran : alignements sous « Prochain match » (ou en haut des Archives). Grand écran : colonnes à gauche et à droite.
+const wideLU = matchMedia("(min-width:1100px)");
+function placeLU(){
+  const W = document.getElementById("luW"), B = document.getElementById("luB");
+  const board = document.getElementById("board"), panels = document.getElementById("luPanels"), wrap = document.getElementById("luWrap");
+  if(wideLU.matches){
+    board.insertBefore(W, board.firstElementChild);
+    board.appendChild(B);
+  } else {
+    panels.appendChild(W); panels.appendChild(B);
+    const tab = board.dataset.tab;
+    if(tab === "archives"){ const a = document.getElementById("archives"); a.insertBefore(wrap, a.firstChild); }
+    else { const n = document.getElementById("next"); n.after(wrap); }
+  }
+}
+wideLU.addEventListener("change", placeLU);
 // Glisser un nom depuis une carte de match vers l'alignement
 ["cal","arch"].forEach(id => document.getElementById(id).addEventListener("dragstart", e => {
   const b = e.target.closest("[data-dv]"); if(!b) return;
@@ -1052,7 +1071,7 @@ function calClick(e){
   const c = cal();
   if(b.dataset.act === "lu"){
     selGame = date; pendingSlot = null; luOpen = true; render();
-    if(window.innerWidth < 1100) window.scrollTo({top:0, behavior:"smooth"});
+    if(!wideLU.matches) document.getElementById("luWrap").scrollIntoView({behavior:"smooth", block:"start"});
     return;
   }
   if(b.dataset.act === "team"){
@@ -1151,6 +1170,7 @@ function showTab(name){
     document.getElementById("t-"+n).setAttribute("aria-selected", n === name);
   });
   document.getElementById("board").dataset.tab = name;
+  placeLU();
   document.getElementById("luToggle").hidden = !["calendrier","archives"].includes(name);
   // Archives : montrer le dernier match passé ; Calendrier : revenir au prochain match
   const today = todayStr();
