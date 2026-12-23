@@ -906,7 +906,7 @@ function renderCal(){
         ${subs.length ? `<div class="chips">${subs.map((n,k)=>{ const at = placedAt(date, "n:" + n);
           return `<button class="chip sub${at ? " placed" + at.t : ""}" data-date="${date}" data-act="sub-ask" data-k="${k}"${at ? ` title="${esc(n)} : ${esc(at.label)}"` : ` draggable="true" data-dv="n:${esc(n)}" title="${esc(n)}"`}>${esc(shortName(n))}${isGoalie("n:" + n) ? " (G)" : ""}</button>`; }).join("")}</div>` : ""}
         ${pendingSub && pendingSub.date===date && subs[pendingSub.k]!==undefined ? `<div class="confirm"><span>Retirer ${esc(subs[pendingSub.k])} ?</span><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="sub-yes">Oui, retirer</button><button class="cbtn" data-date="${date}" data-act="sub-no">Non</button></div></div>` : ""}
-        <div class="subadd"><button class="gtoggle" data-act="sub-g" aria-pressed="false" title="Remplaçant gardien">Gardien</button><input type="text" placeholder="Nom du remplaçant" maxlength="40" data-date="${date}" aria-label="Ajouter un remplaçant le ${fmtDate(date)}"><button class="addbtn" data-date="${date}" data-act="sub-add">Ajouter</button></div>
+        <div class="subadd"><input type="text" placeholder="Nom du remplaçant" maxlength="40" data-date="${date}" aria-label="Ajouter un remplaçant le ${fmtDate(date)}"><button class="gtoggle" data-act="sub-g" aria-pressed="false" title="Remplaçant gardien">Gardien</button><button class="addbtn" data-date="${date}" data-act="sub-add">Ajouter</button></div>
       </div>`;
     (date < t ? pastEls : upEls).push([date, el]);
   });
