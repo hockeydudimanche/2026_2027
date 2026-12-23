@@ -37,7 +37,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 main{max-width:1260px;margin:0 auto;padding:24px 16px 48px}
 header,.tabs,.foot,.center,.lutoggle,#setup,#whoami{max-width:640px;margin-left:auto;margin-right:auto}
 
-header{border-bottom:3px solid var(--red);padding-bottom:16px;margin-bottom:9px;position:relative}
+header{border-bottom:3px solid var(--red);padding-bottom:4px;margin-bottom:9px;position:relative}
 header::after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:2px;background:var(--blue)}
 h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:0;letter-spacing:.01em}
 .season{display:inline-block;margin-top:8px;font:600 1rem/1 "Barlow Condensed",sans-serif;color:#fff;background:var(--blue);padding:5px 10px;border-radius:6px}
@@ -181,6 +181,49 @@ body.dragging .tip{display:none!important}
 .next .d{font:800 2rem/1.1 "Barlow Condensed",Impact,sans-serif;margin:2px 0 6px}
 .next .p{font-size:.95rem}
 .next .nline{margin-top:2px}
+.chgwarn{background:#F5B400;color:#1A1300;font-weight:700;font-size:.9rem;border-radius:6px;padding:6px 10px;margin:6px 0}
+.chgbanner{background:#FFF1C2;color:#6B4A00;border:1px solid #F5B400;font-weight:700;font-size:.9rem;border-radius:8px;padding:7px 10px;margin-bottom:10px}
+.chgbanner.cx{background:var(--redbg);color:var(--red);border-color:var(--red)}
+.game.changed{border:2px solid #F5B400}
+.game.cancelled{border:2px solid var(--red)}
+.game.cancelled .gdate{text-decoration:line-through;color:var(--muted)}
+.gtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;width:100%}
+.editbtn{font:600 .8rem Barlow,sans-serif;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:4px 9px;min-height:30px;cursor:pointer;flex:none}
+.geditf{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end;background:var(--ice);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;font-size:.9rem}
+.geditf label{display:flex;flex-direction:column;gap:3px;font-weight:600}
+.geditf input[type=date],.geditf input[type=time]{font:400 1rem Barlow,sans-serif;border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-height:38px;background:var(--board);color:var(--ink)}
+.geditf .ge-cx{flex-direction:row;align-items:center;gap:6px;min-height:38px}
+.geditf .cbtns{width:100%;margin-top:2px}
+.htop{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.htitle{text-align:center}
+.hspacer{display:none}
+@media (min-width:760px){.htop{grid-template-columns:1fr auto 1fr}.hspacer{display:block}.htools{justify-self:end;padding-top:6px}}
+.htop>.htools:empty{display:none}
+@media (max-width:759px){header .htools{position:relative;width:100%;flex-direction:row;justify-content:center;align-items:center;gap:14px}.hmenu{position:static}.hpop{left:0;right:0;width:auto;max-width:420px;margin:0 auto}}
+/* Grand écran : en-tête et onglets aussi larges que les 3 colonnes */
+@media (min-width:1100px){header,.tabs{max-width:1280px}}
+@media (min-width:760px) and (max-width:1099px){header,.tabs,.center,#luWrap,.foot{max-width:900px}}
+.smonly{display:none}
+@media (max-width:759px){.lgonly{display:none}.smonly{display:inline}}
+.htools{display:flex;flex-direction:column;align-items:flex-end;gap:0}
+.hmenu{position:relative}
+.hmenu summary{list-style:none;font:500 .85rem Barlow,sans-serif;border:0;background:transparent;color:var(--muted);border-radius:6px;padding:4px 6px;min-height:32px;cursor:pointer;display:flex;align-items:center;justify-content:flex-end}
+.hmenu summary:hover{color:var(--ink);text-decoration:underline}
+.hmenu summary::-webkit-details-marker{display:none}
+.hico{width:16px;height:16px;margin-right:5px;flex:none}
+.hmenu summary::after{content:"▾";margin-left:6px;font-size:.8rem}
+.hmenu[open] summary{color:var(--ink);text-decoration:underline}
+.hpop{position:absolute;right:0;top:calc(100% + 6px);z-index:20;background:var(--board);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(15,34,54,.18);padding:8px;width:min(290px,90vw);display:flex;flex-direction:column;gap:4px}
+.hp-t{font-weight:700;font-size:.9rem;padding:4px 6px}
+.hp-n{font-size:.8rem;color:var(--muted);padding:2px 6px 4px}
+.hp-sep{height:1px;background:var(--line);margin:4px 0}
+.hp-i{display:flex;align-items:center;width:100%;box-sizing:border-box;font:500 .95rem Barlow,sans-serif;text-align:left;background:transparent;border:0;border-radius:6px;padding:9px 8px;color:var(--ink);text-decoration:none;cursor:pointer;min-height:40px}
+.hp-i:hover{background:var(--ice)}
+.calrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)}
+.callbl{font-size:.85rem;opacity:.8;margin-right:2px}
+.calbtn{font:600 .85rem Barlow,sans-serif;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 11px;min-height:32px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+.calbtn:hover{background:rgba(255,255,255,.22)}
+
 .next .nline.full{color:#5CC99A}
 .next .nline.short{color:#FF6B7A}
 .hint{color:var(--muted);font-size:.9rem;margin:0 0 16px}
@@ -220,7 +263,16 @@ body.dragging .tip{display:none!important}
 button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .foot{display:flex;justify-content:space-between;align-items:center;margin-top:20px;color:var(--muted);font-size:.85rem;gap:12px}
 
-.syncrow{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 16px;margin-top:10px}
+.syncrow{display:flex;justify-content:space-between;align-items:flex-end;gap:8px 16px;margin-top:10px}
+.syncl .contact{line-height:30px;white-space:nowrap}
+@media (max-width:420px){.syncl .contact,.syncl .sync{font-size:.8rem}}
+.syncl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+header .htools.hcal{width:auto;flex:none;position:relative;flex-direction:column;align-items:flex-end;gap:0;align-self:flex-end}
+header .htools.hcal summary{min-height:30px;padding:2px 4px;font-size:1rem;font-weight:700;color:var(--ink)}
+header .htools.hcal .hico{width:18px;height:18px}
+header .htools.hcal .hmenu{position:relative}
+header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}
+@media (max-width:759px){header .htools.hcal .hmenu{position:relative}header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}}
 .syncrow .sync{margin:0}
 .contact{font-size:.85rem;color:var(--muted)}
 .sync{font-size:.85rem;color:var(--muted);margin:10px 0 0}
@@ -254,9 +306,13 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 <body>
 <main>
   <header>
-    <h1>Hockey du dimanche</h1>
-    <span class="season">Saison 2026-27</span>
-    <div class="syncrow"><p class="sync" id="sync" aria-live="polite"></p><span class="contact">Contact application - Eric Marchand</span></div>
+    <div class="htop"><div class="hspacer"></div><div class="htitle"><h1>Hockey du dimanche</h1>
+    <span class="season">Saison 2026-27</span></div>
+    <div class="htools">
+      
+      
+    </div></div>
+    <div class="syncrow"><div class="syncl"><p class="sync" id="sync" aria-live="polite"></p><span class="contact">Contact application - Eric Marchand</span></div><div class="htools hcal"><details class="hmenu"><summary><svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="#C8102E"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>Itinéraire</summary><div class="hpop" id="mapPop"></div></details><details class="hmenu"><summary><svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="lgonly">Ajouter au calendrier</span><span class="smonly">Calendrier</span></summary><div class="hpop" id="calPop"></div></details></div></div>
   </header>
 
   <section id="setup" hidden>
@@ -341,7 +397,7 @@ var NB_JOUEURS = 5;
 function blankData(){
   var players = [];
   for(var k=0;k<NB_JOUEURS;k++) players.push({plan:0, paid:false, paidDate:null});
-  return {players:players, cal:{absent:{}, reasons:{}, subs:{}, confirmed:{}, teams:{}, lineups:{}, absentN:{}, reasonsN:{}}};
+  return {players:players, cal:{absent:{}, reasons:{}, subs:{}, confirmed:{}, teams:{}, lineups:{}, absentN:{}, reasonsN:{}, changes:{}}, settings:{}};
 }
 function applyOp(D, op, isAdmin){
   var okDate = function(s){ return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s); };
@@ -349,9 +405,9 @@ function applyOp(D, op, isAdmin){
   if(!D.players) D.players = blankData().players;
   if(!D.cal) D.cal = blankData().cal;
   var c = D.cal;
-  ["absent","reasons","subs","confirmed","teams","lineups","absentN","reasonsN"].forEach(function(k){ if(!c[k]) c[k] = {}; });
+  ["absent","reasons","subs","confirmed","teams","lineups","absentN","reasonsN","changes"].forEach(function(k){ if(!c[k]) c[k] = {}; });
   op = op || {};
-  var adminOnly = {confirm:1, plan:1, pay:1, unpay:1, "import":1};
+  var adminOnly = {confirm:1, plan:1, pay:1, unpay:1, "import":1, gameEdit:1, settings:1};
   if(adminOnly[op.type] && !isAdmin) return "Seul l’administrateur peut faire ce changement.";
   switch(op.type){
     case "absent":
@@ -409,6 +465,19 @@ function applyOp(D, op, isAdmin){
       } else {
         delete lu[op.team][op.pos];
       }
+      return null;
+    case "gameEdit":
+      if(!okDate(op.date)) return "Données invalides.";
+      if(op.reset){ delete c.changes[op.date]; return null; }
+      var ch = {};
+      if(op.newDate){ if(!okDate(op.newDate)) return "Date invalide."; if(op.newDate !== op.date) ch.date = op.newDate; }
+      if(op.time){ if(!/^\d{2}:\d{2}$/.test(op.time)) return "Heure invalide."; if(op.time !== "21:30") ch.time = op.time; }
+      if(op.cancelled) ch.cancelled = true;
+      if(Object.keys(ch).length) c.changes[op.date] = ch; else delete c.changes[op.date];
+      return null;
+    case "settings":
+      var mins = parseInt(op.minutes, 10);
+      D.settings = {arena:String(op.arena || "").trim().slice(0,80), address:String(op.address || "").trim().slice(0,160), minutes:(mins >= 30 && mins <= 240) ? mins : 60};
       return null;
     case "clearTeam":
       if(!okDate(op.date) || ["W","B"].indexOf(op.team) < 0) return "Données invalides.";
@@ -517,7 +586,7 @@ const ls = {
 };
 
 let D = (() => { try{ const c = JSON.parse(ls.get(K.cache)); if(c && c.players) return c; }catch(e){} return blankData(); })();
-let pendingUnpay = -1, pendingPresent = null, pendingSub = null, pendingAbsent = null;
+let pendingUnpay = -1, pendingPresent = null, pendingSub = null, pendingAbsent = null, pendingEdit = null;
 let saving = 0, deferred = false, lastSync = null, offline = false;
 let adminOpen = null; // null | "login" | "panel"
 let importArmed = false;
@@ -560,7 +629,19 @@ const isAbsentP = (date,i) => (cal().absent[date]||[]).includes(i);
 const isAbsK = (date,k) => k.startsWith("p:") ? isAbsentP(date, +k.slice(2)) : ((cal().absentN||{})[date] || []).includes(k.slice(2));
 const reasonK = (date,k) => k.startsWith("p:") ? reasonOf(date, +k.slice(2)) : (((cal().reasonsN||{})[date] || {})[k.slice(2)] || "");
 const absKeys = date => ALLK.filter(k => isAbsK(date, k));
-const counts = g => g[1]===0;
+// Changements de date / heure / annulation faits par l'admin
+const chg = date => ((cal().changes || {})[date]) || {};
+const effD = date => chg(date).date || date;
+const effT = date => chg(date).time || "21:30";
+const isCancelled = date => !!chg(date).cancelled;
+const isChanged = date => !!(chg(date).date || chg(date).time || chg(date).cancelled);
+const timeLbl = hm => { const [a,b] = hm.split(":"); return `${+a}\u00a0h\u00a0${b}`; };
+const whenLbl = date => `${fmtDate(effD(date))}, ${timeLbl(effT(date))}`;
+// Aréna par défaut (modifiable dans Options admin)
+const DEFAULT_SETTINGS = {arena:"Séminaire St-François", address:"4900 Rue St-Félix, St-Augustin-de-Desmaures, QC", minutes:60};
+const settings = () => (D.settings && (D.settings.arena || D.settings.address)) ? D.settings : DEFAULT_SETTINGS;
+const sortedGames = () => GAMES.slice().sort((a,b) => effD(a[0]).localeCompare(effD(b[0])));
+const counts = g => g[1]===0 && !isCancelled(g[0]);
 
 // Extra matchs et parties en option : comptés à part (hors forfait)
 // Les présences des joueurs de la ligue sont suivies à partir de cette date
@@ -576,10 +657,10 @@ function bonusGames(i){
     const [date, type] = g;
     if(type === 0) return;
     const label = type === 2 ? `Extra game ${++ke}` : `Partie en option ${++ko}`;
-    if(date > t) return;
+    if(effD(date) > t || isCancelled(date)) return;
     if(type === 1 && !cal().confirmed[date]) return;
     if(!tracked(k, date)) return;
-    const d = toDate(date);
+    const d = toDate(effD(date));
     out.push({label, when: `${dayMonth(d)} ${d.getFullYear()}`, present: !isAbsK(date, k)});
   });
   return out;
@@ -610,7 +691,7 @@ let selGame = null, pendingSlot = null, luOpen = false, clearArmed = null, clear
 function selDate(){
   if(selGame) return selGame;
   const t = todayStr();
-  const g = GAMES.find(x => x[0] >= t) || GAMES[GAMES.length-1];
+  const g = sortedGames().find(x => effD(x[0]) >= t && !isCancelled(x[0])) || GAMES[GAMES.length-1];
   return g[0];
 }
 const luOf = date => { const l = (cal().lineups || {})[date] || {}; return {W:l.W || {}, B:l.B || {}}; };
@@ -817,6 +898,93 @@ function tipForN(date, k){
   out += `Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(k)}`;
   return `<span class="tip" aria-hidden="true">${out}</span>`;
 }
+/* ---------- Ajouter au calendrier (Google, Outlook, Teams, Apple / iCal) ---------- */
+const gameMinutes = () => settings().minutes || 60;
+const gamePlace = () => [settings().arena, settings().address].filter(Boolean).join(", ");
+const TZ = "America/Toronto";
+const p2 = n => String(n).padStart(2, "0");
+function gameTitle(type){ return "Hockey du dimanche" + (type === 2 ? " (extra match)" : type === 1 ? " (partie en option)" : ""); }
+function startEnd(date){
+  const [y,m,d] = effD(date).split("-").map(Number);
+  const [hh,mm] = effT(date).split(":").map(Number);
+  const s = new Date(y, m-1, d, hh, mm), e = new Date(s.getTime() + gameMinutes() * 60000);
+  const f = (x, sep) => sep
+    ? `${x.getFullYear()}-${p2(x.getMonth()+1)}-${p2(x.getDate())}T${p2(x.getHours())}:${p2(x.getMinutes())}:00`
+    : `${x.getFullYear()}${p2(x.getMonth()+1)}${p2(x.getDate())}T${p2(x.getHours())}${p2(x.getMinutes())}00`;
+  return {s, e, sC:f(s), eC:f(e), sI:f(s,true), eI:f(e,true)};
+}
+const gameType = date => (GAMES.find(g => g[0] === date) || [date, 0])[1];
+function googleLink(date){
+  const t = startEnd(date), q = new URLSearchParams({action:"TEMPLATE", text:gameTitle(gameType(date)), dates:`${t.sC}/${t.eC}`, ctz:TZ});
+  if(gamePlace()) q.set("location", gamePlace());
+  return "https://calendar.google.com/calendar/render?" + q.toString();
+}
+function outlookLink(date, work){
+  const t = startEnd(date), q = new URLSearchParams({subject:gameTitle(gameType(date)), startdt:t.sI, enddt:t.eI, path:"/calendar/action/compose", rru:"addevent"});
+  if(gamePlace()) q.set("location", gamePlace());
+  return (work ? "https://outlook.office.com" : "https://outlook.live.com") + "/calendar/0/deeplink/compose?" + q.toString();
+}
+function icsText(dates){
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");
+  const tz = ["BEGIN:VTIMEZONE","TZID:America/Toronto",
+    "BEGIN:DAYLIGHT","TZOFFSETFROM:-0500","TZOFFSETTO:-0400","TZNAME:EDT","DTSTART:19700308T020000","RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU","END:DAYLIGHT",
+    "BEGIN:STANDARD","TZOFFSETFROM:-0400","TZOFFSETTO:-0500","TZNAME:EST","DTSTART:19701101T020000","RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU","END:STANDARD",
+    "END:VTIMEZONE"];
+  const ev = dates.map(date => { const t = startEnd(date); return ["BEGIN:VEVENT",
+    `UID:hockey-dimanche-${date}@hockeydudimanche.github.io`, `DTSTAMP:${stamp}`,
+    `DTSTART;TZID=${TZ}:${t.sC}`, `DTEND;TZID=${TZ}:${t.eC}`,
+    `SUMMARY:${gameTitle(gameType(date))}`, gamePlace() ? `LOCATION:${gamePlace().replace(/,/g, "\\,")}` : null,
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:Hockey ce soir","TRIGGER:-PT3H","END:VALARM",
+    "END:VEVENT"].filter(Boolean); }).flat();
+  return ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Hockey du dimanche//FR","CALSCALE:GREGORIAN","METHOD:PUBLISH","X-WR-CALNAME:Hockey du dimanche",`X-WR-TIMEZONE:${TZ}`]
+    .concat(tz, ev, ["END:VCALENDAR"]).join("\r\n");
+}
+function downloadIcs(dates, name){
+  const blob = new Blob([icsText(dates)], {type:"text/calendar;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function renderTools(){
+  const t = todayStr();
+  const nextG = sortedGames().find(g => effD(g[0]) >= t && !isCancelled(g[0]));
+  const cp = document.getElementById("calPop"), mp = document.getElementById("mapPop");
+  cp.innerHTML = (nextG ? `<div class="hp-t">Prochain match : ${whenLbl(nextG[0])}</div>
+    <a class="hp-i" href="${esc(googleLink(nextG[0]))}" target="_blank" rel="noopener">Google Agenda</a>
+    <button class="hp-i" data-ics="${nextG[0]}">Apple / iCal (iPhone, Mac)</button>
+    <a class="hp-i" href="${esc(outlookLink(nextG[0],false))}" target="_blank" rel="noopener">Outlook (personnel)</a>
+    <a class="hp-i" href="${esc(outlookLink(nextG[0],true))}" target="_blank" rel="noopener">Outlook / Teams (travail)</a>` : `<div class="hp-t">Aucun match à venir</div>`) +
+    `<div class="hp-sep"></div><button class="hp-i" id="icsSeason">Toute la saison (.ics)</button>
+    <div class="hp-n">Pour iPhone, Outlook et Teams. Google : importer le fichier depuis Google Agenda sur ordinateur.</div>`;
+  const ad = gamePlace();
+  const q = encodeURIComponent(ad);
+  mp.innerHTML = ad ? `<div class="hp-t">${esc(settings().arena || "Aréna")}</div>${settings().address ? `<div class="hp-n">${esc(settings().address)}</div>` : ""}
+    <a class="hp-i" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">Google Maps</a>
+    <a class="hp-i" href="https://maps.apple.com/?daddr=${q}" target="_blank" rel="noopener">Apple Plans</a>
+    <a class="hp-i" href="https://waze.com/ul?q=${q}&navigate=yes" target="_blank" rel="noopener">Waze</a>`
+    : `<div class="hp-n">L’adresse de l’aréna n’est pas encore entrée.${isAdmin() ? " Ajoute-la dans Options admin." : ""}</div>`;
+}
+function calMenuHtml(date){
+  return `<div class="calrow"><span class="callbl">Ajouter au calendrier :</span>
+    <a class="calbtn" href="${esc(googleLink(date))}" target="_blank" rel="noopener">Google</a>
+    <button class="calbtn" data-ics="${date}">Apple / iCal</button>
+    <a class="calbtn" href="${esc(outlookLink(date,false))}" target="_blank" rel="noopener">Outlook</a>
+    <a class="calbtn" href="${esc(outlookLink(date,true))}" target="_blank" rel="noopener">Outlook / Teams (travail)</a></div>`;
+}
+document.addEventListener("click", e => {
+  document.querySelectorAll(".hmenu[open]").forEach(m => { if(!m.contains(e.target) || e.target.closest(".hp-i")) setTimeout(() => m.removeAttribute("open"), 0); });
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ics]"); if(!b) return;
+  downloadIcs([b.dataset.ics], `hockey-${b.dataset.ics}.ics`);
+});
+document.getElementById("calPop").addEventListener("click", e => {
+  if(!e.target.closest("#icsSeason")) return;
+  const t = todayStr();
+  downloadIcs(sortedGames().filter(g => effD(g[0]) >= t && !isCancelled(g[0])).map(g => g[0]), "hockey-du-dimanche-saison.ics");
+});
+
 function statLine(i){
   const s = stats(i);
   return `<div class="statline">Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(i)}</div>`;
@@ -833,7 +1001,7 @@ function stats(i){
   const t = todayStr();
   let played = 0, absences = 0;
   GAMES.forEach(g => {
-    if(!counts(g) || g[0] > t || !tracked(k, g[0])) return;
+    if(!counts(g) || effD(g[0]) > t || !tracked(k, g[0])) return;
     if(isAbsK(g[0], k)) absences++; else played++;
   });
   return {played, absences};
@@ -892,15 +1060,17 @@ function renderCal(){
   const admin = isAdmin();
   const c = cal();
   const t = todayStr();
-  const nextIdx = GAMES.findIndex(g => g[0] >= t);
+  const nextG = sortedGames().find(g => effD(g[0]) >= t && !isCancelled(g[0]));
+  const nextIdx = nextG ? GAMES.indexOf(nextG) : -1;
   const nextEl = document.getElementById("next");
   if(nextIdx >= 0){
     const g = GAMES[nextIdx];
     const absK = absKeys(g[0]);
     const subs = c.subs[g[0]] || [];
     const pres = TOTAL - absK.length;
-    nextEl.innerHTML = `<small>Prochain match${g[0]===t ? " (aujourd’hui)" : ""}</small>
-      <div class="d">${fmtDate(g[0])}<br>${TIME}</div>
+    nextEl.innerHTML = `<small>Prochain match${effD(g[0])===t ? " (aujourd’hui)" : ""}</small>
+      ${isChanged(g[0]) ? `<div class="chgwarn">⚠ Date ou heure modifiée (prévu à l’origine : ${fmtDate(g[0])}, 21\u00a0h\u00a030)</div>` : ""}
+      <div class="d">${fmtDate(effD(g[0]))}<br>${timeLbl(effT(g[0]))}</div>
       <div class="p">${(() => {
         const rosterG = ALLK.filter(isGoalie), rosterS = ALLK.filter(k => !isGoalie(k));
         const subG = subs.filter(n => isGoalie("n:" + n)).length, subS = subs.length - subG;
@@ -915,23 +1085,35 @@ function renderCal(){
   const wrap = document.getElementById("cal");
   const arch = document.getElementById("arch");
   wrap.innerHTML = ""; arch.innerHTML = "";
-  let regNum = 0;
+  const numOf = {}; let rn = 0;
+  GAMES.forEach(g => { if(g[1]===0) numOf[g[0]] = ++rn; });
   const upEls = [], pastEls = [];
-  GAMES.forEach((g, gi) => {
+  sortedGames().forEach(g => {
+    const gi = GAMES.indexOf(g);
     const [date, opt] = g;
-    if(opt===0) regNum++;
+    const regNum = numOf[date];
     const absK = absKeys(date);
     const pres = TOTAL - absK.length;
     const subs = c.subs[date] || [];
     const el = document.createElement("article");
-    el.className = "game" + (gi===nextIdx ? " isnext" : "") + (opt===1 ? " opt" : "") + (opt===2 ? " extra" : "");
+    el.className = "game" + (gi===nextIdx ? " isnext" : "") + (opt===1 ? " opt" : "") + (opt===2 ? " extra" : "") + (isCancelled(date) ? " cancelled" : "") + (isChanged(date) && !isCancelled(date) ? " changed" : "");
+    const ch = chg(date);
+    const chgRow = isCancelled(date)
+      ? `<div class="chgbanner cx">⚠ MATCH ANNULÉ${ch.date || ch.time ? "" : ""}</div>`
+      : isChanged(date) ? `<div class="chgbanner">⚠ Modifié : ${ch.date ? "nouvelle date" : ""}${ch.date && ch.time ? " et " : ""}${ch.time ? "nouvelle heure" : ""} (prévu à l’origine : ${fmtDate(date)}, 21\u00a0h\u00a030)</div>` : "";
+    const editBtn = admin ? `<button class="editbtn" data-act="gedit" data-date="${date}">Modifier</button>` : "";
+    const editForm = (admin && pendingEdit === date) ? `<div class="geditf">
+        <label>Date <input type="date" class="ge-d" value="${effD(date)}"></label>
+        <label>Heure <input type="time" class="ge-t" value="${effT(date)}"></label>
+        <label class="ge-cx"><input type="checkbox" class="ge-c" ${isCancelled(date) ? "checked" : ""}> Match annulé</label>
+        <div class="cbtns"><button class="cbtn yes" data-act="gsave" data-date="${date}">Enregistrer</button>${isChanged(date) ? `<button class="cbtn" data-act="greset" data-date="${date}">Rétablir l’original</button>` : ""}<button class="cbtn" data-act="gcancel" data-date="${date}">Annuler</button></div></div>` : "";
     const optRow = opt===1 ? `<div class="optrow"><span>Partie en option</span>${admin
       ? `<button class="optbtn" data-date="${date}" data-act="confirm" aria-pressed="${!!c.confirmed[date]}">${c.confirmed[date] ? "✓ Confirmée" : "Confirmer"}</button>`
       : `<span class="optstate">${c.confirmed[date] ? "✓ Confirmée" : "Pas encore confirmée"}</span>`}</div>` : "";
     el.innerHTML = `
-      ${optRow}${opt===2 ? `<div class="extrarow">Extra match (hors forfait)</div>` : ""}
+      ${chgRow}${editForm}${optRow}${opt===2 ? `<div class="extrarow">Extra match (hors forfait)</div>` : ""}
       <div class="ghead">
-        <div><span class="gdate">${fmtDate(date)}, ${TIME}</span> <span class="gnum">${opt===0 ? `match ${regNum}/${REG_TOTAL}` : ""}</span></div>
+        <div class="gtop"><div><span class="gdate">${whenLbl(date)}</span> <span class="gnum">${opt===0 ? `match ${regNum}/${REG_TOTAL}` : ""}</span></div>${editBtn}</div>
         <div class="gcount ${absK.length ? 'short' : ''}">${pres}/${TOTAL} présents${subs.length ? ` + ${subs.length} rempl.` : ""}</div>
         <div class="gbar"><button class="lubtn" data-act="lu" data-date="${date}" aria-pressed="${date===selDate()}">Alignement</button>${luCount(date) ? `<span class="lucount">${luCount(date)}</span>` : ""}</div>
       </div>
@@ -946,7 +1128,7 @@ function renderCal(){
         ${pendingSub && pendingSub.date===date && subs[pendingSub.k]!==undefined ? `<div class="confirm"><span>Retirer ${esc(subs[pendingSub.k])} ?</span><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="sub-yes">Oui, retirer</button><button class="cbtn" data-date="${date}" data-act="sub-no">Non</button></div></div>` : ""}
         <div class="subadd"><input type="text" placeholder="Nom du remplaçant" maxlength="40" data-date="${date}" aria-label="Ajouter un remplaçant le ${fmtDate(date)}"><button class="gtoggle" data-act="sub-g" aria-pressed="false" title="Remplaçant gardien">Gardien</button><button class="addbtn" data-date="${date}" data-act="sub-add">Ajouter</button></div>
       </div>`;
-    (date < t ? pastEls : upEls).push([date, el]);
+    (effD(date) < t ? pastEls : upEls).push([effD(date), el]);
   });
   const fill = (box, items) => {
     let cm = "";
@@ -967,6 +1149,8 @@ function renderFoot(){
   document.getElementById("adminToggle").hidden = !canBeAdmin();
   if(!canBeAdmin()) adminOpen = null;
   document.getElementById("t-log").hidden = !isAdmin();
+  document.getElementById("t-paiements").hidden = !isAdmin();
+  if(!isAdmin() && !document.getElementById("paiements").hidden) showTab("calendrier");
   const box = document.getElementById("adminBox");
   if(adminOpen === "login" && !isAdmin()){
     box.innerHTML = `<div class="panel"><h2>Mode administrateur</h2>
@@ -983,6 +1167,12 @@ function renderFoot(){
       ${hasOld ? `<div class="panel"><h2>Anciennes données de cet appareil</h2>
       <p>Cet appareil contient des paiements et absences entrés avant la synchronisation. Tu peux les envoyer dans la feuille. Attention : ça remplace ce qui s’y trouve déjà.</p>
       <button class="btn" id="importGo">${importArmed ? "Toucher encore pour confirmer" : "Envoyer ces données"}</button></div>` : ""}
+      <div class="panel"><h2>Aréna</h2>
+      <p>Utilisé pour le bouton Itinéraire et les événements de calendrier.</p>
+      <input class="field" id="arName" maxlength="80" placeholder="Nom de l’aréna" value="${esc(settings().arena || "")}">
+      <input class="field" id="arAddr" maxlength="160" placeholder="Adresse complète" value="${esc(settings().address || "")}">
+      <label class="hint">Durée d’un match (minutes) <input class="field" id="arMin" type="number" min="30" max="240" step="5" value="${settings().minutes || 60}" style="width:110px"></label>
+      <button class="btn" id="arSave">Enregistrer</button></div>
       <div class="panel"><button class="link" id="adminOut">Quitter le mode administrateur sur cet appareil</button></div>`;
   } else {
     box.innerHTML = "";
@@ -990,7 +1180,7 @@ function renderFoot(){
 }
 
 function render(){
-  try { renderPay(); renderCal(); renderLU(); renderFoot(); renderSync(); }
+  try { renderPay(); renderCal(); renderLU(); renderTools(); renderFoot(); renderSync(); }
   catch(err){ showErr(err); }
 }
 let flash = null;
@@ -1018,7 +1208,7 @@ function setData(d){
 }
 function busyTyping(){
   const a = document.activeElement;
-  return !!pendingAbsent || !!pendingSlot || (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA"));
+  return !!pendingAbsent || !!pendingSlot || !!pendingEdit || (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA"));
 }
 async function refresh(){
   if(!syncUrl() || saving) return;
@@ -1090,6 +1280,17 @@ function calClick(e){
   }
   const date = b.dataset.date;
   const c = cal();
+  if(b.dataset.act === "gedit"){ pendingEdit = pendingEdit === date ? null : date; render(); return; }
+  if(b.dataset.act === "gcancel"){ pendingEdit = null; render(); return; }
+  if(b.dataset.act === "greset"){ pendingEdit = null; send({type:"gameEdit", date, reset:true}, `Match du ${fmtDate(date)} remis à la date et l’heure d’origine`); return; }
+  if(b.dataset.act === "gsave"){
+    const f = b.closest(".geditf");
+    const nd = f.querySelector(".ge-d").value || date, tm = f.querySelector(".ge-t").value || "21:30", cx = f.querySelector(".ge-c").checked;
+    pendingEdit = null;
+    const desc = cx ? `Match du ${fmtDate(date)} ANNULÉ` : `Match du ${fmtDate(date)} déplacé au ${fmtDate(nd)}, ${timeLbl(tm)}`;
+    send({type:"gameEdit", date, newDate:nd, time:tm, cancelled:cx}, desc);
+    return;
+  }
   if(b.dataset.act === "lu"){
     selGame = date; pendingSlot = null; luOpen = true; render();
     if(!wideLU.matches) document.getElementById("luWrap").scrollIntoView({behavior:"smooth", block:"start"});
@@ -1185,7 +1386,7 @@ document.getElementById("logRefresh").addEventListener("click", loadLog);
 /* ---------- Onglets ---------- */
 const TABS = ["calendrier","paiements","archives","log"];
 function showTab(name){
-  if(name === "log" && !isAdmin()) name = "calendrier";
+  if((name === "log" || name === "paiements") && !isAdmin()) name = "calendrier";
   TABS.forEach(n => {
     document.getElementById(n).hidden = n !== name;
     document.getElementById("t-"+n).setAttribute("aria-selected", n === name);
@@ -1196,7 +1397,7 @@ function showTab(name){
   // Archives : montrer le dernier match passé ; Calendrier : revenir au prochain match
   const today = todayStr();
   if(name === "archives" && (!selGame || selGame >= today)){
-    const past = GAMES.filter(g => g[0] < today);
+    const past = sortedGames().filter(g => effD(g[0]) < today);
     selGame = past.length ? past[past.length-1][0] : null; pendingSlot = null;
   } else if(name === "calendrier" && selGame && selGame < today){ selGame = null; pendingSlot = null; }
   if(document.getElementById("app") && !document.getElementById("app").hidden) render();
@@ -1257,6 +1458,9 @@ document.getElementById("adminBox").addEventListener("click", async e => {
       ls.set(K.imported, "1");
       adminOpen = "panel"; render();
     }catch(err){ showErr(err); }
+  } else if(b.id === "arSave"){
+    const arena = document.getElementById("arName").value, address = document.getElementById("arAddr").value, minutes = document.getElementById("arMin").value;
+    send({type:"settings", arena, address, minutes}, `Aréna : ${arena || "-"}, ${address || "-"} (${minutes} min)`);
   } else if(b.id === "adminOut"){
     ls.del(K.code); adminOpen = null; showTab("calendrier"); render();
   }
