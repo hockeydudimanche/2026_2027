@@ -1211,6 +1211,10 @@ document.getElementById("adminToggle").addEventListener("click", () => {
   importArmed = false;
   renderFoot();
 });
+// Entrée dans la case du code = Valider
+document.getElementById("adminBox").addEventListener("keydown", e => {
+  if(e.key === "Enter" && e.target.id === "codeIn"){ e.preventDefault(); document.getElementById("codeGo").click(); }
+});
 document.getElementById("adminBox").addEventListener("click", async e => {
   const b = e.target.closest("button"); if(!b) return;
   if(b.id === "codeShow"){
