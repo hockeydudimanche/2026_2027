@@ -55,6 +55,7 @@ h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:
 .tside button:hover{background:var(--board)}
 .tside button[aria-selected="true"]{background:var(--ink);color:var(--ice);border-color:var(--ink)}
 @media (max-width:520px){.tmain{font-size:1.2rem;padding:9px 20px}.tside button{padding:5px 12px;font-size:.95rem}}
+@media (max-width:420px){.tside{gap:5px}.tside button{padding:5px 9px;font-size:.88rem}}
 [hidden]{display:none!important}
 
 .score{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:24px}
@@ -189,7 +190,10 @@ body.dragging .tip{display:none!important}
 .next .p{font-size:.95rem}
 .next .nline{margin-top:2px}
 .sharebtn{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font:700 1rem Barlow,sans-serif;background:var(--ice);color:var(--ink);border:0;border-radius:8px;padding:9px 14px;min-height:42px;cursor:pointer}
-.invbtn{display:inline-flex;align-items:center;gap:5px;font:600 .85rem Barlow,sans-serif;background:var(--ink);color:var(--ice);border:1px solid var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
+.subhead{flex-wrap:wrap}
+.subs .subhead + .chips{margin-top:-12px;margin-bottom:14px}
+.subhead .sht{white-space:nowrap}
+.invbtn{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font:600 .85rem Barlow,sans-serif;background:var(--ink);color:var(--ice);border:1px solid var(--ink);border-radius:999px;padding:4px 11px;cursor:pointer}
 .ov{position:fixed;inset:0;z-index:50;background:rgba(5,15,25,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .ov[hidden]{display:none}
 .ovbox{background:var(--board);color:var(--ink);border-radius:14px;padding:18px;width:100%;max-width:380px;max-height:92vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.3)}
@@ -216,6 +220,34 @@ body.invmode header,body.invmode .tabs{display:none}
 .invgrid.two{grid-template-columns:1fr 1fr}
 .invgrid .shbtn{margin-top:4px;font-size:.95rem}
 .invfoot{text-align:center;color:var(--muted);font-size:.9rem;margin-top:20px}
+.board[data-tab="remplacants"] .lu{display:none!important}
+.known{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
+.known .kl{font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+.chip.kpick{border-style:dashed;background:transparent}
+.bkgrid{display:grid;gap:16px}
+.bkcol{background:var(--board);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.bkh{font:800 1.35rem/1.1 "Barlow Condensed",sans-serif;margin:0 0 10px}
+@media (min-width:760px){.bkgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);align-items:start}.bkgrid.one{grid-template-columns:minmax(0,1fr);max-width:640px;margin:0 auto}}
+.bkcol[hidden]{display:none}
+@media (min-width:1100px){.board[data-tab="remplacants"]{grid-template-columns:minmax(0,1000px)}.board[data-tab="remplacants"] .center{max-width:1000px}}
+.bkadd{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:0}
+.bkadd input,.bkedit input,.bksel{flex:1 1 100%!important}
+.bklbl{flex:1 1 100%;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:-4px}
+.bksel{font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--ice);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
+.bkadd .addbtn,.bkedit .addbtn{flex:1}
+.bkact{display:flex;gap:8px;flex-shrink:0}
+.bkrow{flex-wrap:wrap;gap:6px}.bkname{flex:1 1 100%}.bkact{width:100%;justify-content:flex-end}
+.bkadd input,.bkedit input{flex:1;min-width:0;font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--ice);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
+.bkrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.bkrow:first-child{border-top:0}
+.bkname{flex:1;min-width:0}
+.bkname b{display:block;font-size:1.05rem}
+.bkname span{display:block;font-size:.85rem;color:var(--muted)}
+.bkbtn{font:600 .85rem Barlow,sans-serif;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer}
+.bkbtn.del{color:var(--red);border-color:var(--red)}
+.bkedit{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.bkconfirm{padding:10px 0;border-top:1px solid var(--line)}
+.warntri{vertical-align:-3px;margin-right:6px;flex-shrink:0}
 .copyr{text-align:center;font-size:.8rem;color:var(--muted);margin:28px 0 8px}
 .invback{margin-bottom:12px;background:transparent;border:0;color:var(--blue);font:600 1rem Barlow,sans-serif;cursor:pointer;padding:0}
 .chgwarn{background:#F5B400;color:#1A1300;font-weight:700;font-size:.9rem;border-radius:6px;padding:6px 10px;margin:6px 0}
@@ -275,6 +307,7 @@ body.invmode header,body.invmode .tabs{display:none}
 
 .next .nline.full{color:#5CC99A}
 .next .nline.short{color:#FF6B7A}
+.next .nline.over{color:#FFD34D}
 .hint{color:var(--muted);font-size:.9rem;margin:0 0 16px}
 .month{font:600 1.15rem "Barlow Condensed",sans-serif;color:var(--muted);margin:22px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .game{background:var(--board);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
@@ -397,6 +430,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <span class="tleft"></span>
     <button role="tab" class="tmain" id="t-calendrier" data-tab="calendrier" aria-selected="true">Calendrier</button>
     <div class="tside">
+      <button role="tab" id="t-remplacants" data-tab="remplacants" aria-selected="false">Remplaçants</button>
       <button role="tab" id="t-archives" data-tab="archives" aria-selected="false">Archives</button>
       <button role="tab" id="t-paiements" data-tab="paiements" aria-selected="false">Paiements</button>
       <button role="tab" id="t-log" data-tab="log" aria-selected="false" hidden>Log</button>
@@ -427,6 +461,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   <section id="archives" hidden>
     <p class="hint">Les matchs passés, du plus ancien au plus récent.</p>
     <div id="arch"></div>
+  </section>
+
+  <section id="remplacants" hidden>
+    <div class="bkgrid" id="bkGrid">
+      <div class="bkcol" id="bkNew">
+        <h2 class="bkh">Nouveau remplaçant</h2>
+        <p class="hint">Les remplaçants de la liste sont proposés sous chaque match pour les ajouter d’un seul toucher. Un nouveau remplaçant ajouté à un match s’ajoute à la liste automatiquement.</p>
+        <div class="bkadd"><input type="text" id="bkName" placeholder="Nom du remplaçant" maxlength="36" aria-label="Ajouter un remplaçant à la liste"><button class="gtoggle" id="bkG" aria-pressed="false" title="Remplaçant gardien">Gardien</button><button class="addbtn" id="bkAddBtn">Ajouter</button></div>
+      </div>
+      <div class="bkcol">
+        <h2 class="bkh">Liste de remplaçants</h2>
+        <div id="bkList"></div>
+      </div>
+    </div>
   </section>
 
   <section id="log" hidden>
@@ -460,7 +508,26 @@ function applyOp(D, op, isAdmin){
   var c = D.cal;
   ["absent","reasons","subs","confirmed","teams","lineups","absentN","reasonsN","changes"].forEach(function(k){ if(!c[k]) c[k] = {}; });
   op = op || {};
-  var adminOnly = {confirm:1, plan:1, pay:1, unpay:1, "import":1, gameEdit:1, settings:1};
+  // Banque de remplaçants : liste de noms, « (G) » à la fin pour un gardien
+  var bankKey = function(n){ return String(n || "").replace(/\s*\(G\)\s*$/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLowerCase(); };
+  var bankPut = function(b, n){
+    var k = bankKey(n); if(!k) return;
+    for(var x = 0; x < b.length; x++){ if(bankKey(b[x]) === k){ b[x] = n; return; } }
+    b.push(n);
+  };
+  var ensureBank = function(){
+    if(Object.prototype.toString.call(c.bank) === "[object Array]") return;
+    var b = [];
+    Object.keys(c.subs).sort().forEach(function(d){ (c.subs[d] || []).forEach(function(n){ bankPut(b, n); }); });
+    c.bank = b;
+  };
+  // Qui a invité le remplaçant en premier (joueur régulier)
+  var setBy = function(n, by){
+    by = String(by || "").trim().slice(0,40); if(!by) return;
+    if(!c.bankBy || typeof c.bankBy !== "object") c.bankBy = {};
+    var k = bankKey(n); if(k && !c.bankBy[k]) c.bankBy[k] = by;
+  };
+  var adminOnly = {confirm:1, plan:1, pay:1, unpay:1, "import":1, gameEdit:1, settings:1, bankDel:1, bankEdit:1};
   if(adminOnly[op.type] && !isAdmin) return "Seul l’administrateur peut faire ce changement.";
   switch(op.type){
     case "absent":
@@ -495,6 +562,47 @@ function applyOp(D, op, isAdmin){
       var name = String(op.name || "").trim().slice(0,40);
       if(!okDate(op.date) || !name) return "Données invalides.";
       c.subs[op.date] = (c.subs[op.date] || []).concat([name]);
+      ensureBank(); bankPut(c.bank, name); setBy(name, op.by);
+      return null;
+    case "bankAdd":
+      var bn = String(op.name || "").trim().slice(0,40);
+      if(!bankKey(bn)) return "Données invalides.";
+      ensureBank(); bankPut(c.bank, bn); setBy(bn, op.by);
+      return null;
+    case "bankDel":
+      ensureBank();
+      var bk = bankKey(op.name);
+      c.bank = c.bank.filter(function(x){ return bankKey(x) !== bk; });
+      if(c.bankBy) delete c.bankBy[bk];
+      return null;
+    case "bankEdit":
+      var en = String(op.name || "").trim().slice(0,40);
+      if(!bankKey(en)) return "Données invalides.";
+      if(op.setBy !== undefined && !isAdmin) return "Seul l’administrateur peut changer « Invité par ».";
+      ensureBank();
+      var ok = bankKey(op.old), nk = bankKey(en), out = [], done = false;
+      c.bank.forEach(function(x){
+        var xk = bankKey(x);
+        if(xk === ok){ if(!done){ out.push(en); done = true; } }
+        else if(xk !== nk) out.push(x);
+      });
+      if(!done) out.push(en);
+      c.bank = out;
+      // Corriger le nom partout (matchs et alignements) pour garder l’historique
+      Object.keys(c.subs).forEach(function(d){
+        c.subs[d] = (c.subs[d] || []).map(function(x){ return bankKey(x) === ok ? en : x; });
+      });
+      Object.keys(c.lineups).forEach(function(d){
+        ["W","B"].forEach(function(tm){ var L = c.lineups[d][tm]; if(!L) return;
+          Object.keys(L).forEach(function(ps){ if(/^n:/.test(L[ps]) && bankKey(L[ps].slice(2)) === ok) L[ps] = "n:" + en; }); });
+      });
+      if(c.bankBy && c.bankBy[ok] && ok !== nk){ if(!c.bankBy[nk]) c.bankBy[nk] = c.bankBy[ok]; delete c.bankBy[ok]; }
+      // Seul l’administrateur peut changer « Invité par »
+      if(op.setBy !== undefined){
+        if(!c.bankBy || typeof c.bankBy !== "object") c.bankBy = {};
+        var sb = String(op.setBy || "").trim().slice(0,40);
+        if(sb) c.bankBy[nk] = sb; else delete c.bankBy[nk];
+      }
       return null;
     case "subDel":
       if(!okDate(op.date)) return "Données invalides.";
@@ -1137,8 +1245,11 @@ function renderCal(){
         const rosterG = ALLK.filter(isGoalie), rosterS = ALLK.filter(k => !isGoalie(k));
         const subG = subs.filter(n => isGoalie("n:" + n)).length, subS = subs.length - subG;
         const sk = rosterS.filter(k => !isAbsK(g[0], k)).length + subS, gk = rosterG.filter(k => !isAbsK(g[0], k)).length + subG;
-        const line = (n, of, txt) => `<div class="nline ${n >= of ? "full" : "short"}"><strong>${txt}${n >= of ? " ✓" : ""}</strong></div>`;
-        return line(sk, rosterS.length, `Joueurs: ${sk} présent${sk>1?"s":""} sur ${rosterS.length}`) + line(gk, rosterG.length, `Goalers: ${gk} présent${gk>1?"s":""} sur ${rosterG.length}`);
+        const WARN = `<svg class="warntri" viewBox="0 0 24 22" width="20" height="18" role="img" aria-label="Attention"><path d="M12 1.5L23 20.5H1z" fill="#F5B800" stroke="#7A5A00" stroke-width="1.2" stroke-linejoin="round"/><rect x="10.9" y="7.5" width="2.2" height="7" rx="1" fill="#1a1a1a"/><circle cx="12" cy="17.3" r="1.3" fill="#1a1a1a"/></svg>`;
+        const line = (n, of, txt, what) => n > of
+          ? `<div class="nline over"><strong>${WARN}${txt} (${n - of} ${what}${n - of > 1 ? "s" : ""} en trop)</strong></div>`
+          : `<div class="nline ${n >= of ? "full" : "short"}"><strong>${txt}${n >= of ? " ✓" : ""}</strong></div>`;
+        return line(sk, rosterS.length, `Joueurs: ${sk} présent${sk>1?"s":""} sur ${rosterS.length}`, "joueur") + line(gk, rosterG.length, `Goalers: ${gk} présent${gk>1?"s":""} sur ${rosterG.length}`, "gardien");
       })()}${absK.length ? `<div class="nline">Absent${absK.length>1?"s":""}: ${absK.map(k=>esc(valFull(k)) + (isGoalie(k) && !/\(G\)\s*$/.test(valFull(k)) ? " (G)" : "") + (reasonK(g[0],k) ? ` (${esc(reasonK(g[0],k))})` : "")).join(", ")}</div>` : ""}${subs.length ? `<div class="nline">Remplaçant${subs.length>1?"s":""}: ${subs.map(n => esc(n) + (isGoalie("n:" + n) && !/\(G\)\s*$/.test(n) ? " (G)" : "")).join(", ")}</div>` : ""}</div>
       ${subs.length ? `<button class="sharebtn" data-share="${g[0]}"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg>Partager avec un remplaçant</button>` : ""}`;
   } else {
@@ -1185,11 +1296,14 @@ function renderCal(){
           return `<button class="chip${isP ? " mine" : ""}${at ? " placed" + at.t : ""}" data-date="${date}" data-k="${esc(k)}"${a || at ? "" : ` draggable="true" data-dv="${esc(k)}"`}${at ? ` title="${esc(at.label)}"` : ""} aria-pressed="${a}" aria-label="${esc(kFull(k))} ${a?'absent':'présent'} le ${fmtDate(date)}${a && r ? '. Raison : ' + esc(r) : ''}">${esc(valShort(k))}${isGoalie(k) ? " (G)" : ""}${isP ? tipFor(date, +k.slice(2)) : tipForN(date, k)}</button>`; }).join("")}
       </div>${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${esc(kFull(pendingAbsent.k))}</span>${statLine(pendingAbsent.k.startsWith("p:") ? +pendingAbsent.k.slice(2) : pendingAbsent.k)}<div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonK(date,pendingPresent.k) ? `Raison : ${esc(reasonK(date,pendingPresent.k))}<br>` : ""}Remettre ${esc(kFull(pendingPresent.k))} présent ?</span>${statLine(pendingPresent.k.startsWith("p:") ? +pendingPresent.k.slice(2) : pendingPresent.k)}<div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
       <div class="subs">
-        <div class="subhead">Remplaçants${subs.length && effD(date) >= t && !isCancelled(date) ? `<button class="invbtn" data-share="${date}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg>Partager au remplaçant</button>` : ""}</div>
+        <div class="subhead"><span class="sht">${subs.length > 1 ? "Remplaçants confirmés" : subs.length === 1 ? "Remplaçant confirmé" : "Remplaçants"}</span>${subs.length && effD(date) >= t && !isCancelled(date) ? `<button class="invbtn" data-share="${date}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg>Partager au remplaçant</button>` : ""}</div>
         ${subs.length ? `<div class="chips">${subs.map((n,k)=>{ const at = placedAt(date, "n:" + n);
-          return `<button class="chip sub${at ? " placed" + at.t : ""}" data-date="${date}" data-act="sub-ask" data-k="${k}"${at ? ` title="${esc(n)} : ${esc(at.label)}"` : ` draggable="true" data-dv="n:${esc(n)}" title="${esc(n)}"`}>${esc(shortName(n))}${isGoalie("n:" + n) ? " (G)" : ""}</button>`; }).join("")}</div>` : ""}
-        ${pendingSub && pendingSub.date===date && subs[pendingSub.k]!==undefined ? `<div class="confirm"><span>Retirer ${esc(subs[pendingSub.k])} ?</span><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="sub-yes">Oui, retirer</button><button class="cbtn" data-date="${date}" data-act="sub-no">Non</button></div></div>` : ""}
+          return `<button class="chip sub${at ? " placed" + at.t : ""}" data-date="${date}" data-act="sub-ask" data-k="${k}"${at ? ` title="${esc(n)} : ${esc(at.label)}"` : ` draggable="true" data-dv="n:${esc(n)}"`}>${esc(shortName(n))}${isGoalie("n:" + n) ? " (G)" : ""}${tipSub(n)}</button>`; }).join("")}</div>` : ""}
+        ${pendingSub && pendingSub.date===date && subs[pendingSub.k]!==undefined ? `<div class="confirm"><span>Retirer ${esc(subs[pendingSub.k])} ?</span><div class="statline">Parties jouées : ${bankStats(subs[pendingSub.k]).played}</div><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="sub-yes">Oui, retirer</button><button class="cbtn" data-date="${date}" data-act="sub-no">Non</button></div></div>` : ""}
         <div class="subadd"><input type="text" placeholder="Nom du remplaçant" maxlength="40" data-date="${date}" aria-label="Ajouter un remplaçant le ${fmtDate(date)}"><button class="gtoggle" data-act="sub-g" aria-pressed="false" title="Remplaçant gardien">Gardien</button><button class="addbtn" data-date="${date}" data-act="sub-add">Ajouter</button></div>
+        ${(() => { if(effD(date) < t || isCancelled(date)) return "";
+          const have = subs.map(bankKey), known = bankList().filter(n => !have.includes(bankKey(n)));
+          return known.length ? `<div class="known"><div class="kl">Liste de remplaçants (touche pour ajouter)</div><div class="chips">${known.map(n => `<button class="chip kpick" data-date="${date}" data-act="bank-pick" data-name="${esc(n)}">+ ${esc(n)}</button>`).join("")}</div></div>` : ""; })()}
       </div>`;
     (effD(date) < t ? pastEls : upEls).push([effD(date), el]);
   });
@@ -1261,7 +1375,7 @@ function renderFoot(force){
 }
 
 function render(){
-  try { renderPay(); renderCal(); renderLU(); renderTools(); renderFoot(); renderSync(); }
+  try { renderPay(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); }
   catch(err){ showErr(err); }
 }
 let flash = null;
@@ -1424,7 +1538,10 @@ function calClick(e){
     if(!name){ inp.focus(); return; }
     if(row.querySelector(".gtoggle").getAttribute("aria-pressed") === "true") name = name.slice(0, 36) + G_SUFFIX;
     inp.blur(); pendingSub = null;
-    send({type:"subAdd", date, name}, `Remplaçant ${name} ajouté le ${fmtDate(date)}`);
+    send({type:"subAdd", date, name, by:who()}, `Remplaçant ${name} ajouté le ${fmtDate(date)}`);
+  } else if(b.dataset.act === "bank-pick"){
+    const name = b.dataset.name; pendingSub = null;
+    send({type:"subAdd", date, name, by:who()}, `Remplaçant ${name} ajouté le ${fmtDate(date)}`);
   } else if(b.dataset.act === "sub-ask"){
     pendingSub = {date, k:+b.dataset.k}; render();
   } else if(b.dataset.act === "sub-yes" && pendingSub){
@@ -1465,7 +1582,7 @@ async function loadLog(){
 document.getElementById("logRefresh").addEventListener("click", loadLog);
 
 /* ---------- Onglets ---------- */
-const TABS = ["calendrier","paiements","archives","log"];
+const TABS = ["calendrier","paiements","archives","remplacants","log"];
 function showTab(name){
   if((name === "log" || name === "paiements") && !isAdmin()) name = "calendrier";
   TABS.forEach(n => {
@@ -1677,6 +1794,92 @@ document.getElementById("invite").addEventListener("click", e => {
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], {type:"text/calendar;charset=utf-8"}));
     a.download = `hockey-${p.d}.ics`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
+});
+
+/* ---------- Banque de remplaçants ---------- */
+function bankKey(n){ return String(n || "").replace(/\s*\(G\)\s*$/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLowerCase(); }
+function bankList(){
+  const c = cal();
+  let b = Array.isArray(c.bank) ? c.bank.slice() : null;
+  if(!b){ b = []; Object.keys(c.subs || {}).sort().forEach(d => (c.subs[d] || []).forEach(n => { const i = b.findIndex(x => bankKey(x) === bankKey(n)); if(i >= 0) b[i] = n; else b.push(n); })); }
+  return b.sort((x, y) => x.localeCompare(y, "fr", {sensitivity:"base"}));
+}
+function bankStats(n){
+  // Même règle que les joueurs réguliers : un match compte une fois sa date arrivée (pas les matchs annulés ni les options non confirmées)
+  const c = cal(), k = bankKey(n), t = todayStr();
+  let played = 0, last = null, next = null;
+  GAMES.forEach(g => {
+    const d = g[0];
+    if(isCancelled(d) || (g[1] === 1 && !c.confirmed[d])) return;
+    if(!(c.subs[d] || []).some(x => bankKey(x) === k)) return;
+    const e = effD(d);
+    if(e <= t){ played++; if(!last || e > last) last = e; }
+    else if(!next || e < next) next = e;
+  });
+  return {played, last, next};
+}
+function tipSub(n){
+  const s = bankStats(n), by = (cal().bankBy || {})[bankKey(n)];
+  return `<span class="tip" aria-hidden="true"><span class="tn">${esc(n.replace(/\s*\(G\)\s*$/, ""))}${isGoalie("n:" + n) ? " (G)" : ""}</span><br>Remplaçant${by ? `<br>Invité par ${esc(by)}` : ""}<br>Parties jouées : ${s.played}</span>`;
+}
+let bankEdit = null, bankDelAsk = null;
+function renderBank(){
+  const el = document.getElementById("bkList"); if(!el) return;
+  const admin = isAdmin();
+  if(!admin){ bankEdit = null; bankDelAsk = null; }
+  const list = bankList();
+  if(!list.length){ el.innerHTML = `<p class="hint">Aucun remplaçant pour l’instant.</p>`; return; }
+  const short = d => dayMonth(toDate(d));
+  el.innerHTML = list.map(n => {
+    const s = bankStats(n), g = isGoalie("n:" + n), base = n.replace(/\s*\(G\)\s*$/, "");
+    if(bankEdit === n){
+      const curBy = (cal().bankBy || {})[bankKey(n)] || "";
+      const opts = [...new Set([...ALLK.map(kFull), ...(curBy ? [curBy] : [])])].sort((a, b) => a.localeCompare(b, "fr", {sensitivity:"base"}));
+      const bySel = isAdmin() ? `<label class="bklbl" for="bkEditBy">Invité par</label><select id="bkEditBy" class="bksel"><option value="">(inconnu)</option>${opts.map(o => `<option value="${esc(o)}"${o === curBy ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>` : "";
+      return `<div class="bkedit"><label class="bklbl" for="bkEditName">Nom</label><input type="text" id="bkEditName" value="${esc(base)}" maxlength="36">${bySel}<button class="gtoggle" id="bkEditG" aria-pressed="${g}">Gardien</button><button class="addbtn" data-bk="save" data-name="${esc(n)}">Enregistrer</button><button class="bkbtn" data-bk="cancel">Annuler</button></div>`;
+    }
+    const by = (cal().bankBy || {})[bankKey(n)];
+    const info = [`Parties jouées : ${s.played}`, s.last ? `dernière : ${short(s.last)}` : "", s.next ? `prochaine : ${short(s.next)}` : ""].filter(Boolean).join(" · ");
+    return `<div class="bkrow"><div class="bkname"><b>${esc(base)}${g ? " (G)" : ""}</b>${by ? `<span>Invité par ${esc(by)}</span>` : ""}<span>${esc(info)}</span></div>${admin ? `<div class="bkact"><button class="bkbtn" data-bk="edit" data-name="${esc(n)}">Modifier</button><button class="bkbtn del" data-bk="del" data-name="${esc(n)}">Retirer</button></div>` : ""}</div>` +
+      (bankDelAsk === n ? `<div class="confirm bkconfirm"><span>Retirer ${esc(base)} de la liste ? Ses matchs passés ne changent pas.</span><div class="cbtns"><button class="cbtn yes" data-bk="delyes" data-name="${esc(n)}">Oui, retirer</button><button class="cbtn" data-bk="delno">Non</button></div></div>` : "");
+  }).join("");
+}
+document.getElementById("bkAddBtn").addEventListener("click", () => {
+  const inp = document.getElementById("bkName"), gb = document.getElementById("bkG");
+  let name = inp.value.trim().replace(/\s*\(G\)\s*$/, "");
+  if(!name){ inp.focus(); return; }
+  if(gb.getAttribute("aria-pressed") === "true") name = name.slice(0, 36) + G_SUFFIX;
+  inp.value = ""; gb.setAttribute("aria-pressed", "false"); inp.blur();
+  send({type:"bankAdd", name, by:who()}, `Remplaçant ${name} ajouté à la liste`);
+});
+document.getElementById("bkName").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); document.getElementById("bkAddBtn").click(); } });
+document.getElementById("bkG").addEventListener("click", e => { const b = e.currentTarget; b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); });
+document.getElementById("remplacants").addEventListener("click", e => {
+  const b = e.target.closest("[data-bk]"); if(!b) return;
+  const a = b.dataset.bk, n = b.dataset.name;
+  if(a === "edit"){ bankEdit = n; bankDelAsk = null; renderBank(); const i = document.getElementById("bkEditName"); if(i) i.focus(); }
+  else if(a === "cancel"){ bankEdit = null; renderBank(); }
+  else if(a === "save"){
+    let name = document.getElementById("bkEditName").value.trim().replace(/\s*\(G\)\s*$/, "");
+    if(!name) return;
+    if(document.getElementById("bkEditG").getAttribute("aria-pressed") === "true") name = name.slice(0, 36) + G_SUFFIX;
+    const bySel = document.getElementById("bkEditBy");
+    const op = {type:"bankEdit", old:n, name};
+    let desc = `Remplaçant ${n} modifié : ${name}`;
+    if(bySel){
+      const curBy = (cal().bankBy || {})[bankKey(n)] || "";
+      if(bySel.value !== curBy){ op.setBy = bySel.value; desc += ` (invité par : ${bySel.value || "inconnu"})`; }
+    }
+    bankEdit = null; if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    if(name === n && op.setBy === undefined){ renderBank(); return; }
+    send(op, desc);
+  }
+  else if(a === "del"){ bankDelAsk = n; bankEdit = null; renderBank(); }
+  else if(a === "delno"){ bankDelAsk = null; renderBank(); }
+  else if(a === "delyes"){ bankDelAsk = null; send({type:"bankDel", name:n}, `Remplaçant ${n} retiré de la liste`); }
+});
+document.getElementById("remplacants").addEventListener("click", e => {
+  if(e.target.id === "bkEditG"){ const b = e.target; b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); }
 });
 function start(){
   if(!syncUrl()){ showOnly("setup"); return; }
