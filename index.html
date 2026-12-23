@@ -231,6 +231,9 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .panel{background:var(--board);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0}
 .panel h2{font:600 1.35rem/1.2 "Barlow Condensed",sans-serif;margin:0 0 8px}
 .panel p{margin:0 0 12px;color:var(--muted)}
+.pwrow{display:flex;gap:8px;align-items:flex-start}
+.pwrow .field{flex:1;min-width:0}
+.pwrow .btn{flex:none}
 .field{width:100%;font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--ice);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px;margin-bottom:10px}
 .btn{font:600 1rem Barlow,sans-serif;border:1px solid var(--blue);background:var(--blue);color:#fff;border-radius:8px;padding:10px 16px;min-height:44px;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--blue)}
@@ -962,7 +965,7 @@ function renderFoot(){
   const box = document.getElementById("adminBox");
   if(adminOpen === "login" && !isAdmin()){
     box.innerHTML = `<div class="panel"><h2>Mode administrateur</h2>
-      <input class="field" id="codeIn" type="password" autocomplete="off" placeholder="Code administrateur">
+      <div class="pwrow"><input class="field" id="codeIn" type="password" autocomplete="off" placeholder="Code administrateur"><button class="btn ghost" id="codeShow" type="button" aria-pressed="false">Afficher</button></div>
       <p class="msg" id="codeMsg"></p>
       <button class="btn" id="codeGo">Valider</button></div>`;
   } else if(adminOpen === "panel" && isAdmin()){
@@ -1210,6 +1213,15 @@ document.getElementById("adminToggle").addEventListener("click", () => {
 });
 document.getElementById("adminBox").addEventListener("click", async e => {
   const b = e.target.closest("button"); if(!b) return;
+  if(b.id === "codeShow"){
+    const inp = document.getElementById("codeIn");
+    const show = inp.type === "password";
+    inp.type = show ? "text" : "password";
+    b.textContent = show ? "Masquer" : "Afficher";
+    b.setAttribute("aria-pressed", show);
+    inp.focus();
+    return;
+  }
   if(b.id === "codeGo"){
     const code = document.getElementById("codeIn").value.trim();
     const msg = document.getElementById("codeMsg");
