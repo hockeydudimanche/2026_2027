@@ -168,8 +168,8 @@ body.dragging .tip{display:none!important}
 .confirm .statline{margin-top:6px}
 .rchip{font:500 .9rem Barlow,sans-serif;border:1px solid var(--line);background:var(--board);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer}
 .rchip[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
-.subs{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
-.subhead{font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+.subs{margin-top:12px;padding-top:10px;border-top:2px dashed var(--ink)}
+.subhead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:14px}
 .subs .chips{margin-bottom:8px}
 .chip.sub{border-color:var(--blue);color:var(--blue)}
 .subadd{display:flex;gap:8px}
@@ -189,7 +189,7 @@ body.dragging .tip{display:none!important}
 .next .p{font-size:.95rem}
 .next .nline{margin-top:2px}
 .sharebtn{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font:700 1rem Barlow,sans-serif;background:var(--ice);color:var(--ink);border:0;border-radius:8px;padding:9px 14px;min-height:42px;cursor:pointer}
-.invbtn{float:right;font:600 .85rem Barlow,sans-serif;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer}
+.invbtn{display:inline-flex;align-items:center;gap:5px;font:600 .85rem Barlow,sans-serif;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:3px 10px;cursor:pointer}
 .ov{position:fixed;inset:0;z-index:50;background:rgba(5,15,25,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .ov[hidden]{display:none}
 .ovbox{background:var(--board);color:var(--ink);border-radius:14px;padding:18px;width:100%;max-width:380px;max-height:92vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.3)}
@@ -689,7 +689,7 @@ const isChanged = date => !!(chg(date).date || chg(date).time || chg(date).cance
 const timeLbl = hm => { const [a,b] = hm.split(":"); return `${+a}\u00a0h\u00a0${b}`; };
 const whenLbl = date => `${fmtDate(effD(date))}, ${timeLbl(effT(date))}`;
 // Aréna par défaut (modifiable dans Options admin)
-const DEFAULT_SETTINGS = {arena:"Séminaire St-François", address:"4900 Rue St-Félix, St-Augustin-de-Desmaures, QC", minutes:60};
+const DEFAULT_SETTINGS = {arena:"Séminaire St-François", address:"4900 Rue St-Félix, St-Augustin-de-Desmaures, QC G3A 0L4", minutes:60};
 const settings = () => (D.settings && (D.settings.arena || D.settings.address)) ? D.settings : DEFAULT_SETTINGS;
 const sortedGames = () => GAMES.slice().sort((a,b) => effD(a[0]).localeCompare(effD(b[0])));
 const counts = g => g[1]===0 && !isCancelled(g[0]);
@@ -1181,7 +1181,7 @@ function renderCal(){
           return `<button class="chip${isP ? " mine" : ""}${at ? " placed" + at.t : ""}" data-date="${date}" data-k="${esc(k)}"${a || at ? "" : ` draggable="true" data-dv="${esc(k)}"`}${at ? ` title="${esc(at.label)}"` : ""} aria-pressed="${a}" aria-label="${esc(kFull(k))} ${a?'absent':'présent'} le ${fmtDate(date)}${a && r ? '. Raison : ' + esc(r) : ''}">${esc(valShort(k))}${isGoalie(k) ? " (G)" : ""}${isP ? tipFor(date, +k.slice(2)) : tipForN(date, k)}</button>`; }).join("")}
       </div>${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${esc(kFull(pendingAbsent.k))}</span>${statLine(pendingAbsent.k.startsWith("p:") ? +pendingAbsent.k.slice(2) : pendingAbsent.k)}<div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonK(date,pendingPresent.k) ? `Raison : ${esc(reasonK(date,pendingPresent.k))}<br>` : ""}Remettre ${esc(kFull(pendingPresent.k))} présent ?</span>${statLine(pendingPresent.k.startsWith("p:") ? +pendingPresent.k.slice(2) : pendingPresent.k)}<div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
       <div class="subs">
-        <div class="subhead">Remplaçants${effD(date) >= t && !isCancelled(date) ? `<button class="invbtn" data-share="${date}">Inviter un remplaçant</button>` : ""}</div>
+        <div class="subhead">Remplaçants${effD(date) >= t && !isCancelled(date) ? `<button class="invbtn" data-share="${date}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg>Partager au remplaçant</button>` : ""}</div>
         ${subs.length ? `<div class="chips">${subs.map((n,k)=>{ const at = placedAt(date, "n:" + n);
           return `<button class="chip sub${at ? " placed" + at.t : ""}" data-date="${date}" data-act="sub-ask" data-k="${k}"${at ? ` title="${esc(n)} : ${esc(at.label)}"` : ` draggable="true" data-dv="n:${esc(n)}" title="${esc(n)}"`}>${esc(shortName(n))}${isGoalie("n:" + n) ? " (G)" : ""}</button>`; }).join("")}</div>` : ""}
         ${pendingSub && pendingSub.date===date && subs[pendingSub.k]!==undefined ? `<div class="confirm"><span>Retirer ${esc(subs[pendingSub.k])} ?</span><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="sub-yes">Oui, retirer</button><button class="cbtn" data-date="${date}" data-act="sub-no">Non</button></div></div>` : ""}
@@ -1553,11 +1553,22 @@ function inviteUrl(date){
   if(+p.m === +(DEFAULT_SETTINGS.minutes || 60)) q.delete("m");
   return INVITE_BASE + "?" + q.toString();
 }
+function addrLines(ad){
+  const parts = String(ad || "").split(",").map(x => x.trim()).filter(Boolean);
+  if(!parts.length) return [];
+  let pc = "";
+  const m = parts[parts.length-1].match(/\s*([A-Za-z]\d[A-Za-z])\s?(\d[A-Za-z]\d)\s*$/);
+  if(m){ pc = (m[1] + " " + m[2]).toUpperCase(); parts[parts.length-1] = parts[parts.length-1].slice(0, m.index).trim(); }
+  const lines = [parts[0], parts.slice(1).filter(Boolean).join(", "), pc].filter(Boolean);
+  return lines;
+}
 function inviteMsg(date){
   const p = invitePayload(date);
   return [`Hockey ${fmtDate(p.d).replace(" - ", " ").replace(/^./, c => c.toLowerCase())}, ${timeLbl(p.t)}`,
-    [p.a, p.ad].filter(Boolean).join(", "),
-    `Détails, itinéraire et calendrier : ${inviteUrl(date)}`].filter(Boolean).join("\n");
+    "",
+    ...[p.a, ...addrLines(p.ad)].filter(Boolean),
+    "",
+    "Détails, itinéraire et calendrier :", inviteUrl(date)].filter(x => x !== null && x !== undefined).join("\n").replace(/\n{3,}/g, "\n\n");
 }
 function qrSvg(text){
   const q = qrcode(0, "M"); q.addData(text); q.make();
@@ -1570,7 +1581,7 @@ function openShare(date){
   shareDate = date; shareFocus = document.activeElement;
   const ov = document.getElementById("shareOv");
   ov.innerHTML = `<div class="ovbox">
-    <div class="ovhead"><span id="shTitle">Inviter un remplaçant</span><button class="ovx" data-sh="close" aria-label="Fermer">×</button></div>
+    <div class="ovhead"><span id="shTitle">Partager au remplaçant</span><button class="ovx" data-sh="close" aria-label="Fermer">×</button></div>
     <div class="shmsg">${esc(inviteMsg(date))}</div>
     <button class="shbtn pri" data-sh="copy">Copier l’invitation</button>
     <div class="shnote" id="shStatus" aria-live="polite"></div>
@@ -1633,7 +1644,7 @@ function renderInvite(p, fromApp){
     <div class="invh"><h1>Hockey du dimanche</h1><p>Tu es invité comme remplaçant</p></div>
     <div class="invcard"><div class="d">${esc(fmtDate(p.d).replace(" - ", " "))} ${yr}</div>
       <div>${esc(timeLbl(p.t))} à ${esc(timeLbl(p2(e.getHours()) + ":" + p2(e.getMinutes())))}</div>
-      ${place ? `<div class="w"><strong>${esc(p.a || "Aréna")}</strong>${p.ad ? `<br>${esc(p.ad)}` : ""}</div>` : ""}</div>
+      ${place ? `<div class="w"><strong>${esc(p.a || "Aréna")}</strong>${addrLines(p.ad).map(l => `<br>${esc(l)}`).join("")}</div>` : ""}</div>
     ${place ? `<div class="invsec">Itinéraire</div><div class="invgrid">
       <a class="shbtn" href="https://www.google.com/maps/dir/?api=1&destination=${qp}" target="_blank" rel="noopener">Google Maps</a>
       <a class="shbtn" href="https://maps.apple.com/?daddr=${qp}" target="_blank" rel="noopener">Apple Plans</a>
