@@ -181,17 +181,17 @@ body.dragging .tip{display:none!important}
 .next .d{font:800 2rem/1.1 "Barlow Condensed",Impact,sans-serif;margin:2px 0 6px}
 .next .p{font-size:.95rem}
 .next .nline{margin-top:2px}
+.next .nline.full{color:#5CC99A}
+.next .nline.short{color:#FF6B7A}
 .hint{color:var(--muted);font-size:.9rem;margin:0 0 16px}
 .month{font:600 1.15rem "Barlow Condensed",sans-serif;color:var(--muted);margin:22px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
 .game{background:var(--board);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px}
 .game.past{opacity:.6}
 .game.isnext{border:2px solid var(--blue)}
 .game.opt{border-left:5px solid var(--opt)}
-.ghead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
-.gleft{min-width:0}
-.gleft .gcount{margin-top:2px}
-.gright{flex:none;text-align:right}
-.gright .lucount{display:block;margin:4px 0 0;text-align:right}
+.ghead{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-bottom:10px}
+.gbar{display:flex;align-items:center;gap:10px;margin-top:4px}
+.gbar .lucount{margin-left:0}
 .gdate{font:600 1.25rem/1.2 "Barlow Condensed",sans-serif}
 .gnum{font-size:.85rem;color:var(--muted)}
 .gcount{font-size:.85rem;font-weight:600;color:var(--good)}
@@ -774,7 +774,7 @@ function luDrop(e){
 });
 document.getElementById("luToggle").addEventListener("click", () => { luOpen = !luOpen; renderLU(); });
 // Petit écran : alignements sous « Prochain match » (ou en haut des Archives). Grand écran : colonnes à gauche et à droite.
-const wideLU = matchMedia("(min-width:1100px)");
+const wideLU = window.matchMedia ? matchMedia("(min-width:1100px)") : {matches:false, addEventListener(){}};
 function placeLU(){
   const W = document.getElementById("luW"), B = document.getElementById("luB");
   const board = document.getElementById("board"), panels = document.getElementById("luPanels"), wrap = document.getElementById("luWrap");
@@ -892,7 +892,13 @@ function renderCal(){
     const pres = TOTAL - absK.length;
     nextEl.innerHTML = `<small>Prochain match${g[0]===t ? " (aujourd’hui)" : ""}</small>
       <div class="d">${fmtDate(g[0])}<br>${TIME}</div>
-      <div class="p"><div class="nline"><strong>${pres} présent${pres>1?"s":""} sur ${TOTAL}</strong></div>${absK.length ? `<div class="nline">Absent${absK.length>1?"s":""}: ${absK.map(k=>esc(valShort(k)) + (reasonK(g[0],k) ? ` (${esc(reasonK(g[0],k))})` : "")).join(", ")}</div>` : ""}${subs.length ? `<div class="nline">Remplaçant${subs.length>1?"s":""}: ${subs.map(n => esc(shortName(n)) + (isGoalie("n:" + n) ? " (G)" : "")).join(", ")}</div>` : ""}</div>`;
+      <div class="p">${(() => {
+        const rosterG = ALLK.filter(isGoalie), rosterS = ALLK.filter(k => !isGoalie(k));
+        const subG = subs.filter(n => isGoalie("n:" + n)).length, subS = subs.length - subG;
+        const sk = rosterS.filter(k => !isAbsK(g[0], k)).length + subS, gk = rosterG.filter(k => !isAbsK(g[0], k)).length + subG;
+        const line = (n, of, txt) => `<div class="nline ${n >= of ? "full" : "short"}"><strong>${txt}${n >= of ? " ✓" : ""}</strong></div>`;
+        return line(sk, rosterS.length, `Joueurs: ${sk} présent${sk>1?"s":""} sur ${rosterS.length}`) + line(gk, rosterG.length, `Goalers: ${gk} présent${gk>1?"s":""} sur ${rosterG.length}`);
+      })()}${absK.length ? `<div class="nline">Absent${absK.length>1?"s":""}: ${absK.map(k=>esc(valShort(k)) + (reasonK(g[0],k) ? ` (${esc(reasonK(g[0],k))})` : "")).join(", ")}</div>` : ""}${subs.length ? `<div class="nline">Remplaçant${subs.length>1?"s":""}: ${subs.map(n => esc(shortName(n)) + (isGoalie("n:" + n) ? " (G)" : "")).join(", ")}</div>` : ""}</div>`;
   } else {
     nextEl.innerHTML = `<small>Saison terminée</small><div class="d">Bon été!</div>`;
   }
@@ -916,9 +922,9 @@ function renderCal(){
     el.innerHTML = `
       ${optRow}${opt===2 ? `<div class="extrarow">Extra match (hors forfait)</div>` : ""}
       <div class="ghead">
-        <div class="gleft"><span class="gdate">${fmtDate(date)}, ${TIME}</span> <span class="gnum">${opt===0 ? `match ${regNum}/${REG_TOTAL}` : ""}</span>
-          <div class="gcount ${absK.length ? 'short' : ''}">${pres}/${TOTAL} présents${subs.length ? ` + ${subs.length} rempl.` : ""}</div></div>
-        <div class="gright"><button class="lubtn" data-act="lu" data-date="${date}" aria-pressed="${date===selDate()}">Alignement</button>${luCount(date) ? `<div class="lucount">${luCount(date)}</div>` : ""}</div>
+        <div><span class="gdate">${fmtDate(date)}, ${TIME}</span> <span class="gnum">${opt===0 ? `match ${regNum}/${REG_TOTAL}` : ""}</span></div>
+        <div class="gcount ${absK.length ? 'short' : ''}">${pres}/${TOTAL} présents${subs.length ? ` + ${subs.length} rempl.` : ""}</div>
+        <div class="gbar"><button class="lubtn" data-act="lu" data-date="${date}" aria-pressed="${date===selDate()}">Alignement</button>${luCount(date) ? `<span class="lucount">${luCount(date)}</span>` : ""}</div>
       </div>
       <div class="chips">
         ${ALLK.map(k=>{ const a = isAbsK(date,k), r = reasonK(date,k), isP = k.startsWith("p:"), at = placedAt(date,k);
