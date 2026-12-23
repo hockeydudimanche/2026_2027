@@ -574,11 +574,13 @@ function applyOp(D, op, isAdmin){
       var bk = bankKey(op.name);
       c.bank = c.bank.filter(function(x){ return bankKey(x) !== bk; });
       if(c.bankBy) delete c.bankBy[bk];
+      if(c.bankAdj) delete c.bankAdj[bk];
       return null;
     case "bankEdit":
       var en = String(op.name || "").trim().slice(0,40);
       if(!bankKey(en)) return "Données invalides.";
       if(op.setBy !== undefined && !isAdmin) return "Seul l’administrateur peut changer « Invité par ».";
+      if(op.setAdj !== undefined && !isAdmin) return "Seul l’administrateur peut changer les parties jouées.";
       ensureBank();
       var ok = bankKey(op.old), nk = bankKey(en), out = [], done = false;
       c.bank.forEach(function(x){
@@ -597,6 +599,13 @@ function applyOp(D, op, isAdmin){
           Object.keys(L).forEach(function(ps){ if(/^n:/.test(L[ps]) && bankKey(L[ps].slice(2)) === ok) L[ps] = "n:" + en; }); });
       });
       if(c.bankBy && c.bankBy[ok] && ok !== nk){ if(!c.bankBy[nk]) c.bankBy[nk] = c.bankBy[ok]; delete c.bankBy[ok]; }
+      if(c.bankAdj && c.bankAdj[ok] !== undefined && ok !== nk){ c.bankAdj[nk] = c.bankAdj[ok]; delete c.bankAdj[ok]; }
+      if(op.setAdj !== undefined){
+        if(!c.bankAdj || typeof c.bankAdj !== "object") c.bankAdj = {};
+        var adj = Math.round(Number(op.setAdj) || 0);
+        if(adj < -500 || adj > 500) return "Nombre invalide.";
+        if(adj) c.bankAdj[nk] = adj; else delete c.bankAdj[nk];
+      }
       // Seul l’administrateur peut changer « Invité par »
       if(op.setBy !== undefined){
         if(!c.bankBy || typeof c.bankBy !== "object") c.bankBy = {};
@@ -1816,7 +1825,9 @@ function bankStats(n){
     if(e <= t){ played++; if(!last || e > last) last = e; }
     else if(!next || e < next) next = e;
   });
-  return {played, last, next};
+  const counted = played;
+  played = Math.max(0, played + ((c.bankAdj || {})[k] || 0));
+  return {played, last, next, counted};
 }
 function tipSub(n){
   const s = bankStats(n), by = (cal().bankBy || {})[bankKey(n)];
@@ -1836,7 +1847,8 @@ function renderBank(){
       const curBy = (cal().bankBy || {})[bankKey(n)] || "";
       const opts = [...new Set([...ALLK.map(kFull), ...(curBy ? [curBy] : [])])].sort((a, b) => a.localeCompare(b, "fr", {sensitivity:"base"}));
       const bySel = isAdmin() ? `<label class="bklbl" for="bkEditBy">Invité par</label><select id="bkEditBy" class="bksel"><option value="">(inconnu)</option>${opts.map(o => `<option value="${esc(o)}"${o === curBy ? " selected" : ""}>${esc(o)}</option>`).join("")}</select>` : "";
-      return `<div class="bkedit"><label class="bklbl" for="bkEditName">Nom</label><input type="text" id="bkEditName" value="${esc(base)}" maxlength="36">${bySel}<button class="gtoggle" id="bkEditG" aria-pressed="${g}">Gardien</button><button class="addbtn" data-bk="save" data-name="${esc(n)}">Enregistrer</button><button class="bkbtn" data-bk="cancel">Annuler</button></div>`;
+      const playedIn = isAdmin() ? `<label class="bklbl" for="bkEditPlayed">Parties jouées</label><input type="number" id="bkEditPlayed" min="0" max="500" step="1" inputmode="numeric" value="${s.played}">` : "";
+      return `<div class="bkedit"><label class="bklbl" for="bkEditName">Nom</label><input type="text" id="bkEditName" value="${esc(base)}" maxlength="36">${bySel}${playedIn}<button class="gtoggle" id="bkEditG" aria-pressed="${g}">Gardien</button><button class="addbtn" data-bk="save" data-name="${esc(n)}">Enregistrer</button><button class="bkbtn" data-bk="cancel">Annuler</button></div>`;
     }
     const by = (cal().bankBy || {})[bankKey(n)];
     const info = [`Parties jouées : ${s.played}`, s.last ? `dernière : ${short(s.last)}` : "", s.next ? `prochaine : ${short(s.next)}` : ""].filter(Boolean).join(" · ");
@@ -1863,7 +1875,7 @@ document.getElementById("remplacants").addEventListener("click", e => {
     let name = document.getElementById("bkEditName").value.trim().replace(/\s*\(G\)\s*$/, "");
     if(!name) return;
     if(document.getElementById("bkEditG").getAttribute("aria-pressed") === "true") name = name.slice(0, 36) + G_SUFFIX;
-    const bySel = document.getElementById("bkEditBy");
+    const bySel = document.getElementById("bkEditBy"), plIn = document.getElementById("bkEditPlayed");
     const op = {type:"bankEdit", old:n, name};
     let desc = `Remplaçant ${n} modifié : ${name}`;
     if(bySel){
@@ -1871,7 +1883,11 @@ document.getElementById("remplacants").addEventListener("click", e => {
       if(bySel.value !== curBy){ op.setBy = bySel.value; desc += ` (invité par : ${bySel.value || "inconnu"})`; }
     }
     bankEdit = null; if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    if(name === n && op.setBy === undefined){ renderBank(); return; }
+    if(plIn){
+      const st = bankStats(n), want = Math.max(0, Math.round(Number(plIn.value)));
+      if(plIn.value !== "" && want !== st.played){ op.setAdj = want - st.counted; desc += ` (parties jouées : ${want})`; }
+    }
+    if(name === n && op.setBy === undefined && op.setAdj === undefined){ renderBank(); return; }
     send(op, desc);
   }
   else if(a === "del"){ bankDelAsk = n; bankEdit = null; renderBank(); }
