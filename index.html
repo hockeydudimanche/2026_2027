@@ -289,6 +289,11 @@ body.invmode header,body.invmode .tabs{display:none}
 #whoBack{display:block;margin-top:10px}
 #changeWho[hidden]{display:none}
 #whoBack[hidden]{display:none}
+.pinfo{display:block}
+.pinfo .pname{display:block;font-size:1.1rem}
+.pinfo .pabs{color:var(--red);font-weight:700;margin-top:2px}
+.pinfo .statline{margin:4px 0}
+.pinfo .pnote{font-size:.85rem;color:var(--muted);margin:4px 0 6px}
 .copyr{text-align:center;font-size:.8rem;color:var(--muted);margin:28px 0 8px}
 .invback{margin-bottom:12px;background:transparent;border:0;color:var(--blue);font:600 1rem Barlow,sans-serif;cursor:pointer;padding:0}
 .chgwarn{background:#F5B400;color:#1A1300;font-weight:700;font-size:.9rem;border-radius:6px;padding:6px 10px;margin:6px 0}
@@ -693,7 +698,7 @@ function applyOp(D, op, isAdmin, who){
   if(adminOnly[op.type] && !isAdmin) return "Seul l’administrateur peut faire ce changement.";
   // Présence : un joueur ne peut changer que la sienne (l’administrateur peut tout changer)
   if((op.type === "absent" || op.type === "present") && !isAdmin){
-    var CORE_ = ["Nicolas Sénéchal","Nicolas Désy","Jonathan Lévesque","Simon Fleury","Eric Marchand"];
+    var CORE_ = ["Nicolas Sénéchal","Nicolas Désy","Jonathan Levesque","Simon Fleury","Eric Marchand"];
     var nrm_ = function(x){ return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLowerCase(); };
     var target_ = op.name !== undefined ? op.name : CORE_[op.i];
     if(!target_ || nrm_(target_) !== nrm_(who)) return "Tu peux seulement changer ta propre présence. Demande à l’administrateur pour un autre joueur.";
@@ -865,7 +870,7 @@ function applyOp(D, op, isAdmin, who){
 // ===== Fin de la logique commune =====
 
 
-const PLAYERS = ["Nicolas Sénéchal","Nicolas Désy","Jonathan Lévesque","Simon Fleury","Eric Marchand"];
+const PLAYERS = ["Nicolas Sénéchal","Nicolas Désy","Jonathan Levesque","Simon Fleury","Eric Marchand"];
 // Autres joueurs de la ligue (disponibles pour les alignements)
 const LEAGUE = ["Olivier Désy","Marc Tardif","Jean-Daniel Larivière","Martin Blouin","Sylvain Tardif","Marc Tremblay",
   "Francois Allaire","Philippe Létourneau","Mathieu Bouvette","Marc-Antoine Fortier","Hugo Bertrand",
@@ -1482,7 +1487,7 @@ function renderCal(){
       <div class="chips">
         ${ALLK.map(k=>{ const a = isAbsK(date,k), r = reasonK(date,k), isP = k.startsWith("p:"), at = placedAt(date,k);
           return `<button class="chip${isP ? " mine" : ""}${at ? " placed" + at.t : ""}" data-date="${date}" data-k="${esc(k)}"${a || at ? "" : ` draggable="true" data-dv="${esc(k)}"`}${at ? ` title="${esc(at.label)}"` : ""} aria-pressed="${a}" aria-label="${esc(kFull(k))} ${a?'absent':'présent'} le ${fmtDate(date)}${a && r ? '. Raison : ' + esc(r) : ''}">${esc(valShort(k))}${isGoalie(k) ? " (G)" : ""}${isP ? tipFor(date, +k.slice(2)) : tipForN(date, k)}</button>`; }).join("")}
-      </div>${pendingDenied && pendingDenied.date===date ? `<div class="confirm"><span>Seul ${esc(kFull(pendingDenied.k))} ou l’administrateur peut changer sa présence.</span><div class="cbtns"><button class="cbtn" data-date="${date}" data-act="deny-ok">OK</button></div></div>` : ""}${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${esc(kFull(pendingAbsent.k))}</span>${statLine(pendingAbsent.k.startsWith("p:") ? +pendingAbsent.k.slice(2) : pendingAbsent.k)}<div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonK(date,pendingPresent.k) ? `Raison : ${esc(reasonK(date,pendingPresent.k))}<br>` : ""}Remettre ${esc(kFull(pendingPresent.k))} présent ?</span>${statLine(pendingPresent.k.startsWith("p:") ? +pendingPresent.k.slice(2) : pendingPresent.k)}<div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
+      </div>${pendingDenied && pendingDenied.date===date ? `<div class="confirm pinfo"><strong class="pname">${esc(kFull(pendingDenied.k))}${isGoalie(pendingDenied.k) ? " (G)" : ""}</strong>${isAbsK(date, pendingDenied.k) ? `<div class="pabs">Absent ce match${reasonK(date, pendingDenied.k) ? ` · Raison : ${esc(reasonK(date, pendingDenied.k))}` : ""}</div>` : ""}${statLine(pendingDenied.k.startsWith("p:") ? +pendingDenied.k.slice(2) : pendingDenied.k)}<div class="pnote">Seul ${esc(kFull(pendingDenied.k))} ou l’administrateur peut changer sa présence.</div><div class="cbtns"><button class="cbtn" data-date="${date}" data-act="deny-ok">OK</button></div></div>` : ""}${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${esc(kFull(pendingAbsent.k))}</span>${statLine(pendingAbsent.k.startsWith("p:") ? +pendingAbsent.k.slice(2) : pendingAbsent.k)}<div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonK(date,pendingPresent.k) ? `Raison : ${esc(reasonK(date,pendingPresent.k))}<br>` : ""}Remettre ${esc(kFull(pendingPresent.k))} présent ?</span>${statLine(pendingPresent.k.startsWith("p:") ? +pendingPresent.k.slice(2) : pendingPresent.k)}<div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
       <div class="subs">
         <div class="subhead"><span class="sht">${subs.length > 1 ? "Remplaçants confirmés" : subs.length === 1 ? "Remplaçant confirmé" : "Remplaçants"}</span>${subs.length && effD(date) >= t && !isCancelled(date) ? `<button class="invbtn" data-share="${date}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg>Partager au remplaçant</button>` : ""}</div>
         ${subs.length ? `<div class="chips">${subs.map((n,k)=>{ const at = placedAt(date, "n:" + n);
@@ -2489,6 +2494,8 @@ document.getElementById("mcalOv").addEventListener("click", e => {
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !document.getElementById("mcalOv").hidden) closeMonthCal(); });
 function start(){
   if(!syncUrl()){ showOnly("setup"); return; }
+  // Orthographe corrigée d’un nom (ex. accent retiré) : mettre à jour le nom enregistré sur l’appareil
+  if(who()){ const canon = ALLK.map(kFull).find(n => n !== who() && bankKey(n) === bankKey(who())); if(canon) ls.set(K.who, canon); }
   // Un nom d'administrateur n'est accepté que si le code a été validé sur cet appareil
   if(who() && isProtected(who()) && ls.get(K.verified) !== who()){
     if(adminCode()) ls.set(K.verified, who()); else { ls.del(K.who); ls.del(K.code); }
