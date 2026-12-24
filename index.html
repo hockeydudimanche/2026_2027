@@ -401,6 +401,19 @@ header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}
 .seenrow .sd{display:block;font-size:.85rem;color:var(--muted);margin-top:1px}
 .seenrow .sd b{font-weight:600;color:var(--ink)}
 .seenrow.never .sn{font-weight:400;color:var(--muted)}
+.msgalert{max-width:900px;margin:14px auto 4px}
+.msgalert[hidden]{display:none}
+.malert{display:flex;gap:12px;align-items:flex-start;background:#FFF4D6;border:2px solid #F5B800;color:#3a2a00;border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.malert .warntri{margin:2px 0 0}
+.malert .mt{flex:1;min-width:0}
+.malert .mt b{font-size:1.02rem}
+.malert .mwhen{display:block;font-weight:700;margin-top:2px}
+.malert .msub{display:block;margin-top:2px}
+.malert .mbody{white-space:pre-wrap;background:#fff;border-radius:8px;padding:8px 10px;margin-top:8px;overflow-wrap:anywhere;color:#1a1a1a}
+.malert .mrep{display:block;margin-top:6px}
+.malert .mbtns{display:flex;flex-direction:column;gap:6px}
+.malert .mbtns button{font:700 .9rem Barlow,sans-serif;border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer;border:1.5px solid #3a2a00;background:transparent;color:#3a2a00;white-space:nowrap}
+.malert .mbtns .mok{background:#3a2a00;color:#FFF4D6}
 .seengap{border-top:2px solid var(--line);margin-top:10px}
 .seensec{font:600 1rem "Barlow Condensed",sans-serif;color:var(--muted);margin:12px 0 2px}
 .logtools{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
@@ -475,6 +488,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   </div>
   <div class="ov" id="shareOv" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle"></div>
   <div id="app" hidden>
+  <div id="msgAlert" class="msgalert" hidden aria-live="polite"></div>
   <nav class="tabs" role="tablist">
     <span class="tleft"></span>
     <button role="tab" class="tmain" id="t-calendrier" data-tab="calendrier" aria-selected="true">Calendrier</button>
@@ -1454,7 +1468,7 @@ function renderFoot(force){
 }
 
 function render(){
-  try { renderPay(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); document.getElementById("contactWrap").hidden = isAdmin(); pingSeen(); }
+  try { renderPay(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); document.getElementById("contactWrap").hidden = isAdmin(); pingSeen(); pollMsgs(); }
   catch(err){ showErr(err); }
 }
 let flash = null;
@@ -2108,6 +2122,55 @@ async function loadSeen(){
   }catch(e){ box.innerHTML = '<p class="msg">Pas de connexion. Réessaie plus tard.</p>'; }
 }
 document.getElementById("seenRefresh").addEventListener("click", loadSeen);
+
+/* ---------- Avertissement admin : nouveaux messages « Contacter l’administrateur » ---------- */
+let msgData = [], msgOpen = new Set(), msgPoll = 0;
+const WARN_SVG = `<svg class="warntri" viewBox="0 0 24 22" width="26" height="24" role="img" aria-label="Attention"><path d="M12 1.5L23 20.5H1z" fill="#F5B800" stroke="#7A5A00" stroke-width="1.2" stroke-linejoin="round"/><rect x="10.9" y="7.5" width="2.2" height="7" rx="1" fill="#1a1a1a"/><circle cx="12" cy="17.3" r="1.3" fill="#1a1a1a"/></svg>`;
+function msgWhen(iso){
+  const d = new Date(iso); if(isNaN(d)) return String(iso || "");
+  const day = d.toLocaleDateString("fr-CA", {weekday:"long", day:"numeric", month:"long"});
+  return `Envoyé le ${day} à ${fmtTime(d)}`;
+}
+function replyLink(r){
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r)) return `<a href="mailto:${esc(r)}">${esc(r)}</a>`;
+  const d = r.replace(/[^\d+]/g, "");
+  if(d.replace(/\D/g, "").length >= 7) return `<a href="tel:${esc(d)}">${esc(r)}</a>`;
+  return esc(r);
+}
+function renderMsgAlert(){
+  const box = document.getElementById("msgAlert");
+  const unread = isAdmin() ? msgData.filter(m => !m.read) : [];
+  box.hidden = !unread.length;
+  if(!unread.length){ box.innerHTML = ""; return; }
+  box.innerHTML = unread.map(m => `<div class="malert" role="alert">${WARN_SVG}
+    <div class="mt"><b>Nouveau message de ${esc(m.who)}</b>
+      <span class="mwhen">${esc(msgWhen(m.date))}</span>
+      <span class="msub">Sujet : ${esc(m.subject)}</span>
+      ${msgOpen.has(m.id) ? `<div class="mbody">${esc(m.message)}</div>${m.reply ? `<span class="mrep">Pour répondre : ${replyLink(m.reply)}</span>` : ""}` : ""}
+    </div>
+    <div class="mbtns"><button data-ma="toggle" data-id="${esc(m.id)}">${msgOpen.has(m.id) ? "Masquer" : "Voir le message"}</button><button class="mok" data-ma="ok" data-id="${esc(m.id)}">Vu</button></div>
+  </div>`).join("");
+}
+async function pollMsgs(force){
+  if(!isAdmin() || !syncUrl()){ renderMsgAlert(); return; }
+  if(!force && Date.now() - msgPoll < 60000) return;
+  msgPoll = Date.now();
+  try{
+    const r = await fetch(syncUrl() + "?action=messages&code=" + encodeURIComponent(adminCode() || "") + "&t=" + Date.now());
+    const j = await r.json();
+    if(j.ok){ msgData = j.messages || []; renderMsgAlert(); }
+  }catch(e){}
+}
+document.getElementById("msgAlert").addEventListener("click", async e => {
+  const b = e.target.closest("[data-ma]"); if(!b) return;
+  const id = b.dataset.id;
+  if(b.dataset.ma === "toggle"){ msgOpen.has(id) ? msgOpen.delete(id) : msgOpen.add(id); renderMsgAlert(); return; }
+  const m = msgData.find(x => x.id === id); if(m) m.read = true; msgOpen.delete(id); renderMsgAlert();
+  try{
+    const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"msgRead", id, read:true, who: who(), code: adminCode() || ""})});
+    const j = await r.json(); if(j.ok && j.messages){ msgData = j.messages; renderMsgAlert(); }
+  }catch(err){}
+});
 function start(){
   if(!syncUrl()){ showOnly("setup"); return; }
   // Un nom d'administrateur n'est accepté que si le code a été validé sur cet appareil
