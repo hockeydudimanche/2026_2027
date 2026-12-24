@@ -2505,7 +2505,7 @@ function start(){
     document.getElementById("whoConfirm").hidden = true;
     const prev = ls.get(K.prevWho), wb = document.getElementById("whoBack");
     wb.hidden = !prev; if(prev) wb.textContent = `← Annuler et rester ${prev}`;
-    document.getElementById("whoList").innerHTML = ALLK.map(k => `<button class="btn" data-who="${esc(kFull(k))}">${esc(kFull(k))}</button>`).join("");
+    document.getElementById("whoList").innerHTML = ALLK.map(k => `<button class="btn" data-who="${esc(kFull(k))}">${esc(kFull(k))}${isGoalie(k) ? " (G)" : ""}</button>`).join("");
     showOnly("whoami"); return;
   }
   showOnly("app");
