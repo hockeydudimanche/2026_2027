@@ -2540,11 +2540,14 @@ function confirmWho(){
   start();
 }
 document.getElementById("whoConfYes").addEventListener("click", confirmWho);
-document.getElementById("whoConfNo").addEventListener("click", () => { pendingWho = null; document.getElementById("whoConfirm").hidden = true; });
+document.getElementById("whoConfNo").addEventListener("click", () => { pendingWho = null; document.getElementById("whoConfirm").hidden = true; const o = document.getElementById("whoOther"); o.value = ""; });
 document.getElementById("whoBack").addEventListener("click", () => { const prev = ls.get(K.prevWho); if(prev){ ls.set(K.who, prev); ls.del(K.prevWho); start(); } });
 document.getElementById("whoList").addEventListener("click", e => {
   const b = e.target.closest("button[data-who]"); if(!b) return;
   pickWho(b.dataset.who);
+});
+document.getElementById("whoOther").addEventListener("keydown", e => {
+  if(e.key === "Enter"){ e.preventDefault(); document.getElementById("whoOtherGo").click(); }
 });
 document.getElementById("whoOtherGo").addEventListener("click", () => {
   const v = document.getElementById("whoOther").value.trim();
