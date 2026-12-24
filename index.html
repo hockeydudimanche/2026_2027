@@ -380,6 +380,18 @@ header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}
 .link{background:none;border:0;color:var(--blue);font:500 .9rem Barlow,sans-serif;cursor:pointer;text-decoration:underline;padding:6px 0}
 .adminbox{width:100%}
 .adminbox .panel{margin:8px 0 0}
+.logtools{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.logtools .btn{min-height:38px;padding:6px 12px;font-size:.95rem}
+.btn.ghost.danger{color:var(--red);border-color:var(--red)}
+.btn.danger.solid{background:var(--red);border-color:var(--red);color:#fff}
+.logpanel{background:var(--board);border:1.5px solid var(--ink);border-radius:10px;padding:12px;margin-bottom:12px}
+.logpanel .lp-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.logpanel label{font-size:.9rem;font-weight:600}
+.logpanel input[type=date]{font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--ice);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:38px}
+.logpanel .btn{min-height:38px;padding:6px 12px;font-size:.95rem}
+.logrow.sel{cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.logrow.sel input{margin-top:3px;width:18px;height:18px;flex-shrink:0}
+.logrow.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--board))}
 .logrow{background:var(--board);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .logrow .when{font-size:.8rem;color:var(--muted)}
 .logrow .who{font-weight:600}
@@ -482,6 +494,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <p class="hint" style="margin:0">Les 500 derniers changements, du plus récent au plus ancien.</p>
       <button class="btn ghost" id="logRefresh">Actualiser</button>
     </div>
+    <div class="logtools">
+      <button class="btn ghost" data-lg="sel">Sélectionner</button>
+      <button class="btn ghost" data-lg="range">Effacer une période</button>
+      <button class="btn ghost danger" data-lg="all">Tout effacer</button>
+    </div>
+    <div id="logPanel" aria-live="polite"></div>
     <div id="logList"></div>
   </section>
   </div>
@@ -1569,26 +1587,94 @@ function calClick(e){
 }));
 document.addEventListener("focusout", () => setTimeout(() => { if(deferred && !busyTyping()){ deferred = false; render(); } }, 300));
 
-/* ---------- Log (admin) ---------- */
+/* ---------- Log (admin) : affichage et effacement ---------- */
+let logData = [], logMode = null, logSel = new Set(), logMsg = "";
+const logKey = r => r.join("\u0001");
+const logDay = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 async function loadLog(){
   const box = document.getElementById("logList");
   box.innerHTML = '<p class="hint">Chargement…</p>';
   try{
     const r = await fetch(syncUrl() + "?action=log&code=" + encodeURIComponent(adminCode() || "") + "&t=" + Date.now());
     const j = await r.json();
-    if(!j.ok){ box.innerHTML = `<p class="msg">${esc(j.error || "Impossible de lire le log.")}</p>`; return; }
-    if(!j.log.length){ box.innerHTML = '<p class="hint">Aucun changement pour le moment.</p>'; return; }
-    let html = "", day = "";
-    j.log.forEach(([when, w, what]) => {
-      const d = new Date(when);
-      const ds = isNaN(d) ? "" : d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-      if(ds && ds !== day){ day = ds; html += `<h2 class="logday">${fmtDate(ds)}</h2>`; }
-      html += `<div class="logrow"><div class="when">${isNaN(d) ? esc(when) : fmtTime(d)}</div><div><span class="who">${esc(w)}</span> : ${esc(what)}</div></div>`;
-    });
-    box.innerHTML = html;
+    if(!j.ok){ logData = []; box.innerHTML = `<p class="msg">${esc(j.error || "Impossible de lire le log.")}</p>`; renderLogPanel(); return; }
+    logData = j.log || [];
+    const keys = new Set(logData.map(logKey)); logSel.forEach(k => { if(!keys.has(k)) logSel.delete(k); });
+    renderLog();
   }catch(e){ box.innerHTML = '<p class="msg">Pas de connexion. Réessaie plus tard.</p>'; }
 }
-document.getElementById("logRefresh").addEventListener("click", loadLog);
+function rangeCount(from, to){
+  if(!from || !to) return 0;
+  const a = from <= to ? from : to, b = from <= to ? to : from;
+  return logData.filter(r => { const d = new Date(r[0]); return !isNaN(d) && logDay(d) >= a && logDay(d) <= b; }).length;
+}
+function renderLogPanel(){
+  const p = document.getElementById("logPanel");
+  document.querySelectorAll(".logtools [data-lg]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lg === logMode)));
+  const msg = logMsg ? `<p class="hint" style="margin:0 0 8px;font-weight:600">${esc(logMsg)}</p>` : "";
+  if(logMode === "sel"){
+    p.innerHTML = msg + `<div class="logpanel"><strong>Sélection manuelle</strong><div class="hint" style="margin:4px 0 0">Touche les lignes à effacer.</div>
+      <div class="lp-row"><span>${logSel.size} ligne${logSel.size > 1 ? "s" : ""} sélectionnée${logSel.size > 1 ? "s" : ""}</span></div>
+      <div class="lp-row"><button class="btn danger solid" data-lg="delsel"${logSel.size ? "" : " disabled"}>Effacer la sélection</button><button class="btn ghost" data-lg="selall">Tout cocher</button><button class="btn ghost" data-lg="cancel">Annuler</button></div></div>`;
+  } else if(logMode === "range"){
+    const f = (document.getElementById("lgFrom") || {}).value || "", t = (document.getElementById("lgTo") || {}).value || "";
+    const n = rangeCount(f, t);
+    p.innerHTML = msg + `<div class="logpanel"><strong>Effacer une période</strong>
+      <div class="lp-row"><label for="lgFrom">Du</label><input type="date" id="lgFrom" value="${esc(f)}"><label for="lgTo">au</label><input type="date" id="lgTo" value="${esc(t)}"></div>
+      <div class="lp-row"><span id="lgCount">${f && t ? `${n} ligne${n > 1 ? "s" : ""} visible${n > 1 ? "s" : ""} dans cette période` : "Choisis les deux dates (incluses)."}</span></div>
+      <div class="lp-row"><button class="btn danger solid" data-lg="delrange"${f && t ? "" : " disabled"}>Effacer cette période</button><button class="btn ghost" data-lg="cancel">Annuler</button></div></div>`;
+  } else if(logMode === "all"){
+    p.innerHTML = msg + `<div class="logpanel"><strong>Tout effacer ?</strong><div class="hint" style="margin:4px 0 0">Toutes les lignes du journal seront supprimées de la feuille Google. C’est irréversible. Une ligne « Journal effacé » restera comme trace.</div>
+      <div class="lp-row"><button class="btn danger solid" data-lg="delall">Oui, tout effacer</button><button class="btn ghost" data-lg="cancel">Annuler</button></div></div>`;
+  } else p.innerHTML = msg;
+}
+function renderLog(){
+  renderLogPanel();
+  const box = document.getElementById("logList");
+  if(!logData.length){ box.innerHTML = '<p class="hint">Aucun changement pour le moment.</p>'; return; }
+  const sel = logMode === "sel";
+  let html = "", day = "";
+  logData.forEach((r, i) => {
+    const [when, w, what] = r, d = new Date(when), ds = isNaN(d) ? "" : logDay(d);
+    if(ds && ds !== day){ day = ds; html += `<h2 class="logday">${fmtDate(ds)}</h2>`; }
+    const on = sel && logSel.has(logKey(r));
+    html += sel
+      ? `<label class="logrow sel${on ? " on" : ""}"><input type="checkbox" data-li="${i}"${on ? " checked" : ""}><div><div class="when">${isNaN(d) ? esc(when) : fmtTime(d)}</div><div><span class="who">${esc(w)}</span> : ${esc(what)}</div></div></label>`
+      : `<div class="logrow"><div class="when">${isNaN(d) ? esc(when) : fmtTime(d)}</div><div><span class="who">${esc(w)}</span> : ${esc(what)}</div></div>`;
+  });
+  box.innerHTML = html;
+}
+async function clearLogReq(body, label){
+  logMsg = "Effacement en cours…"; renderLogPanel();
+  try{
+    const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify(Object.assign({action:"clearLog", who: who(), code: adminCode() || "", desc: label}, body))});
+    const j = await r.json();
+    if(!j.ok){ logMsg = j.error || "Impossible d’effacer."; renderLogPanel(); return; }
+    logMode = null; logSel.clear();
+    logMsg = `${j.removed} ligne${j.removed > 1 ? "s" : ""} effacée${j.removed > 1 ? "s" : ""}.`;
+    await loadLog();
+  }catch(e){ logMsg = "Pas de connexion. Réessaie plus tard."; renderLogPanel(); }
+}
+document.getElementById("logRefresh").addEventListener("click", () => { logMsg = ""; loadLog(); });
+document.getElementById("log").addEventListener("click", e => {
+  const b = e.target.closest("[data-lg]"); if(!b || b.disabled) return;
+  const a = b.dataset.lg;
+  if(a === "sel" || a === "range" || a === "all"){ logMode = logMode === a ? null : a; logMsg = ""; if(a !== "sel") logSel.clear(); renderLog(); }
+  else if(a === "cancel"){ logMode = null; logSel.clear(); renderLog(); }
+  else if(a === "selall"){ const all = logSel.size === logData.length; logSel.clear(); if(!all) logData.forEach(r => logSel.add(logKey(r))); renderLog(); }
+  else if(a === "delsel"){ const rows = logData.filter(r => logSel.has(logKey(r))); if(rows.length) clearLogReq({mode:"rows", rows}, `Journal : ${rows.length} ligne${rows.length > 1 ? "s" : ""} effacée${rows.length > 1 ? "s" : ""} (sélection)`); }
+  else if(a === "delrange"){
+    let f = document.getElementById("lgFrom").value, t = document.getElementById("lgTo").value; if(!f || !t) return;
+    if(f > t) [f, t] = [t, f];
+    const [fy,fm,fd] = f.split("-").map(Number), [ty,tm,td] = t.split("-").map(Number);
+    clearLogReq({mode:"range", fromMs: new Date(fy, fm-1, fd).getTime(), toMs: new Date(ty, tm-1, td + 1).getTime()}, `Journal : période du ${fmtDate(f)} au ${fmtDate(t)} effacée`);
+  }
+  else if(a === "delall") clearLogReq({mode:"all"}, "Journal effacé au complet");
+});
+document.getElementById("log").addEventListener("change", e => {
+  if(e.target.matches("[data-li]")){ const r = logData[+e.target.dataset.li]; if(!r) return; const k = logKey(r); e.target.checked ? logSel.add(k) : logSel.delete(k); renderLog(); }
+  else if(e.target.id === "lgFrom" || e.target.id === "lgTo"){ renderLogPanel(); }
+});
 
 /* ---------- Onglets ---------- */
 const TABS = ["calendrier","paiements","archives","remplacants","log"];
