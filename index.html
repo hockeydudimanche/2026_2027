@@ -284,6 +284,11 @@ body.invmode header,body.invmode .tabs{display:none}
 .mgrid button.d.cx{background:var(--red);color:#fff;text-decoration:line-through}
 .game.flash{animation:gflash 1.4s ease}
 @keyframes gflash{0%,40%{box-shadow:0 0 0 4px #1E8E3E}100%{box-shadow:none}}
+.whoconf{margin:0 0 12px!important;border:2px solid var(--blue)!important}
+.whoconf p{margin:0 0 8px;font-size:1.05rem}
+#whoBack{display:block;margin-top:10px}
+#changeWho[hidden]{display:none}
+#whoBack[hidden]{display:none}
 .copyr{text-align:center;font-size:.8rem;color:var(--muted);margin:28px 0 8px}
 .invback{margin-bottom:12px;background:transparent;border:0;color:var(--blue);font:600 1rem Barlow,sans-serif;cursor:pointer;padding:0}
 .chgwarn{background:#F5B400;color:#1A1300;font-weight:700;font-size:.9rem;border-radius:6px;padding:6px 10px;margin:6px 0}
@@ -437,6 +442,12 @@ header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}
 .seenrow{display:block;padding:7px 0;border-top:1px solid var(--line)}
 .seenrow:first-of-type{border-top:0}
 .seenrow .sn{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
+.sbtns{display:flex;gap:6px}
+.fixbox{background:var(--ice);border-radius:8px;padding:8px 10px;margin-top:6px}
+.fixrow{padding:6px 0;border-top:1px solid var(--line)}
+.fixrow:first-of-type{border-top:0}
+.fixctl{display:flex;gap:6px;margin-top:4px}
+.fixctl .fixsel{flex:1;min-width:0;min-height:36px;padding:4px 8px}
 .seendel{min-height:28px!important;padding:2px 10px!important;font-size:.8rem!important}
 .seenrow .sd{display:block;font-size:.85rem;color:var(--muted);margin-top:1px}
 .seenrow .sd b{font-weight:600;color:var(--ink)}
@@ -515,9 +526,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <div class="panel">
       <h2>Quel joueur es-tu ?</h2>
       <p>Ton nom sert à t'identifier et à avoir un suivi sur les changements apportés.</p>
+      <div id="whoConfirm" hidden class="panel whoconf"><p>Tu es bien <strong id="whoConfName"></strong> ?</p><div class="cbtns"><button class="cbtn yes" id="whoConfYes">Oui, c’est moi</button><button class="cbtn" id="whoConfNo">Non</button></div></div>
       <div class="whos" id="whoList"></div>
       <input class="field" id="whoOther" type="text" maxlength="40" placeholder="Autre nom (ex. un remplaçant)">
       <button class="btn ghost" id="whoOtherGo">Continuer avec ce nom</button>
+      <button class="link" id="whoBack" hidden>← Annuler et garder mon nom</button>
       <div id="whoLock" hidden class="panel" style="margin:12px 0 0">
         <p><strong id="whoLockName"></strong> est un nom protégé. Entre le code administrateur pour continuer.</p>
         <div class="pwrow"><span class="pwfield"><input class="field" id="whoCode" type="password" autocomplete="off" placeholder="Code administrateur"><button class="eyebtn" id="whoShow" type="button" aria-pressed="false" aria-label="Afficher le code" title="Afficher le code"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></span><button class="btn" id="whoCodeGo">Valider</button></div>
@@ -903,7 +916,7 @@ const REG_TOTAL = GAMES.filter(g=>g[1]===0).length;
 
 // Stockage local (réglages de cet appareil + copie des données)
 const K = {verified:"hockey-admin-verified", url:"hockey-sync-url", who:"hockey-who", code:"hockey-admin-code", cache:"hockey-cache", imported:"hockey-imported",
-           oldPlayers:"hockey-dimanche-v1", oldCal:"hockey-dimanche-cal-2026-27", seenAt:"hockey-seen-at", seenWho:"hockey-seen-who"};
+           oldPlayers:"hockey-dimanche-v1", oldCal:"hockey-dimanche-cal-2026-27", seenAt:"hockey-seen-at", seenWho:"hockey-seen-who", prevWho:"hockey-prev-who", dev:"hockey-device", renamed:"hockey-renamed"};
 const ls = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
   set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
@@ -1550,7 +1563,7 @@ function renderFoot(force){
 }
 
 function render(){
-  try { renderPay(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); document.getElementById("contactWrap").hidden = isAdmin(); document.getElementById("contactTopW").hidden = isAdmin(); document.getElementById("contactAdminTxt").hidden = !isAdmin(); pingSeen(); pollMsgs(); }
+  try { renderPay(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); document.getElementById("contactWrap").hidden = isAdmin(); document.getElementById("changeWho").hidden = !adminCode(); document.getElementById("contactTopW").hidden = isAdmin(); document.getElementById("contactAdminTxt").hidden = !isAdmin(); pingSeen(); pollMsgs(); }
   catch(err){ showErr(err); }
 }
 let flash = null;
@@ -1856,7 +1869,7 @@ document.querySelector(".tabs").addEventListener("click", e => {
 });
 
 /* ---------- Pied de page : nom, admin ---------- */
-document.getElementById("changeWho").addEventListener("click", () => { ls.del(K.who); start(); });
+document.getElementById("changeWho").addEventListener("click", () => { if(who()) ls.set(K.prevWho, who()); ls.del(K.who); start(); });
 document.getElementById("adminMenu").addEventListener("toggle", () => { importArmed = false; renderFoot(true); });
 document.getElementById("quickOut").addEventListener("click", () => {
   ls.del(K.code); document.getElementById("adminMenu").removeAttribute("open");
@@ -2177,14 +2190,29 @@ document.getElementById("contactOv").addEventListener("click", async e => {
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !document.getElementById("contactOv").hidden) closeContact(); });
 
 /* ---------- Connexions : qui a ouvert l’application (vu par l’admin) ---------- */
+function devId(){
+  let d = ls.get(K.dev);
+  if(!d){ d = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); ls.set(K.dev, d); }
+  return d;
+}
+function uaLabel(){
+  const u = navigator.userAgent || "";
+  const os = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android" : /Windows/.test(u) ? "Windows" : /Mac OS/.test(u) ? "Mac" : "Appareil";
+  const br = /Edg\//.test(u) ? "Edge" : /SamsungBrowser/.test(u) ? "Samsung" : /CriOS|Chrome\//.test(u) ? "Chrome" : /FxiOS|Firefox\//.test(u) ? "Firefox" : /Safari\//.test(u) ? "Safari" : "Navigateur";
+  return os + " · " + br;
+}
 function pingSeen(){
   try{
     const w = who(); if(!syncUrl() || !w) return;
     if(adminCode()) return; // l’appareil de l’admin ne compte pas dans les connexions (tests avec d’autres noms)
     const last = +ls.get(K.seenAt) || 0;
-    if(ls.get(K.seenWho) === w && Date.now() - last < 3600e3) return;
+    if(ls.get(K.seenWho) === w && Date.now() - last < 15 * 60e3) return;
     ls.set(K.seenAt, String(Date.now())); ls.set(K.seenWho, w);
-    fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"seen", who: w})}).catch(() => {});
+    fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"seen", who: w, dev: devId(), ua: uaLabel()})})
+      .then(r => r.json()).then(j => {
+        // L’administrateur a corrigé le nom de cet appareil
+        if(j && j.rename && j.rename !== who()){ ls.set(K.who, j.rename); ls.set(K.seenWho, j.rename); ls.set(K.renamed, j.rename); ls.del(K.prevWho); start(); }
+      }).catch(() => {});
   }catch(e){}
 }
 function seenWhen(iso){
@@ -2198,6 +2226,7 @@ async function loadSeen(){
     const r = await fetch(syncUrl() + "?action=seen&code=" + encodeURIComponent(adminCode() || "") + "&t=" + Date.now());
     const j = await r.json();
     if(!j.ok){ box.innerHTML = `<p class="msg">${esc(j.error || "Impossible de lire les connexions.")}</p>`; return; }
+    seenDevs = j.devices || [];
     const seen = {}; (j.seen || []).forEach(([n, first, last, count]) => { seen[bankKey(n)] = {n, first, last, count}; });
     const all = ALLK.map(kFull), opened = [], never = [];
     all.forEach(n => { const s2 = seen[bankKey(n)]; if(s2){ opened.push(s2); delete seen[bankKey(n)]; } else never.push(n); });
@@ -2205,12 +2234,38 @@ async function loadSeen(){
     opened.sort((a, b) => String(b.last).localeCompare(String(a.last)));
     const total = all.length, nb = opened.filter(o => all.some(n => bankKey(n) === bankKey(o.n))).length;
     box.innerHTML = `<p class="seenhead">${nb} joueur${nb > 1 ? "s" : ""} sur ${total} ${nb > 1 ? "ont" : "a"} ouvert l’application</p>` +
-      (opened.length ? opened.map(o => `<div class="seenrow"><span class="sn">${esc(o.n)}<button class="bkbtn seendel" data-sd="${esc(o.n)}" title="Retirer cette connexion">Retirer</button></span><span class="sd"><b>Dernière visite : ${esc(seenWhen(o.last))}</b></span><span class="sd">${+o.count || 1} visite${(+o.count || 1) > 1 ? "s" : ""} · depuis le ${esc(seenWhen(o.first).split(",")[0])}</span></div>`).join("") : "") +
-      (never.length ? `<div class="seengap"></div>` + never.map(n => `<div class="seenrow never"><span class="sn">${esc(n)}</span></div>`).join("") : "");
+      (opened.length ? opened.map(o => `<div class="seenrow"><span class="sn">${esc(o.n)}<span class="sbtns">${seenDevs.some(d => bankKey(d[1]) === bankKey(o.n)) ? `<button class="bkbtn seendel" data-fix="${esc(o.n)}">Corriger le nom</button>` : ""}<button class="bkbtn seendel" data-sd="${esc(o.n)}" title="Retirer cette connexion">Retirer</button></span></span><span class="sd"><b>Dernière visite : ${esc(seenWhen(o.last))}</b></span><span class="sd">${+o.count || 1} visite${(+o.count || 1) > 1 ? "s" : ""} · depuis le ${esc(seenWhen(o.first).split(",")[0])}</span></div>`).join("") : "") +
+      "" + (never.length ? `<div class="seengap"></div>` + never.map(n => `<div class="seenrow never"><span class="sn">${esc(n)}</span></div>`).join("") : "");
   }catch(e){ box.innerHTML = '<p class="msg">Pas de connexion. Réessaie plus tard.</p>'; }
 }
 document.getElementById("seenRefresh").addEventListener("click", loadSeen);
+let seenDevs = [];
+// Clic en dehors de la fenêtre « Corriger le nom » = la fermer
+document.addEventListener("click", e => {
+  const box = document.querySelector("#seenList .fixbox"); if(!box || !e.target.isConnected) return;
+  if(box.contains(e.target) || e.target.closest("[data-fix]")) return;
+  box.remove();
+});
 document.getElementById("seenList").addEventListener("click", async e => {
+  const fx = e.target.closest("[data-fix]");
+  if(fx){
+    const row = fx.closest(".seenrow"), name = fx.dataset.fix, old = row.querySelector(".fixbox");
+    if(old){ old.remove(); return; }
+    const devs = seenDevs.filter(d => bankKey(d[1]) === bankKey(name));
+    const opts = ALLK.map(kFull).filter(n => bankKey(n) !== bankKey(name) && !isProtected(n)).map(n => `<option>${esc(n)}</option>`).join("");
+    row.insertAdjacentHTML("beforeend", `<div class="fixbox"><p class="hint" style="margin:0 0 6px">Appareil(s) qui utilisent le nom « ${esc(name)} ». Choisis le bon nom : il sera corrigé à la prochaine ouverture de l’application sur cet appareil.</p>` +
+      devs.map(d => `<div class="fixrow"><span class="sd">${esc(d[2] || "Appareil")} · dernière visite : ${esc(seenWhen(d[3]))}${d[4] ? ` · <b>correction en attente → ${esc(d[4])}</b>` : ""}</span>
+        <div class="fixctl"><select class="bksel fixsel" aria-label="Bon nom"><option value="">Choisir le bon nom…</option>${opts}</select><button class="addbtn" data-dev="${esc(d[0])}" data-from="${esc(name)}">Corriger</button></div></div>`).join("") + `</div>`);
+    return;
+  }
+  const dv = e.target.closest("[data-dev]");
+  if(dv){
+    const sel = dv.parentElement.querySelector(".fixsel"), to = sel.value;
+    if(!to){ sel.focus(); return; }
+    dv.disabled = true; dv.textContent = "…";
+    try{ await fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"devRename", dev: dv.dataset.dev, from: dv.dataset.from, to, who: who(), code: adminCode() || ""})}); }catch(err){}
+    loadSeen(); return;
+  }
   const b = e.target.closest("[data-sd]"); if(!b) return;
   if(b.dataset.ok !== "1"){ b.dataset.ok = "1"; b.textContent = "Confirmer ?"; b.classList.add("del"); return; }
   b.disabled = true;
@@ -2315,8 +2370,9 @@ function renderMsgAlert(){
   renderMsgArch();
   const box = document.getElementById("msgAlert");
   if(!isAdmin()){
-    box.hidden = !myReplies.length;
-    box.innerHTML = myReplies.map(r => `<div class="malert rep" role="alert">${WARN_SVG}
+    const rn = ls.get(K.renamed);
+    box.hidden = !myReplies.length && !rn;
+    box.innerHTML = (rn ? `<div class="malert" role="alert">${WARN_SVG}<div class="mt"><b>Ton nom a été corrigé par l’administrateur</b><span class="msub">Tu es maintenant <strong>${esc(rn)}</strong>.</span></div><div class="mbtns"><button class="mok" data-rnok="1">OK</button></div></div>` : "") + myReplies.map(r => `<div class="malert rep" role="alert">${WARN_SVG}
       <div class="mt"><b>Nouvelle réponse de l’administrateur</b><span class="mwhen">${esc(msgWhen(r.answerDate).replace("Envoyé", "Envoyée"))}</span><span class="msub">Sujet : ${esc(r.subject.replace(/^re\s*:\s*/i, ""))}</span>${convHtml(r.conv && r.conv.length ? r.conv : [{date:"", message:r.message, answer:r.answer, answerDate:r.answerDate}], "", true)}</div>
       <div class="mbtns"><button class="mok" data-rs="${esc(r.id)}" data-rsa="reply">Répondre</button><button data-rs="${esc(r.id)}" data-rsa="close">Fermer</button></div></div>`).join("");
     return;
@@ -2352,6 +2408,7 @@ async function pollReplies(force){
   }catch(e){}
 }
 document.getElementById("msgAlert").addEventListener("click", e => {
+  if(e.target.closest("[data-rnok]")){ ls.del(K.renamed); renderMsgAlert(); return; }
   const b = e.target.closest("[data-rs]"); if(!b) return;
   const id = b.dataset.rs, r0 = myReplies.find(r => r.id === id);
   myReplies = myReplies.filter(r => r.id !== id); renderMsgAlert();
@@ -2431,6 +2488,9 @@ function start(){
   }
   if(!who()){
     document.getElementById("whoLock").hidden = true;
+    document.getElementById("whoConfirm").hidden = true;
+    const prev = ls.get(K.prevWho), wb = document.getElementById("whoBack");
+    wb.hidden = !prev; if(prev) wb.textContent = `← Annuler et rester ${prev}`;
     document.getElementById("whoList").innerHTML = ALLK.map(k => `<button class="btn" data-who="${esc(kFull(k))}">${esc(kFull(k))}</button>`).join("");
     showOnly("whoami"); return;
   }
@@ -2447,10 +2507,27 @@ function askLock(name){
   document.getElementById("whoCode").value = "";
   document.getElementById("whoCode").focus();
 }
+let pendingWho = null;
 function pickWho(name){
   if(isProtected(name)){ askLock(name); return; }
-  ls.set(K.who, name.slice(0,40)); start();
+  pendingWho = name.slice(0,40);
+  document.getElementById("whoConfName").textContent = pendingWho;
+  const box = document.getElementById("whoConfirm"); box.hidden = false;
+  box.scrollIntoView({block:"nearest"}); document.getElementById("whoConfYes").focus();
 }
+function confirmWho(){
+  const name = pendingWho; if(!name) return;
+  const prev = ls.get(K.prevWho);
+  ls.set(K.who, name); ls.del(K.prevWho); pendingWho = null;
+  // Changement de nom sur le même appareil : noté dans le Log de l’admin (sauf sur l’appareil de l’admin)
+  if(prev && prev !== name && !adminCode() && syncUrl()){
+    fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"nameChange", from: prev, to: name})}).catch(() => {});
+  }
+  start();
+}
+document.getElementById("whoConfYes").addEventListener("click", confirmWho);
+document.getElementById("whoConfNo").addEventListener("click", () => { pendingWho = null; document.getElementById("whoConfirm").hidden = true; });
+document.getElementById("whoBack").addEventListener("click", () => { const prev = ls.get(K.prevWho); if(prev){ ls.set(K.who, prev); ls.del(K.prevWho); start(); } });
 document.getElementById("whoList").addEventListener("click", e => {
   const b = e.target.closest("button[data-who]"); if(!b) return;
   pickWho(b.dataset.who);
