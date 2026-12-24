@@ -480,6 +480,10 @@ header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}
 .bub .bw{display:block;font-size:.75rem;font-weight:700;opacity:.75;margin-bottom:2px;white-space:normal}
 .bub.pl{align-self:flex-start;background:#fff;color:#1a1a1a;border:1px solid var(--line);border-bottom-left-radius:4px}
 .bub.ad{align-self:flex-end;background:#1B4FA0;color:#fff;border-bottom-right-radius:4px}
+.mhead{flex-wrap:wrap;gap:6px}
+.mtools{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-left:auto}
+@media (max-width:600px){.mtools{width:100%;flex-wrap:nowrap;justify-content:flex-end}.mtools .refbtn{padding:4px 8px!important;font-size:.82rem!important;white-space:nowrap}}
+.mtools .btn[disabled]{opacity:.4;cursor:default}
 .msgsep{border:0;border-top:2px solid var(--line);margin:8px 0 6px;position:relative}
 #annOpen{background:var(--red);border-color:var(--red)}
 .msgact{display:flex;gap:8px;margin:2px 0 0}
@@ -655,13 +659,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   <section id="messages" hidden>
     <div class="logcol msgcol">
-      <div class="colhead"><h2 class="bkh">Messages</h2><button class="btn ghost refbtn" id="msgRefresh">Actualiser</button></div>
+      <div class="colhead mhead"><h2 class="bkh">Messages</h2><span class="mtools" id="msgTools"><button class="btn ghost refbtn" data-md="sel">Sélectionner</button><button class="btn ghost danger refbtn" data-md="all">Tout supprimer</button><button class="btn ghost refbtn" id="msgRefresh">Actualiser</button></span></div>
       <div class="msgact"><button class="btn allcall" id="annOpen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 10v4h4l6 5V5L7 10z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>All Call</button><button class="btn allcall" id="pmOpen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>Message à un joueur</button></div>
       <hr class="msgsep">
-      <div class="logtools" id="msgTools">
-        <button class="btn ghost" data-md="sel">Sélectionner</button>
-        <button class="btn ghost danger" data-md="all">Tout supprimer</button>
-      </div>
       <div id="msgPanel" aria-live="polite"></div>
       <div id="msgArch"></div>
     </div>
@@ -2433,7 +2433,6 @@ function closedThreads(){
 function renderMsgPanel(){
   const p = document.getElementById("msgPanel"); if(!p) return;
   const tools = document.getElementById("msgTools"), n = closedThreads().length;
-  tools.hidden = !n && !msgMsg;
   tools.querySelectorAll("[data-md]").forEach(b => { b.setAttribute("aria-pressed", String(b.dataset.md === msgMode)); b.disabled = !n; });
   const msg = msgMsg ? `<p class="hint" style="margin:0 0 8px;font-weight:600">${esc(msgMsg)}</p>` : "";
   if(msgMode === "sel"){
