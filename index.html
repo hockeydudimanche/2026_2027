@@ -953,7 +953,7 @@ const REG_TOTAL = GAMES.filter(g=>g[1]===0).length;
 
 // Stockage local (réglages de cet appareil + copie des données)
 const K = {verified:"hockey-admin-verified", url:"hockey-sync-url", who:"hockey-who", code:"hockey-admin-code", cache:"hockey-cache", imported:"hockey-imported",
-           oldPlayers:"hockey-dimanche-v1", oldCal:"hockey-dimanche-cal-2026-27", seenAt:"hockey-seen-at", seenWho:"hockey-seen-who", prevWho:"hockey-prev-who", dev:"hockey-device", renamed:"hockey-renamed", instLater:"hockey-install-later"};
+           oldPlayers:"hockey-dimanche-v1", oldCal:"hockey-dimanche-cal-2026-27", seenAt:"hockey-seen-at", seenWho:"hockey-seen-who", prevWho:"hockey-prev-who", dev:"hockey-device", renamed:"hockey-renamed", instLater:"hockey-install-later", instDone:"hockey-install-done"};
 const ls = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
   set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
@@ -2714,9 +2714,10 @@ const inAppBrowser = () => /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|MicroMes
 function renderInstall(){
   const box = document.getElementById("installBan"); if(!box) return;
   const later = +(ls.get(K.instLater) || 0);
+  if(ls.get(K.instDone) === "1"){ box.innerHTML = ""; box.hidden = true; return; }
   let html = "";
   if(installOn() && !isStandalone() && who() && Date.now() - later > 7 * 86400000){
-    const btns = (main) => `<div class="mbtns">${main || ""}<button data-inst="later">Plus tard</button></div>`;
+    const btns = (main) => `<div class="mbtns">${main || ""}<button data-inst="done">Déjà installée</button><button data-inst="later">Plus tard</button></div>`;
     if(installEvt){
       html = `<div class="malert">${APP_SVG}<div class="mt"><b>Installe l’application sur ton appareil</b><div class="ibody">Une icône Hockey du dimanche sur ton écran d’accueil, qui s’ouvre comme une vraie app. Rien à télécharger d’un magasin d’apps.</div></div>${btns(`<button class="mok" data-inst="go">Installer</button>`)}</div>`;
     } else if(isIOS()){
@@ -2729,9 +2730,10 @@ function renderInstall(){
   box.innerHTML = html; box.hidden = !html;
 }
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; renderInstall(); });
-window.addEventListener("appinstalled", () => { installEvt = null; renderInstall(); });
+window.addEventListener("appinstalled", () => { installEvt = null; ls.set(K.instDone, "1"); renderInstall(); });
 document.getElementById("installBan").addEventListener("click", async e => {
   const b = e.target.closest("[data-inst]"); if(!b) return;
+  if(b.dataset.inst === "done"){ ls.set(K.instDone, "1"); renderInstall(); return; }
   if(b.dataset.inst === "later"){ ls.set(K.instLater, String(Date.now())); renderInstall(); return; }
   if(b.dataset.inst === "go" && installEvt){
     const ev = installEvt; installEvt = null;
