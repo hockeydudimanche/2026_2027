@@ -2092,6 +2092,7 @@ function openContact(thread){
   ctThread = typeof thread === "string" ? thread : null;
   ctFocus = document.activeElement;
   document.getElementById("ctStatus").textContent = "";
+  document.getElementById("ctSubject").value = ""; document.getElementById("ctMsg").value = "";
   document.getElementById("contactOv").hidden = false;
   document.getElementById("ctSubject").focus();
 }
