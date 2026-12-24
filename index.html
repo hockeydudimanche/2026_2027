@@ -495,8 +495,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <input type="text" id="ctSubject" class="ctin" maxlength="100" autocomplete="off">
       <label class="ctlbl" for="ctMsg">Message</label>
       <textarea id="ctMsg" class="ctin" rows="6" maxlength="1500"></textarea>
-      <label class="ctlbl" for="ctReply">Pour te répondre <span style="font-weight:400;color:var(--muted)">(facultatif : téléphone ou courriel)</span></label>
-      <input type="text" id="ctReply" class="ctin" maxlength="100" autocomplete="email">
+      <p class="hint" style="margin:8px 0 0">La réponse apparaîtra dans l’application, visible seulement par le joueur.</p>
       <p class="shnote" id="ctStatus" aria-live="polite"></p>
       <button class="shbtn pri" data-ct="send">Envoyer</button>
       <button class="shbtn" data-ct="close">Annuler</button>
@@ -2107,10 +2106,10 @@ document.getElementById("contactOv").addEventListener("click", async e => {
   if(!syncUrl()){ st.textContent = "L’application n’est pas reliée à la feuille Google : utilise le lien reçu."; return; }
   b.disabled = true; st.textContent = "Envoi…";
   try{
-    const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"contact", who: who() || "Inconnu", subject: subj, message: msg, reply: document.getElementById("ctReply").value.trim(), thread: ctThread || ""})});
+    const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"contact", who: who() || "Inconnu", subject: subj, message: msg, reply: "", thread: ctThread || ""})});
     const j = await r.json();
     if(!j.ok){ st.textContent = j.error || "Envoi impossible."; b.disabled = false; return; }
-    document.getElementById("ctSubject").value = ""; document.getElementById("ctMsg").value = ""; document.getElementById("ctReply").value = "";
+    document.getElementById("ctSubject").value = ""; document.getElementById("ctMsg").value = "";
     st.textContent = "Message envoyé. Merci !";
     setTimeout(closeContact, 1400);
   }catch(err){ st.textContent = "Pas de connexion. Réessaie plus tard."; }
