@@ -484,6 +484,15 @@ header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}
 .bub.pl{align-self:flex-start;background:#fff;color:#1a1a1a;border:1px solid var(--line);border-bottom-left-radius:4px}
 .bub.ad{align-self:flex-end;background:#1B4FA0;color:#fff;border-bottom-right-radius:4px}
 .archbody{white-space:pre-wrap;background:var(--ice);border-radius:8px;padding:8px 10px;margin:6px 0;overflow-wrap:anywhere}
+.msgsep{border:0;border-top:2px solid var(--line);margin:8px 0 6px;position:relative}
+.hbtns{display:flex;gap:8px;align-items:center}
+.btn.allcall{display:inline-flex;align-items:center;gap:6px;width:auto;margin:0;padding:8px 14px;min-height:40px;font-size:.95rem}
+#annList{margin-top:14px}
+#annList .annlh{font-weight:700;font-size:.9rem;margin:6px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
+.anntxt{white-space:pre-wrap;background:var(--ice);border-radius:8px;padding:8px 10px;margin-top:6px;overflow-wrap:anywhere;font-size:.95rem}
+.malert.ann{background:#E8F0FE;border-color:var(--blue);color:#0b2a5b}
+.malert.ann .mbtns button{border-color:#0b2a5b;color:#0b2a5b}
+.malert.ann .mbtns .mok{background:#0b2a5b;color:#fff}
 .archbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
 .seengap{border-top:2px solid var(--line);margin-top:10px}
 .seensec{font:600 1rem "Barlow Condensed",sans-serif;color:var(--muted);margin:12px 0 2px}
@@ -549,6 +558,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="mcalleg"><span><i class="lg reg"></i>Match</span><span><i class="lg nx"></i>Prochain</span><span><i class="lg op"></i>Option</span><span><i class="lg ex"></i>Extra</span><span><i class="lg cx"></i>Annulé</span></div>
       <div id="mcalBody"></div>
       <p class="hint" style="margin:8px 0 0">Touche un match pour aller à sa carte.</p>
+    </div>
+  </div>
+  <div class="ov" id="annOv" hidden role="dialog" aria-modal="true" aria-labelledby="annTitle">
+    <div class="ovbox">
+      <div class="ovhead"><span id="annTitle">All Call · message à tous les joueurs</span><button class="ovx" data-ao="close" aria-label="Fermer">×</button></div>
+      <label class="ctlbl" for="annSubject">Sujet</label><input type="text" id="annSubject" class="ctin" maxlength="100" autocomplete="off">
+      <label class="ctlbl" for="annMsg">Message</label><textarea id="annMsg" class="ctin" rows="6" maxlength="1500"></textarea>
+      <p class="hint" id="annHint" style="margin:8px 0 0"></p>
+      <p class="shnote" id="annStatus" aria-live="polite"></p>
+      <button class="shbtn pri" id="annSend">Envoyer à tous</button>
+      <button class="shbtn" id="annCancel" data-ao="close">Annuler</button>
+      <div id="annList"></div>
     </div>
   </div>
   <div class="ov" id="contactOv" hidden role="dialog" aria-modal="true" aria-labelledby="ctTitle">
@@ -622,8 +643,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   <section id="messages" hidden>
     <div class="logcol msgcol">
-      <div class="colhead"><h2 class="bkh">Messages</h2><button class="btn ghost refbtn" id="msgRefresh">Actualiser</button></div>
-      <p class="hint" style="margin:0 0 10px">Les messages fermés, avec tes réponses. Les nouveaux messages s’affichent en jaune en haut de la page.</p>
+      <div class="colhead"><h2 class="bkh">Messages</h2><span class="hbtns"><button class="btn allcall" id="annOpen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 10v4h4l6 5V5L7 10z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>All Call</button><button class="btn ghost refbtn" id="msgRefresh">Actualiser</button></span></div>
+      <hr class="msgsep">
       <div id="msgArch"></div>
     </div>
   </section>
@@ -2285,6 +2306,40 @@ document.getElementById("seenList").addEventListener("click", async e => {
 
 /* ---------- Avertissement admin : nouveaux messages « Contacter l’administrateur » ---------- */
 let msgData = [], msgOpen = new Set(), msgPoll = 0;
+// All Call : messages de l’admin à tous les joueurs
+let annData = [], myAnns = [], annOpen = new Set(), annDelAsk = null;
+const ANN_SVG = `<svg class="warntri" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 10v4h4l6 5V5L7 10z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const annPlayers = () => ALLK.map(kFull).filter(n => !isProtected(n));
+function renderAnnList(){
+  const box = document.getElementById("annList"); if(!box) return;
+  if(!annData.length){ box.innerHTML = ""; return; }
+  const all = annPlayers();
+  box.innerHTML = `<div class="annlh">All Calls envoyés</div>` + annData.map(a => {
+    const seen = all.filter(n => (a.seenBy || []).some(x => sameK(x, n))), notSeen = all.filter(n => !seen.includes(n)), open = annOpen.has(a.id);
+    return `<div class="seenrow"><span class="sn">${esc(a.subject)}</span>
+      <span class="sd">${esc(shortWhen(a.date))} · <b>Lu par ${seen.length} joueur${seen.length > 1 ? "s" : ""} sur ${all.length}</b></span>
+      ${open ? `<div class="anntxt">${esc(a.message)}</div><span class="sd"><b>Lu :</b> ${seen.length ? esc(seen.join(", ")) : "personne encore"}</span><span class="sd"><b>Pas encore lu :</b> ${notSeen.length ? esc(notSeen.join(", ")) : "tout le monde l’a lu ✓"}</span>` : ""}
+      ${annDelAsk === a.id ? `<div class="confirm" style="margin-top:6px"><span>Supprimer ce All Call ? Les joueurs qui ne l’ont pas lu ne le verront plus.</span><div class="cbtns"><button class="cbtn yes" data-an="delyes" data-id="${esc(a.id)}">Oui, supprimer</button><button class="cbtn" data-an="delno">Non</button></div></div>` :
+      `<div class="archbtns"><button class="bkbtn" data-an="toggle" data-id="${esc(a.id)}">${open ? "Masquer" : "Voir le message et qui l’a lu"}</button><button class="bkbtn del" data-an="del" data-id="${esc(a.id)}">Supprimer</button></div>`}
+    </div>`; }).join("");
+}
+function sameK(a, b){ const f = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLowerCase(); return f(a) !== "" && f(a) === f(b); }
+async function annPost(body){
+  const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify(Object.assign({who: who(), code: adminCode() || ""}, body))});
+  return r.json();
+}
+async function pollAnns(){
+  if(!syncUrl()) return;
+  try{
+    if(isAdmin()){
+      const r = await fetch(syncUrl() + "?action=anns&code=" + encodeURIComponent(adminCode() || "") + "&t=" + Date.now());
+      const j = await r.json(); if(j.ok){ annData = j.anns || []; renderAnnList(); }
+    } else if(who()){
+      const r = await fetch(syncUrl() + "?action=anns&who=" + encodeURIComponent(who()) + "&t=" + Date.now());
+      const j = await r.json(); if(j.ok){ myAnns = j.anns || []; renderMsgAlert(); }
+    }
+  }catch(e){}
+}
 const WARN_SVG = `<svg class="warntri" viewBox="0 0 24 22" width="26" height="24" role="img" aria-label="Attention"><path d="M12 1.5L23 20.5H1z" fill="#F5B800" stroke="#7A5A00" stroke-width="1.2" stroke-linejoin="round"/><rect x="10.9" y="7.5" width="2.2" height="7" rx="1" fill="#1a1a1a"/><circle cx="12" cy="17.3" r="1.3" fill="#1a1a1a"/></svg>`;
 function msgWhen(iso){
   const d = new Date(iso); if(isNaN(d)) return String(iso || "");
@@ -2374,6 +2429,38 @@ document.getElementById("msgArch").addEventListener("click", e => {
   else if(a === "delyes"){ msgDelAsk = null; const t0 = m ? thr(m) : id; msgData = msgData.filter(x => x.id !== id && thr(x) !== t0); renderMsgAlert(); msgPost({action:"msgDel", id}); }
 });
 document.getElementById("msgRefresh").addEventListener("click", () => pollMsgs(true));
+function resetAnnBtn(){ const bt = document.getElementById("annSend"); bt.dataset.ask = ""; bt.textContent = "Envoyer à tous"; }
+function openAnn(){
+  document.getElementById("annSubject").value = ""; document.getElementById("annMsg").value = "";
+  document.getElementById("annStatus").textContent = ""; resetAnnBtn(); document.getElementById("annCancel").textContent = "Annuler";
+  document.getElementById("annHint").textContent = `Le message s’affichera en bleu en haut de la page des ${annPlayers().length} joueurs. Ils pourront te répondre en privé.`;
+  renderAnnList(); document.getElementById("annOv").hidden = false; document.getElementById("annSubject").focus(); pollAnns();
+}
+function closeAnn(){ document.getElementById("annOv").hidden = true; annDelAsk = null; const b = document.getElementById("annOpen"); if(b) b.focus(); }
+document.getElementById("annOpen").addEventListener("click", openAnn);
+document.getElementById("annOv").addEventListener("click", e => { if(e.target.id === "annOv" || e.target.closest("[data-ao=close]")) closeAnn(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !document.getElementById("annOv").hidden) closeAnn(); });
+document.getElementById("annSend").addEventListener("click", async () => {
+  const su = document.getElementById("annSubject"), me = document.getElementById("annMsg"), st = document.getElementById("annStatus"), bt = document.getElementById("annSend");
+  if(!su.value.trim() || !me.value.trim()){ st.textContent = "Écris un sujet et un message."; (su.value.trim() ? me : su).focus(); return; }
+  if(bt.dataset.ask !== "1"){ bt.dataset.ask = "1"; bt.textContent = `Confirmer l’envoi aux ${annPlayers().length} joueurs`; st.textContent = "Touche encore pour confirmer."; return; }
+  bt.dataset.ask = ""; bt.textContent = "Envoyer à tous"; bt.disabled = true; st.textContent = "Envoi…";
+  try{
+    const j = await annPost({action:"annSend", subject: su.value.trim(), message: me.value.trim()});
+    if(j.ok){ annData = j.anns || annData; su.value = ""; me.value = ""; st.textContent = "✓ Envoyé à tous les joueurs."; document.getElementById("annCancel").textContent = "Fermer"; renderAnnList(); }
+    else st.textContent = j.error || "Envoi impossible.";
+  }catch(err){ st.textContent = "Envoi impossible. Vérifie ta connexion."; }
+  bt.disabled = false;
+});
+["annSubject","annMsg"].forEach(id => document.getElementById(id).addEventListener("input", () => { const bt = document.getElementById("annSend"); if(bt.dataset.ask === "1"){ bt.dataset.ask = ""; bt.textContent = "Envoyer à tous"; document.getElementById("annStatus").textContent = ""; } }));
+document.getElementById("annList").addEventListener("click", async e => {
+  const b = e.target.closest("[data-an]"); if(!b) return;
+  const a = b.dataset.an, id = b.dataset.id;
+  if(a === "toggle"){ annOpen.has(id) ? annOpen.delete(id) : annOpen.add(id); renderAnnList(); }
+  else if(a === "del"){ annDelAsk = id; renderAnnList(); }
+  else if(a === "delno"){ annDelAsk = null; renderAnnList(); }
+  else if(a === "delyes"){ annDelAsk = null; annData = annData.filter(x => x.id !== id); renderAnnList(); try{ const j = await annPost({action:"annDel", id}); if(j.ok && j.anns){ annData = j.anns; renderAnnList(); } }catch(err){} }
+});
 function renderMsgAlert(){
   const ae = document.activeElement;
   if(ae && ae.classList && ae.classList.contains("rtxtA")) return;
@@ -2381,10 +2468,12 @@ function renderMsgAlert(){
   const box = document.getElementById("msgAlert");
   if(!isAdmin()){
     const rn = ls.get(K.renamed);
-    box.hidden = !myReplies.length && !rn;
+    box.hidden = !myReplies.length && !rn && !myAnns.length;
     box.innerHTML = (rn ? `<div class="malert" role="alert">${WARN_SVG}<div class="mt"><b>Ton nom a été corrigé par l’administrateur</b><span class="msub">Tu es maintenant <strong>${esc(rn)}</strong>.</span></div><div class="mbtns"><button class="mok" data-rnok="1">OK</button></div></div>` : "") + myReplies.map(r => `<div class="malert rep" role="alert">${WARN_SVG}
       <div class="mt"><b>Nouvelle réponse de l’administrateur</b><span class="mwhen">${esc(msgWhen(r.answerDate).replace("Envoyé", "Envoyée"))}</span><span class="msub">Sujet : ${esc(r.subject.replace(/^re\s*:\s*/i, ""))}</span>${convHtml(r.conv && r.conv.length ? r.conv : [{date:"", message:r.message, answer:r.answer, answerDate:r.answerDate}], "", true)}</div>
-      <div class="mbtns"><button class="mok" data-rs="${esc(r.id)}" data-rsa="reply">Répondre</button><button data-rs="${esc(r.id)}" data-rsa="close">Fermer</button></div></div>`).join("");
+      <div class="mbtns"><button class="mok" data-rs="${esc(r.id)}" data-rsa="reply">Répondre</button><button data-rs="${esc(r.id)}" data-rsa="close">Fermer</button></div></div>`).join("") + myAnns.map(a => `<div class="malert ann" role="alert">${ANN_SVG}
+      <div class="mt"><b>Message de l’administrateur à tous les joueurs</b><span class="mwhen">${esc(msgWhen(a.date))}</span><span class="msub">Sujet : ${esc(a.subject)}</span><div class="mbody">${esc(a.message)}</div></div>
+      <div class="mbtns"><button class="mok" data-as="${esc(a.id)}" data-asa="reply">Répondre</button><button data-as="${esc(a.id)}" data-asa="close">Fermer</button></div></div>`).join("");
     return;
   }
   const unread = msgData.filter(m => !m.read);
@@ -2404,6 +2493,7 @@ async function pollReplies(force){
   const w = who(); if(isAdmin() || !syncUrl() || !w) return;
   if(!force && Date.now() - replyPoll < 60000) return;
   replyPoll = Date.now();
+  pollAnns();
   try{
     const r = await fetch(syncUrl() + "?action=replies&who=" + encodeURIComponent(w) + "&dev=" + encodeURIComponent(devId()) + "&t=" + Date.now());
     const j = await r.json();
@@ -2418,6 +2508,14 @@ async function pollReplies(force){
   }catch(e){}
 }
 document.getElementById("msgAlert").addEventListener("click", e => {
+  const ab = e.target.closest("[data-as]");
+  if(ab){
+    const a0 = myAnns.find(a => a.id === ab.dataset.as);
+    myAnns = myAnns.filter(a => a.id !== ab.dataset.as); renderMsgAlert();
+    fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"annSeen", id: ab.dataset.as, who: who()})}).catch(() => {});
+    if(ab.dataset.asa === "reply" && a0){ openContact(); document.getElementById("ctSubject").value = "Re : " + a0.subject; document.getElementById("ctMsg").focus(); }
+    return;
+  }
   if(e.target.closest("[data-rnok]")){ ls.del(K.renamed); renderMsgAlert(); return; }
   const b = e.target.closest("[data-rs]"); if(!b) return;
   const id = b.dataset.rs, r0 = myReplies.find(r => r.id === id);
@@ -2433,6 +2531,7 @@ async function pollMsgs(force){
   if(!isAdmin() || !syncUrl()){ if(!isAdmin()) pollReplies(force); else renderMsgAlert(); return; }
   if(!force && Date.now() - msgPoll < 60000) return;
   msgPoll = Date.now();
+  pollAnns();
   try{
     const r = await fetch(syncUrl() + "?action=messages&code=" + encodeURIComponent(adminCode() || "") + "&t=" + Date.now());
     const j = await r.json();
