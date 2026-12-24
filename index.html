@@ -258,6 +258,32 @@ body.invmode header,body.invmode .tabs{display:none}
 .contactwrap .btn{min-height:42px}
 .ctlbl{display:block;font-weight:600;font-size:.9rem;margin:10px 0 4px}
 .ctin{display:block;width:100%;box-sizing:border-box;font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--ice);border:1px solid var(--line);border-radius:8px;padding:9px 10px;resize:vertical}
+.tmainw{position:relative;display:flex;align-items:stretch;width:100%}
+.tmainw .tmain{flex:1}
+.mcalbtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;cursor:pointer;padding:6px;border-radius:8px;line-height:0;color:var(--ice)}
+.tmain[aria-selected="false"] + .mcalbtn{color:var(--ink)}
+.mcalbtn:hover{background:rgba(127,127,127,.2)}
+.mcalbox{max-width:760px!important}
+.mcalleg{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem;margin-bottom:10px}
+.mcalleg span{display:inline-flex;align-items:center;gap:5px}
+.lg{display:inline-block;width:14px;height:14px;border-radius:4px;box-sizing:border-box}
+.lg.reg{background:var(--ink)} .lg.nx{background:#1E8E3E} .lg.op{border:2px dashed var(--ink)} .lg.ex{background:#F5B800} .lg.cx{background:var(--red)}
+#mcalBody{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.mon{border:1.5px solid var(--line);border-radius:10px;padding:8px 10px 10px}
+.mon h3{font:800 1.1rem "Barlow Condensed",sans-serif;margin:0 0 6px;text-transform:capitalize}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:.85rem}
+.mgrid .dh{font-size:.72rem;font-weight:700;color:var(--muted);padding:2px 0}
+.mgrid .d{padding:5px 0;border-radius:6px;color:var(--muted)}
+.mgrid .d.today{outline:2.5px solid var(--blue);outline-offset:-1px;font-weight:800;color:var(--ink)}
+.mgrid button.d{border:0;font:700 .85rem Barlow,sans-serif;cursor:pointer;color:var(--ice);background:var(--ink)}
+
+.mgrid button.d.past{opacity:.45}
+.mgrid button.d.nx{background:#1E8E3E;color:#fff}
+.mgrid button.d.op{background:transparent;color:var(--ink);border:2px dashed var(--ink);padding:3px 0}
+.mgrid button.d.ex{background:#F5B800;color:#1a1a1a}
+.mgrid button.d.cx{background:var(--red);color:#fff;text-decoration:line-through}
+.game.flash{animation:gflash 1.4s ease}
+@keyframes gflash{0%,40%{box-shadow:0 0 0 4px #1E8E3E}100%{box-shadow:none}}
 .copyr{text-align:center;font-size:.8rem;color:var(--muted);margin:28px 0 8px}
 .invback{margin-bottom:12px;background:transparent;border:0;color:var(--blue);font:600 1rem Barlow,sans-serif;cursor:pointer;padding:0}
 .chgwarn{background:#F5B400;color:#1A1300;font-weight:700;font-size:.9rem;border-radius:6px;padding:6px 10px;margin:6px 0}
@@ -286,6 +312,13 @@ body.invmode header,body.invmode .tabs{display:none}
 @media (max-width:759px){.lgonly{display:none}.smonly{display:inline}}
 .htools{display:flex;flex-direction:column;align-items:flex-end;gap:0}
 .hmenu{position:relative}
+.gcal{display:inline-block;vertical-align:middle;margin-left:4px}
+.gcal summary{min-height:28px;padding:2px 4px;color:var(--muted)}
+.gcal summary::after{content:none!important}
+.gcal summary:hover,.gcal[open] summary{color:var(--blue);text-decoration:none}
+.gcal{position:static!important}
+.ghead{position:relative}
+.gcal .hpop{left:0;right:auto;top:calc(100% + 4px);width:min(290px,100%);font-weight:400}
 .hmenu summary{list-style:none;font:500 .85rem Barlow,sans-serif;border:0;background:transparent;color:var(--muted);border-radius:6px;padding:4px 6px;min-height:32px;cursor:pointer;display:flex;align-items:center;justify-content:flex-end}
 .hmenu summary:hover{color:var(--ink);text-decoration:underline}
 .hmenu summary::-webkit-details-marker{display:none}
@@ -493,6 +526,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   </section>
 
   <section id="invite" hidden></section>
+  <div class="ov" id="mcalOv" hidden role="dialog" aria-modal="true" aria-labelledby="mcalTitle">
+    <div class="ovbox mcalbox">
+      <div class="ovhead"><span id="mcalTitle">Calendrier de la saison</span><button class="ovx" data-mc="close" aria-label="Fermer">×</button></div>
+      <div class="mcalleg"><span><i class="lg reg"></i>Match</span><span><i class="lg nx"></i>Prochain</span><span><i class="lg op"></i>Option</span><span><i class="lg ex"></i>Extra</span><span><i class="lg cx"></i>Annulé</span></div>
+      <div id="mcalBody"></div>
+      <p class="hint" style="margin:8px 0 0">Touche un match pour aller à sa carte.</p>
+    </div>
+  </div>
   <div class="ov" id="contactOv" hidden role="dialog" aria-modal="true" aria-labelledby="ctTitle">
     <div class="ovbox">
       <div class="ovhead"><span id="ctTitle">Contacter l’administrateur</span><button class="ovx" data-ct="close" aria-label="Fermer">×</button></div>
@@ -511,7 +552,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   <div id="msgAlert" class="msgalert" hidden aria-live="polite"></div>
   <nav class="tabs" role="tablist">
     <span class="tleft"></span>
-    <button role="tab" class="tmain" id="t-calendrier" data-tab="calendrier" aria-selected="true">Calendrier</button>
+    <div class="tmainw"><button role="tab" class="tmain" id="t-calendrier" data-tab="calendrier" aria-selected="true">Calendrier</button><button class="mcalbtn" id="mcalBtn" aria-label="Voir le calendrier de la saison" title="Voir le calendrier de la saison"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="7" y="13" width="3" height="3" rx=".6" fill="currentColor"/><rect x="14" y="13" width="3" height="3" rx=".6" fill="currentColor"/></svg></button></div>
     <div class="tside">
       <button role="tab" id="t-remplacants" data-tab="remplacants" aria-selected="false">Remplaçants</button>
       <button role="tab" id="t-archives" data-tab="archives" aria-selected="false">Archives</button>
@@ -1256,6 +1297,16 @@ function renderTools(){
     <a class="hp-i" href="https://waze.com/ul?q=${q}&navigate=yes" target="_blank" rel="noopener">Waze</a>`
     : `<div class="hp-n">L’adresse de l’aréna n’est pas encore entrée.${isAdmin() ? " Ajoute-la dans Options admin." : ""}</div>`;
 }
+// Petite icône calendrier sur chaque match à venir : ajouter CE match seulement
+function gameCalMenu(date){
+  if(effD(date) < todayStr() || isCancelled(date)) return "";
+  return `<details class="hmenu gcal" data-gcal="${date}"><summary aria-label="Ajouter le match du ${esc(fmtDate(effD(date)))} à mon calendrier" title="Ajouter ce match à mon calendrier"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 13v5M9.5 15.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
+    <div class="hpop"><div class="hp-t">Ajouter ce match : ${whenLbl(date)}</div>
+    <a class="hp-i" href="${esc(googleLink(date))}" target="_blank" rel="noopener">Google Agenda</a>
+    <button class="hp-i" data-ics="${date}">Apple / iCal (iPhone, Mac)</button>
+    <a class="hp-i" href="${esc(outlookLink(date,false))}" target="_blank" rel="noopener">Outlook (personnel)</a>
+    <a class="hp-i" href="${esc(outlookLink(date,true))}" target="_blank" rel="noopener">Outlook / Teams (travail)</a></div></details>`;
+}
 function calMenuHtml(date){
   return `<div class="calrow"><span class="callbl">Ajouter au calendrier :</span>
     <a class="calbtn" href="${esc(googleLink(date))}" target="_blank" rel="noopener">Google</a>
@@ -1391,7 +1442,7 @@ function renderCal(){
     const absK = absKeys(date);
     const pres = TOTAL - absK.length;
     const subs = c.subs[date] || [];
-    const el = document.createElement("article");
+    const el = document.createElement("article"); el.id = "g-" + date;
     el.className = "game" + (gi===nextIdx ? " isnext" : "") + (opt===1 ? " opt" : "") + (opt===2 ? " extra" : "") + (isCancelled(date) ? " cancelled" : "") + (isChanged(date) && !isCancelled(date) ? " changed" : "");
     const ch = chg(date);
     const chgRow = isCancelled(date)
@@ -2319,6 +2370,50 @@ document.getElementById("msgAlert").addEventListener("click", async e => {
   const m = msgData.find(x => x.id === id); if(m) m.read = true; msgOpen.delete(id); renderMsgAlert();
   msgPost({action:"msgRead", id, read:true});
 });
+/* ---------- Vue calendrier de la saison (grille par mois) ---------- */
+function renderMonthCal(){
+  const games = sortedGames(), t = todayStr();
+  const next = games.find(g => effD(g[0]) >= t && !isCancelled(g[0]));
+  const byDay = {}; games.forEach(g => { byDay[effD(g[0])] = g; });
+  const first = new Date(effD(games[0][0]) + "T12:00"), last = new Date(effD(games[games.length-1][0]) + "T12:00");
+  let html = "", y = first.getFullYear(), m = first.getMonth();
+  while(y < last.getFullYear() || (y === last.getFullYear() && m <= last.getMonth())){
+    const name = new Date(y, m, 1).toLocaleDateString("fr-CA", {month:"long", year:"numeric"});
+    let cells = ["D","L","M","M","J","V","S"].map(d => `<div class="dh">${d}</div>`).join("");
+    const start = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+    for(let i = 0; i < start; i++) cells += `<div></div>`;
+    for(let d = 1; d <= days; d++){
+      const ds = `${y}-${p2(m+1)}-${p2(d)}`, g = byDay[ds];
+      if(g){
+        const [orig, type] = g, cx = isCancelled(orig), isNx = next && next[0] === orig, past = ds < t;
+        const cls = ["d", cx ? "cx" : isNx ? "nx" : type === 1 ? "op" : type === 2 ? "ex" : "", past && !isNx ? "past" : "", ds === t ? "today" : ""].filter(Boolean).join(" ");
+        const lbl = `${fmtDate(ds)}${cx ? " (annulé)" : ""}${type === 1 ? " (option)" : type === 2 ? " (extra)" : ""}, ${timeLbl(effT(orig))}`;
+        cells += `<button class="${cls}" data-mc="go" data-date="${orig}" title="${esc(lbl)}" aria-label="${esc(lbl)}">${d}</button>`;
+      } else cells += `<div class="d${ds === t ? " today" : ""}">${d}</div>`;
+    }
+    html += `<div class="mon"><h3>${esc(name)}</h3><div class="mgrid">${cells}</div></div>`;
+    if(++m > 11){ m = 0; y++; }
+  }
+  document.getElementById("mcalBody").innerHTML = html;
+}
+let mcalFocus = null;
+function openMonthCal(){ mcalFocus = document.activeElement; renderMonthCal(); document.getElementById("mcalOv").hidden = false; const b = document.querySelector("#mcalOv .ovx"); if(b) b.focus(); const nx = document.querySelector("#mcalBody .d.nx"); if(nx){ const mon = nx.closest(".mon"), box = document.querySelector("#mcalOv .ovbox"); if(mon && box) box.scrollTop = Math.max(0, mon.offsetTop - 70); } }
+function closeMonthCal(){ document.getElementById("mcalOv").hidden = true; if(mcalFocus && mcalFocus.isConnected) mcalFocus.focus(); }
+document.getElementById("mcalBtn").addEventListener("click", e => { e.stopPropagation(); openMonthCal(); });
+document.getElementById("mcalOv").addEventListener("click", e => {
+  if(e.target.id === "mcalOv"){ closeMonthCal(); return; }
+  const b = e.target.closest("[data-mc]"); if(!b) return;
+  if(b.dataset.mc === "close"){ closeMonthCal(); return; }
+  const date = b.dataset.date, past = effD(date) < todayStr(); closeMonthCal();
+  showTab(past ? "archives" : "calendrier");
+  selGame = date; pendingSlot = null; render();
+  setTimeout(() => { const el = document.getElementById("g-" + date); if(el){
+    // Tenir compte de la barre d’onglets collée en haut pour voir le titre du match (date, heure)
+    const nav = document.querySelector("nav.tabs"); let off = 12;
+    if(nav){ const ps = getComputedStyle(nav).position; if(ps === "sticky" || ps === "fixed") off += nav.getBoundingClientRect().height; }
+    window.scrollTo({top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - off), behavior:"smooth"}); el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); } }, 60);
+});
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !document.getElementById("mcalOv").hidden) closeMonthCal(); });
 function start(){
   if(!syncUrl()){ showOnly("setup"); return; }
   // Un nom d'administrateur n'est accepté que si le code a été validé sur cet appareil
