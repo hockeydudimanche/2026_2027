@@ -953,7 +953,7 @@ const REG_TOTAL = GAMES.filter(g=>g[1]===0).length;
 
 // Stockage local (réglages de cet appareil + copie des données)
 const K = {verified:"hockey-admin-verified", url:"hockey-sync-url", who:"hockey-who", code:"hockey-admin-code", cache:"hockey-cache", imported:"hockey-imported",
-           oldPlayers:"hockey-dimanche-v1", oldCal:"hockey-dimanche-cal-2026-27", seenAt:"hockey-seen-at", seenWho:"hockey-seen-who", prevWho:"hockey-prev-who", dev:"hockey-device", renamed:"hockey-renamed", instLater:"hockey-install-later", instDone:"hockey-install-done"};
+           oldPlayers:"hockey-dimanche-v1", oldCal:"hockey-dimanche-cal-2026-27", seenAt:"hockey-seen-at", seenWho:"hockey-seen-who", prevWho:"hockey-prev-who", dev:"hockey-device", renamed:"hockey-renamed", instLater:"hockey-install-later", instDone:"hockey-install-done", badgeAsk:"hockey-badge-asked"};
 const ls = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
   set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
@@ -2487,6 +2487,13 @@ function setBadge(id, n, label){
   if(!b){ b = document.createElement("span"); b.className = "tbadge"; t.appendChild(b); }
   b.textContent = n > 99 ? "99+" : n; b.setAttribute("aria-label", n + " " + label);
 }
+// Chiffre sur l’icône de l’application installée (ordinateur : Chrome/Edge ; iPhone : avec la permission Notifications)
+function setAppIconBadge(n){
+  try{
+    if(!("setAppBadge" in navigator)) return;
+    if(n > 0) navigator.setAppBadge(n).catch(() => {}); else navigator.clearAppBadge().catch(() => {});
+  }catch(e){}
+}
 function renderMsgAlert(){
   const ae = document.activeElement;
   if(ae && ae.classList && ae.classList.contains("rtxtA")) return;
@@ -2501,11 +2508,13 @@ function renderMsgAlert(){
       <div class="mbtns"><button class="mok" data-rs="${esc(r.id)}" data-rsa="reply">Répondre</button><button data-rs="${esc(r.id)}" data-rsa="close">Fermer</button></div></div>`).join("") + myAnns.map(a => `<div class="malert ann" role="alert">${ANN_SVG}
       <div class="mt"><b>Message de l’administrateur à tous les joueurs</b><span class="mwhen">${esc(msgWhen(a.date))}</span><span class="msub">Sujet : ${esc(a.subject)}</span><div class="mbody">${esc(a.message)}</div></div>
       <div class="mbtns"><button class="mok" data-as="${esc(a.id)}" data-asa="reply">Répondre</button><button data-as="${esc(a.id)}" data-asa="close">Fermer</button></div></div>`).join("");
+    setAppIconBadge(myReplies.length + myAnns.length);
     return;
   }
   const unread = msgData.filter(m => !m.read);
   box.hidden = !unread.length;
   setBadge("t-messages", unread.length, unread.length > 1 ? "messages non lus" : "message non lu");
+  setAppIconBadge(unread.length);
   if(!unread.length){ box.innerHTML = ""; return; }
   box.innerHTML = unread.map(m => `<div class="malert" role="alert">${WARN_SVG}
     <div class="mt"><b>Nouveau message de ${esc(m.who)}</b>
@@ -2714,6 +2723,12 @@ const inAppBrowser = () => /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|MicroMes
 function renderInstall(){
   const box = document.getElementById("installBan"); if(!box) return;
   const later = +(ls.get(K.instLater) || 0);
+  // iPhone, application ouverte depuis l’icône : demander une fois la permission pour le chiffre sur l’icône
+  if(isStandalone()){
+    const canAsk = isIOS() && "Notification" in window && "setAppBadge" in navigator && Notification.permission === "default" && !ls.get(K.badgeAsk) && who();
+    box.innerHTML = canAsk ? `<div class="malert">${APP_SVG}<div class="mt"><b>Voir les nouveaux messages sur l’icône</b><div class="ibody">Pour afficher un chiffre sur l’icône de l’application quand tu as un message non lu, ton iPhone demande la permission <b>Notifications</b>. Aucune notification ne te sera envoyée.</div></div><div class="mbtns"><button class="mok" data-inst="badge">Activer</button><button data-inst="nobadge">Non merci</button></div></div>` : "";
+    box.hidden = !canAsk; return;
+  }
   if(ls.get(K.instDone) === "1"){ box.innerHTML = ""; box.hidden = true; return; }
   let html = "";
   if(installOn() && !isStandalone() && who() && Date.now() - later > 7 * 86400000){
@@ -2733,6 +2748,8 @@ window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instal
 window.addEventListener("appinstalled", () => { installEvt = null; ls.set(K.instDone, "1"); renderInstall(); });
 document.getElementById("installBan").addEventListener("click", async e => {
   const b = e.target.closest("[data-inst]"); if(!b) return;
+  if(b.dataset.inst === "badge"){ ls.set(K.badgeAsk, "1"); try{ await Notification.requestPermission(); }catch(err){} renderInstall(); renderMsgAlert(); return; }
+  if(b.dataset.inst === "nobadge"){ ls.set(K.badgeAsk, "1"); renderInstall(); return; }
   if(b.dataset.inst === "done"){ ls.set(K.instDone, "1"); renderInstall(); return; }
   if(b.dataset.inst === "later"){ ls.set(K.instLater, String(Date.now())); renderInstall(); return; }
   if(b.dataset.inst === "go" && installEvt){
