@@ -248,6 +248,11 @@ body.invmode header,body.invmode .tabs{display:none}
 .bkedit{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
 .bkconfirm{padding:10px 0;border-top:1px solid var(--line)}
 .warntri{vertical-align:-3px;margin-right:6px;flex-shrink:0}
+.contactwrap{text-align:center;margin-top:28px}
+.contactwrap[hidden],body.invmode .contactwrap{display:none}
+.contactwrap .btn{min-height:42px}
+.ctlbl{display:block;font-weight:600;font-size:.9rem;margin:10px 0 4px}
+.ctin{display:block;width:100%;box-sizing:border-box;font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--ice);border:1px solid var(--line);border-radius:8px;padding:9px 10px;resize:vertical}
 .copyr{text-align:center;font-size:.8rem;color:var(--muted);margin:28px 0 8px}
 .invback{margin-bottom:12px;background:transparent;border:0;color:var(--blue);font:600 1rem Barlow,sans-serif;cursor:pointer;padding:0}
 .chgwarn{background:#F5B400;color:#1A1300;font-weight:700;font-size:.9rem;border-radius:6px;padding:6px 10px;margin:6px 0}
@@ -436,6 +441,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   </section>
 
   <section id="invite" hidden></section>
+  <div class="ov" id="contactOv" hidden role="dialog" aria-modal="true" aria-labelledby="ctTitle">
+    <div class="ovbox">
+      <div class="ovhead"><span id="ctTitle">Contacter l’administrateur</span><button class="ovx" data-ct="close" aria-label="Fermer">×</button></div>
+      <label class="ctlbl" for="ctSubject">Sujet</label>
+      <input type="text" id="ctSubject" class="ctin" maxlength="100" autocomplete="off">
+      <label class="ctlbl" for="ctMsg">Message</label>
+      <textarea id="ctMsg" class="ctin" rows="6" maxlength="1500"></textarea>
+      <label class="ctlbl" for="ctReply">Pour te répondre <span style="font-weight:400;color:var(--muted)">(facultatif : téléphone ou courriel)</span></label>
+      <input type="text" id="ctReply" class="ctin" maxlength="100" autocomplete="email">
+      <p class="shnote" id="ctStatus" aria-live="polite"></p>
+      <button class="shbtn pri" data-ct="send">Envoyer</button>
+      <button class="shbtn" data-ct="close">Annuler</button>
+    </div>
+  </div>
   <div class="ov" id="shareOv" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle"></div>
   <div id="app" hidden>
   <nav class="tabs" role="tablist">
@@ -507,6 +526,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   </div>
 
   </div>
+  <div class="contactwrap" id="contactWrap"><button class="btn ghost" id="contactBtn">Contacter l’administrateur</button></div>
   <p class="copyr">© 2026 Eric Marchand · Hockey du dimanche</p>
 </main>
 
@@ -518,7 +538,7 @@ function blankData(){
   for(var k=0;k<NB_JOUEURS;k++) players.push({plan:0, paid:false, paidDate:null});
   return {players:players, cal:{absent:{}, reasons:{}, subs:{}, confirmed:{}, teams:{}, lineups:{}, absentN:{}, reasonsN:{}, changes:{}}, settings:{}};
 }
-function applyOp(D, op, isAdmin){
+function applyOp(D, op, isAdmin, who){
   var okDate = function(s){ return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s); };
   var okI = function(i){ return typeof i === "number" && i % 1 === 0 && i >= 0 && i < NB_JOUEURS; };
   if(!D.players) D.players = blankData().players;
@@ -547,6 +567,13 @@ function applyOp(D, op, isAdmin){
   };
   var adminOnly = {confirm:1, plan:1, pay:1, unpay:1, "import":1, gameEdit:1, settings:1, bankDel:1, bankEdit:1};
   if(adminOnly[op.type] && !isAdmin) return "Seul l’administrateur peut faire ce changement.";
+  // Présence : un joueur ne peut changer que la sienne (l’administrateur peut tout changer)
+  if((op.type === "absent" || op.type === "present") && !isAdmin){
+    var CORE_ = ["Nicolas Sénéchal","Nicolas Désy","Jonathan Lévesque","Simon Fleury","Eric Marchand"];
+    var nrm_ = function(x){ return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLowerCase(); };
+    var target_ = op.name !== undefined ? op.name : CORE_[op.i];
+    if(!target_ || nrm_(target_) !== nrm_(who)) return "Tu peux seulement changer ta propre présence. Demande à l’administrateur pour un autre joueur.";
+  }
   switch(op.type){
     case "absent":
       if(op.name !== undefined){
@@ -774,7 +801,7 @@ const ls = {
 };
 
 let D = (() => { try{ const c = JSON.parse(ls.get(K.cache)); if(c && c.players) return c; }catch(e){} return blankData(); })();
-let pendingUnpay = -1, pendingPresent = null, pendingSub = null, pendingAbsent = null, pendingEdit = null;
+let pendingUnpay = -1, pendingPresent = null, pendingSub = null, pendingAbsent = null, pendingEdit = null, pendingDenied = null;
 let saving = 0, deferred = false, lastSync = null, offline = false;
 let adminOpen = null; // null | "login" | "panel"
 let importArmed = false;
@@ -1321,7 +1348,7 @@ function renderCal(){
       <div class="chips">
         ${ALLK.map(k=>{ const a = isAbsK(date,k), r = reasonK(date,k), isP = k.startsWith("p:"), at = placedAt(date,k);
           return `<button class="chip${isP ? " mine" : ""}${at ? " placed" + at.t : ""}" data-date="${date}" data-k="${esc(k)}"${a || at ? "" : ` draggable="true" data-dv="${esc(k)}"`}${at ? ` title="${esc(at.label)}"` : ""} aria-pressed="${a}" aria-label="${esc(kFull(k))} ${a?'absent':'présent'} le ${fmtDate(date)}${a && r ? '. Raison : ' + esc(r) : ''}">${esc(valShort(k))}${isGoalie(k) ? " (G)" : ""}${isP ? tipFor(date, +k.slice(2)) : tipForN(date, k)}</button>`; }).join("")}
-      </div>${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${esc(kFull(pendingAbsent.k))}</span>${statLine(pendingAbsent.k.startsWith("p:") ? +pendingAbsent.k.slice(2) : pendingAbsent.k)}<div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonK(date,pendingPresent.k) ? `Raison : ${esc(reasonK(date,pendingPresent.k))}<br>` : ""}Remettre ${esc(kFull(pendingPresent.k))} présent ?</span>${statLine(pendingPresent.k.startsWith("p:") ? +pendingPresent.k.slice(2) : pendingPresent.k)}<div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
+      </div>${pendingDenied && pendingDenied.date===date ? `<div class="confirm"><span>Seul ${esc(kFull(pendingDenied.k))} ou l’administrateur peut changer sa présence.</span><div class="cbtns"><button class="cbtn" data-date="${date}" data-act="deny-ok">OK</button></div></div>` : ""}${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${esc(kFull(pendingAbsent.k))}</span>${statLine(pendingAbsent.k.startsWith("p:") ? +pendingAbsent.k.slice(2) : pendingAbsent.k)}<div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonK(date,pendingPresent.k) ? `Raison : ${esc(reasonK(date,pendingPresent.k))}<br>` : ""}Remettre ${esc(kFull(pendingPresent.k))} présent ?</span>${statLine(pendingPresent.k.startsWith("p:") ? +pendingPresent.k.slice(2) : pendingPresent.k)}<div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
       <div class="subs">
         <div class="subhead"><span class="sht">${subs.length > 1 ? "Remplaçants confirmés" : subs.length === 1 ? "Remplaçant confirmé" : "Remplaçants"}</span>${subs.length && effD(date) >= t && !isCancelled(date) ? `<button class="invbtn" data-share="${date}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg>Partager au remplaçant</button>` : ""}</div>
         ${subs.length ? `<div class="chips">${subs.map((n,k)=>{ const at = placedAt(date, "n:" + n);
@@ -1402,7 +1429,7 @@ function renderFoot(force){
 }
 
 function render(){
-  try { renderPay(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); }
+  try { renderPay(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); document.getElementById("contactWrap").hidden = isAdmin(); }
   catch(err){ showErr(err); }
 }
 let flash = null;
@@ -1446,7 +1473,7 @@ async function refresh(){
 let chain = Promise.resolve();
 function send(op, desc){
   // Affichage immédiat, puis confirmation par la feuille
-  const err = applyOp(D, JSON.parse(JSON.stringify(op)), isAdmin());
+  const err = applyOp(D, JSON.parse(JSON.stringify(op)), isAdmin(), who());
   if(err){ renderSync(err, true); return; }
   saving++; render();
   chain = chain.then(async () => {
@@ -1532,9 +1559,13 @@ function calClick(e){
     send({type:"confirm", date, val}, `Partie en option du ${fmtDate(date)} ${val ? "confirmée" : "remise à non confirmée"}`);
   } else if(b.dataset.k !== undefined && b.classList.contains("chip") && !b.dataset.act){
     const k = b.dataset.k;
+    if(!isAdmin() && bankKey(kFull(k)) !== bankKey(who())){ pendingDenied = {date, k}; pendingAbsent = null; pendingPresent = null; render(); return; }
+    pendingDenied = null;
     if(isAbsK(date, k)){ pendingPresent = {date, k}; pendingAbsent = null; }
     else { pendingAbsent = {date, k}; pendingPresent = null; }
     render();
+  } else if(b.dataset.act === "deny-ok"){
+    pendingDenied = null; render();
   } else if(b.dataset.act === "abs-yes" && pendingAbsent){
     if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
     const k = pendingAbsent.k;
@@ -1983,6 +2014,41 @@ document.getElementById("remplacants").addEventListener("click", e => {
 document.getElementById("remplacants").addEventListener("click", e => {
   if(e.target.id === "bkEditG"){ const b = e.target; b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true"); }
 });
+
+/* ---------- Contacter l’administrateur ---------- */
+let ctFocus = null;
+function openContact(){
+  ctFocus = document.activeElement;
+  document.getElementById("ctStatus").textContent = "";
+  document.getElementById("contactOv").hidden = false;
+  document.getElementById("ctSubject").focus();
+}
+function closeContact(){
+  document.getElementById("contactOv").hidden = true;
+  if(ctFocus && ctFocus.isConnected) ctFocus.focus();
+}
+document.getElementById("contactBtn").addEventListener("click", openContact);
+["ctSubject","ctMsg"].forEach(id => document.getElementById(id).addEventListener("input", () => { document.getElementById("ctStatus").textContent = ""; }));
+document.getElementById("contactOv").addEventListener("click", async e => {
+  if(e.target.id === "contactOv"){ closeContact(); return; }
+  const b = e.target.closest("[data-ct]"); if(!b) return;
+  if(b.dataset.ct === "close"){ closeContact(); return; }
+  const subj = document.getElementById("ctSubject").value.trim(), msg = document.getElementById("ctMsg").value.trim(), st = document.getElementById("ctStatus");
+  if(!subj){ st.textContent = "Écris un sujet."; document.getElementById("ctSubject").focus(); return; }
+  if(!msg){ st.textContent = "Écris un message."; document.getElementById("ctMsg").focus(); return; }
+  if(!syncUrl()){ st.textContent = "L’application n’est pas reliée à la feuille Google : utilise le lien reçu."; return; }
+  b.disabled = true; st.textContent = "Envoi…";
+  try{
+    const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"contact", who: who() || "Inconnu", subject: subj, message: msg, reply: document.getElementById("ctReply").value.trim()})});
+    const j = await r.json();
+    if(!j.ok){ st.textContent = j.error || "Envoi impossible."; b.disabled = false; return; }
+    document.getElementById("ctSubject").value = ""; document.getElementById("ctMsg").value = ""; document.getElementById("ctReply").value = "";
+    st.textContent = "Message envoyé. Merci !";
+    setTimeout(closeContact, 1400);
+  }catch(err){ st.textContent = "Pas de connexion. Réessaie plus tard."; }
+  b.disabled = false;
+});
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !document.getElementById("contactOv").hidden) closeContact(); });
 function start(){
   if(!syncUrl()){ showOnly("setup"); return; }
   // Un nom d'administrateur n'est accepté que si le code a été validé sur cet appareil
