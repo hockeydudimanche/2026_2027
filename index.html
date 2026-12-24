@@ -530,11 +530,9 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   <section id="whoami" hidden>
     <div class="panel">
       <h2>Quel joueur es-tu ?</h2>
-      <p>Ton nom sert à t'identifier et à avoir un suivi sur les changements apportés.</p>
+      <p>Ton nom sert à t'identifier et à avoir un suivi sur les changements apportés.</p><p class="hint">Ton nom n’est pas dans la liste ? Utilise « Contacter l’administrateur ».</p>
       <div id="whoConfirm" hidden class="panel whoconf"><p>Tu es bien <strong id="whoConfName"></strong> ?</p><div class="cbtns"><button class="cbtn yes" id="whoConfYes">Oui, c’est moi</button><button class="cbtn" id="whoConfNo">Non</button></div></div>
       <div class="whos" id="whoList"></div>
-      <input class="field" id="whoOther" type="text" maxlength="40" placeholder="Autre nom (ex. un remplaçant)">
-      <button class="btn ghost" id="whoOtherGo">Continuer avec ce nom</button>
       <button class="link" id="whoBack" hidden>← Annuler et garder mon nom</button>
       <div id="whoLock" hidden class="panel" style="margin:12px 0 0">
         <p><strong id="whoLockName"></strong> est un nom protégé. Entre le code administrateur pour continuer.</p>
@@ -2165,7 +2163,7 @@ function openContact(thread){
   document.getElementById("ctStatus").textContent = "";
   document.getElementById("ctSubject").value = ""; document.getElementById("ctMsg").value = "";
   document.getElementById("ctNameWrap").hidden = !!who(); document.getElementById("ctName").value = ""; document.getElementById("ctName").hidden = true;
-  document.getElementById("ctNameSel").innerHTML = `<option value="">Choisis ton nom…</option>` + ALLK.map(kFull).filter(n => !isProtected(n)).map(n => `<option>${esc(n)}</option>`).join("") + `<option value="__autre">Autre (remplaçant, nouveau joueur…)</option>`;
+  document.getElementById("ctNameSel").innerHTML = `<option value="">Choisis ton nom…</option>` + ALLK.map(kFull).filter(n => !isProtected(n)).map(n => `<option>${esc(n)}</option>`).join("");
   document.getElementById("contactOv").hidden = false;
   document.getElementById("ctSubject").focus();
 }
@@ -2496,6 +2494,8 @@ function start(){
   if(!syncUrl()){ showOnly("setup"); return; }
   // Orthographe corrigée d’un nom (ex. accent retiré) : mettre à jour le nom enregistré sur l’appareil
   if(who()){ const canon = ALLK.map(kFull).find(n => n !== who() && bankKey(n) === bankKey(who())); if(canon) ls.set(K.who, canon); }
+  // Accès réservé aux joueurs de la liste : un nom tapé à la main (ancienne version) doit rechoisir
+  if(who() && !ALLK.some(k => kFull(k) === who())){ ls.del(K.who); ls.del(K.code); ls.del(K.verified); }
   // Un nom d'administrateur n'est accepté que si le code a été validé sur cet appareil
   if(who() && isProtected(who()) && ls.get(K.verified) !== who()){
     if(adminCode()) ls.set(K.verified, who()); else { ls.del(K.who); ls.del(K.code); }
@@ -2540,19 +2540,11 @@ function confirmWho(){
   start();
 }
 document.getElementById("whoConfYes").addEventListener("click", confirmWho);
-document.getElementById("whoConfNo").addEventListener("click", () => { pendingWho = null; document.getElementById("whoConfirm").hidden = true; const o = document.getElementById("whoOther"); o.value = ""; });
+document.getElementById("whoConfNo").addEventListener("click", () => { pendingWho = null; document.getElementById("whoConfirm").hidden = true; });
 document.getElementById("whoBack").addEventListener("click", () => { const prev = ls.get(K.prevWho); if(prev){ ls.set(K.who, prev); ls.del(K.prevWho); start(); } });
 document.getElementById("whoList").addEventListener("click", e => {
   const b = e.target.closest("button[data-who]"); if(!b) return;
   pickWho(b.dataset.who);
-});
-document.getElementById("whoOther").addEventListener("keydown", e => {
-  if(e.key === "Enter"){ e.preventDefault(); document.getElementById("whoOtherGo").click(); }
-});
-document.getElementById("whoOtherGo").addEventListener("click", () => {
-  const v = document.getElementById("whoOther").value.trim();
-  if(!v){ document.getElementById("whoOther").focus(); return; }
-  pickWho(v);
 });
 async function whoCodeGo(){
   const code = document.getElementById("whoCode").value.trim(), msg = document.getElementById("whoMsg");
