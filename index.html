@@ -551,6 +551,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   <div class="ov" id="contactOv" hidden role="dialog" aria-modal="true" aria-labelledby="ctTitle">
     <div class="ovbox">
       <div class="ovhead"><span id="ctTitle">Contacter l’administrateur</span><button class="ovx" data-ct="close" aria-label="Fermer">×</button></div>
+      <div id="ctNameWrap" hidden><label class="ctlbl" for="ctName">Ton nom</label><input type="text" id="ctName" class="ctin" maxlength="40" autocomplete="name"></div>
       <label class="ctlbl" for="ctSubject">Sujet</label>
       <input type="text" id="ctSubject" class="ctin" maxlength="100" autocomplete="off">
       <label class="ctlbl" for="ctMsg">Message</label>
@@ -2158,6 +2159,7 @@ function openContact(thread){
   ctFocus = document.activeElement;
   document.getElementById("ctStatus").textContent = "";
   document.getElementById("ctSubject").value = ""; document.getElementById("ctMsg").value = "";
+  document.getElementById("ctNameWrap").hidden = !!who(); document.getElementById("ctName").value = "";
   document.getElementById("contactOv").hidden = false;
   document.getElementById("ctSubject").focus();
 }
@@ -2167,18 +2169,20 @@ function closeContact(){
 }
 document.getElementById("contactBtn").addEventListener("click", () => openContact(null));
 document.getElementById("contactTop").addEventListener("click", () => openContact(null));
-["ctSubject","ctMsg"].forEach(id => document.getElementById(id).addEventListener("input", () => { document.getElementById("ctStatus").textContent = ""; }));
+["ctName","ctSubject","ctMsg"].forEach(id => document.getElementById(id).addEventListener("input", () => { document.getElementById("ctStatus").textContent = ""; }));
 document.getElementById("contactOv").addEventListener("click", async e => {
   if(e.target.id === "contactOv"){ closeContact(); return; }
   const b = e.target.closest("[data-ct]"); if(!b) return;
   if(b.dataset.ct === "close"){ closeContact(); return; }
   const subj = document.getElementById("ctSubject").value.trim(), msg = document.getElementById("ctMsg").value.trim(), st = document.getElementById("ctStatus");
+  const nm = who() || document.getElementById("ctName").value.trim();
+  if(!nm){ st.textContent = "Écris ton nom."; document.getElementById("ctName").focus(); return; }
   if(!subj){ st.textContent = "Écris un sujet."; document.getElementById("ctSubject").focus(); return; }
   if(!msg){ st.textContent = "Écris un message."; document.getElementById("ctMsg").focus(); return; }
   if(!syncUrl()){ st.textContent = "L’application n’est pas reliée à la feuille Google : utilise le lien reçu."; return; }
   b.disabled = true; st.textContent = "Envoi…";
   try{
-    const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"contact", who: who() || "Inconnu", subject: subj, message: msg, reply: "", thread: ctThread || ""})});
+    const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"contact", who: nm, dev: devId(), subject: subj, message: msg, reply: "", thread: ctThread || ""})});
     const j = await r.json();
     if(!j.ok){ st.textContent = j.error || "Envoi impossible."; b.disabled = false; return; }
     document.getElementById("ctSubject").value = ""; document.getElementById("ctMsg").value = "";
@@ -2395,7 +2399,7 @@ async function pollReplies(force){
   if(!force && Date.now() - replyPoll < 60000) return;
   replyPoll = Date.now();
   try{
-    const r = await fetch(syncUrl() + "?action=replies&who=" + encodeURIComponent(w) + "&t=" + Date.now());
+    const r = await fetch(syncUrl() + "?action=replies&who=" + encodeURIComponent(w) + "&dev=" + encodeURIComponent(devId()) + "&t=" + Date.now());
     const j = await r.json();
     if(j.ok){
       // Une seule fenêtre par discussion : garder la plus récente, retenir toutes les réponses à marquer lues
@@ -2412,7 +2416,7 @@ document.getElementById("msgAlert").addEventListener("click", e => {
   const b = e.target.closest("[data-rs]"); if(!b) return;
   const id = b.dataset.rs, r0 = myReplies.find(r => r.id === id);
   myReplies = myReplies.filter(r => r.id !== id); renderMsgAlert();
-  ((r0 && r0.ids) || [id]).forEach(x => fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"replySeen", id: x, who: who()})}).catch(() => {}));
+  ((r0 && r0.ids) || [id]).forEach(x => fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"replySeen", id: x, who: who(), dev: devId()})}).catch(() => {}));
   if(b.dataset.rsa === "reply" && r0){
     openContact(r0.thread || r0.id);
     document.getElementById("ctSubject").value = (/^re\s*:/i.test(r0.subject) ? "" : "Re : ") + r0.subject;
