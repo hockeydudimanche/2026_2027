@@ -6,7 +6,11 @@
 <meta name="theme-color" content="#0F2236">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hockey">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Hockey du dimanche 2026-27</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -55,8 +59,10 @@ h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:
 .tside button:hover{background:var(--board)}
 .tside button[aria-selected="true"]{background:var(--ink);color:var(--ice);border-color:var(--ink)}
 @media (max-width:520px){.tmain{font-size:1.2rem;padding:9px 20px}.tside button{padding:5px 12px;font-size:.95rem}}
-@media (max-width:420px){.tside{gap:5px}.tside button{padding:5px 9px;font-size:.88rem}}
+@media (max-width:420px){.tside{gap:5px}.tside button{padding:5px 9px;font-size:.88rem}.tbadge{margin-left:3px;min-width:16px;height:16px;font-size:.66rem;padding:0 4px}}
 [hidden]{display:none!important}
+@media (min-width:1100px){.tside{gap:5px}.tside button{padding:5px 10px;font-size:.95rem}}
+.tbadge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:var(--red);color:#fff;font:700 .72rem/1 Barlow,sans-serif;vertical-align:1px}
 
 .score{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:24px}
 .score div{background:var(--board);padding:12px 10px;text-align:center}
@@ -100,13 +106,11 @@ h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:
 .bonus .pres{color:var(--good);font-weight:600}
 .bonus .abs{color:var(--red);font-weight:600}
 .teams{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
-.thint{font-weight:400}
 .tchip{font:500 .9rem Barlow,sans-serif;border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .tchip .tlbl{font-size:.75rem;font-weight:600;opacity:.8}
 .tchip.tN{background:transparent;color:var(--muted);border:1px dashed var(--line)}
 .tchip.tB{background:#151515;color:#fff;border:2px solid #151515}
 .tchip.tW{background:#fff;color:#151515;border:2px solid #151515}
-.nteams{margin-top:6px;font-weight:600}
 @media (prefers-color-scheme: dark){ .tchip.tB{border-color:#8a8a8a} }
 .board{display:flex;flex-direction:column;gap:16px}
 .center{width:100%;order:3}
@@ -219,7 +223,6 @@ body.invmode header,body.invmode .tabs{display:none}
 .invgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .invgrid.two{grid-template-columns:1fr 1fr}
 .invgrid .shbtn{margin-top:4px;font-size:.95rem}
-.invfoot{text-align:center;color:var(--muted);font-size:.9rem;margin-top:20px}
 .board[data-tab="remplacants"] .lu{display:none!important}
 .known{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
 .known .kl{font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:6px}
@@ -253,7 +256,7 @@ body.invmode header,body.invmode .tabs{display:none}
 .contacttopw{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
 .contacttopw .contacttop{padding:2px 0 0}
 .contactname{font-size:.85rem;color:var(--muted)}
-.contacttopw[hidden],#contactAdminTxt[hidden]{display:none}
+.contacttopw[hidden]{display:none}
 .contactwrap[hidden],body.invmode .contactwrap{display:none}
 .contactwrap .btn{min-height:42px}
 .ctlbl{display:block;font-weight:600;font-size:.9rem;margin:10px 0 4px}
@@ -322,13 +325,7 @@ body.invmode header,body.invmode .tabs{display:none}
 @media (max-width:759px){.lgonly{display:none}.smonly{display:inline}}
 .htools{display:flex;flex-direction:column;align-items:flex-end;gap:0}
 .hmenu{position:relative}
-.gcal{display:inline-block;vertical-align:middle;margin-left:4px}
-.gcal summary{min-height:28px;padding:2px 4px;color:var(--muted)}
-.gcal summary::after{content:none!important}
-.gcal summary:hover,.gcal[open] summary{color:var(--blue);text-decoration:none}
-.gcal{position:static!important}
 .ghead{position:relative}
-.gcal .hpop{left:0;right:auto;top:calc(100% + 4px);width:min(290px,100%);font-weight:400}
 .hmenu summary{list-style:none;font:500 .85rem Barlow,sans-serif;border:0;background:transparent;color:var(--muted);border-radius:6px;padding:4px 6px;min-height:32px;cursor:pointer;display:flex;align-items:center;justify-content:flex-end}
 .hmenu summary:hover{color:var(--ink);text-decoration:underline}
 .hmenu summary::-webkit-details-marker{display:none}
@@ -355,10 +352,6 @@ body.invmode header,body.invmode .tabs{display:none}
 .hp-sep{height:1px;background:var(--line);margin:4px 0}
 .hp-i{display:flex;align-items:center;width:100%;box-sizing:border-box;font:500 .95rem Barlow,sans-serif;text-align:left;background:transparent;border:0;border-radius:6px;padding:9px 8px;color:var(--ink);text-decoration:none;cursor:pointer;min-height:40px}
 .hp-i:hover{background:var(--ice)}
-.calrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)}
-.callbl{font-size:.85rem;opacity:.8;margin-right:2px}
-.calbtn{font:600 .85rem Barlow,sans-serif;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 11px;min-height:32px;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
-.calbtn:hover{background:rgba(255,255,255,.22)}
 
 .next .nline.full{color:#5CC99A}
 .next .nline.short{color:#FF6B7A}
@@ -433,8 +426,6 @@ header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}
 .foot{flex-direction:column;align-items:flex-start}
 .foot .links{display:flex;flex-wrap:wrap;gap:6px 16px}
 .link{background:none;border:0;color:var(--blue);font:500 .9rem Barlow,sans-serif;cursor:pointer;text-decoration:underline;padding:6px 0}
-.adminbox{width:100%}
-.adminbox .panel{margin:8px 0 0}
 .loggrid{display:grid;gap:18px}
 @media (min-width:860px){.seencol{position:sticky;top:12px}}
 @media (min-width:860px){.loggrid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
@@ -485,7 +476,6 @@ header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}
 .bub .bw{display:block;font-size:.75rem;font-weight:700;opacity:.75;margin-bottom:2px;white-space:normal}
 .bub.pl{align-self:flex-start;background:#fff;color:#1a1a1a;border:1px solid var(--line);border-bottom-left-radius:4px}
 .bub.ad{align-self:flex-end;background:#1B4FA0;color:#fff;border-bottom-right-radius:4px}
-.archbody{white-space:pre-wrap;background:var(--ice);border-radius:8px;padding:8px 10px;margin:6px 0;overflow-wrap:anywhere}
 .msgsep{border:0;border-top:2px solid var(--line);margin:8px 0 6px;position:relative}
 #annOpen{background:var(--red);border-color:var(--red)}
 .msgact{display:flex;gap:8px;margin:2px 0 0}
@@ -497,7 +487,6 @@ header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}
 .anntxt{white-space:pre-wrap;background:var(--ice);border-radius:8px;padding:8px 10px;margin-top:6px;overflow-wrap:anywhere;font-size:.95rem}
 .archbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
 .seengap{border-top:2px solid var(--line);margin-top:10px}
-.seensec{font:600 1rem "Barlow Condensed",sans-serif;color:var(--muted);margin:12px 0 2px}
 .logtools{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
 .logtools .btn{min-height:38px;padding:6px 12px;font-size:.95rem}
 .btn.ghost.danger{color:var(--red);border-color:var(--red)}
@@ -525,7 +514,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <span class="season">Saison 2026-27</span>
     <div class="meline"><span id="meLine"></span> <button class="link" id="changeWho">Changer de nom</button></div></div>
     <div class="htools"><details class="hmenu hadmin" id="adminMenu" hidden><summary id="adminSum"></summary><div class="hpop adminpop" id="adminBox"></div></details><button class="quickout" id="quickOut" hidden>Déconnexion</button></div></div>
-    <div class="syncrow"><div class="syncl"><p class="sync" id="sync" aria-live="polite"></p><span class="contact" id="contactAdminTxt">Contact application - Eric Marchand</span><span class="contacttopw" id="contactTopW" hidden><button class="link contacttop" id="contactTop">Contacter l’administrateur</button><span class="contactname">Eric Marchand</span></span></div><div class="htools hcal"><details class="hmenu"><summary><svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="#C8102E"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>Itinéraire</summary><div class="hpop" id="mapPop"></div></details><details class="hmenu"><summary><svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 13v5M9.5 15.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="lgonly">Ajouter au calendrier</span><span class="smonly">Calendrier</span></summary><div class="hpop" id="calPop"></div></details></div></div>
+    <div class="syncrow"><div class="syncl"><p class="sync" id="sync" aria-live="polite"></p><span class="contacttopw" id="contactTopW" hidden><button class="link contacttop" id="contactTop">Contacter l’administrateur</button><span class="contactname">Eric Marchand</span></span></div><div class="htools hcal"><details class="hmenu"><summary><svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z" fill="#C8102E"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>Itinéraire</summary><div class="hpop" id="mapPop"></div></details><details class="hmenu"><summary><svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 13v5M9.5 15.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="lgonly">Ajouter au calendrier</span><span class="smonly">Calendrier</span></summary><div class="hpop" id="calPop"></div></details></div></div>
   </header>
 
   <section id="setup" hidden>
@@ -998,10 +987,6 @@ function rosterOf(date){
   [...new Set(cal().subs[date] || [])].forEach(n => out.push({key:"s", name:n, label:n, full:n, team:t.s[n] || ""}));
   return out;
 }
-function teamLines(date, sep){
-  const r = rosterOf(date);
-  return ["B","W"].map(k => { const l = r.filter(x => x.team === k).map(x => esc(x.label)); return l.length ? `${TEAM_NAME[k]} : ${l.join(", ")}` : ""; }).filter(Boolean).join(sep);
-}
 const reasonOf = (date,i) => ((cal().reasons||{})[date] || {})[i] || "";
 const isAbsentP = (date,i) => (cal().absent[date]||[]).includes(i);
 const isAbsK = (date,k) => k.startsWith("p:") ? isAbsentP(date, +k.slice(2)) : ((cal().absentN||{})[date] || []).includes(k.slice(2));
@@ -1081,13 +1066,6 @@ function luCount(date){
   const sk = t => Object.keys(l[t]).filter(ps => ps !== "G1G").length;
   const w = sk("W"), b = sk("B"), g = (l.W.G1G ? 1 : 0) + (l.B.G1G ? 1 : 0);
   return (w || b || g) ? `Blanc ${w}/10, Noir ${b}/10<br>Goaler ${g}/2` : "";
-}
-function luLines(date){
-  const l = luOf(date);
-  return ["W","B"].map(t => {
-    const names = GROUPS.flatMap(g => g.pos.map(ps => l[t][g.id+ps])).filter(Boolean).map(v => esc(valShort(v)));
-    return names.length ? `${TEAM_SHORT[t]} : ${names.join(", ")}` : "";
-  }).filter(Boolean).join("<br>");
 }
 function placedAt(date, v){
   const l = luOf(date);
@@ -1354,23 +1332,6 @@ function renderTools(){
     <a class="hp-i" href="https://waze.com/ul?q=${q}&navigate=yes" target="_blank" rel="noopener">Waze</a>`
     : `<div class="hp-n">L’adresse de l’aréna n’est pas encore entrée.${isAdmin() ? " Ajoute-la dans Options admin." : ""}</div>`;
 }
-// Petite icône calendrier sur chaque match à venir : ajouter CE match seulement
-function gameCalMenu(date){
-  if(effD(date) < todayStr() || isCancelled(date)) return "";
-  return `<details class="hmenu gcal" data-gcal="${date}"><summary aria-label="Ajouter le match du ${esc(fmtDate(effD(date)))} à mon calendrier" title="Ajouter ce match à mon calendrier"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 13v5M9.5 15.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary>
-    <div class="hpop"><div class="hp-t">Ajouter ce match : ${whenLbl(date)}</div>
-    <a class="hp-i" href="${esc(googleLink(date))}" target="_blank" rel="noopener">Google Agenda</a>
-    <button class="hp-i" data-ics="${date}">Apple / iCal (iPhone, Mac)</button>
-    <a class="hp-i" href="${esc(outlookLink(date,false))}" target="_blank" rel="noopener">Outlook (personnel)</a>
-    <a class="hp-i" href="${esc(outlookLink(date,true))}" target="_blank" rel="noopener">Outlook / Teams (travail)</a></div></details>`;
-}
-function calMenuHtml(date){
-  return `<div class="calrow"><span class="callbl">Ajouter au calendrier :</span>
-    <a class="calbtn" href="${esc(googleLink(date))}" target="_blank" rel="noopener">Google</a>
-    <button class="calbtn" data-ics="${date}">Apple / iCal</button>
-    <a class="calbtn" href="${esc(outlookLink(date,false))}" target="_blank" rel="noopener">Outlook</a>
-    <a class="calbtn" href="${esc(outlookLink(date,true))}" target="_blank" rel="noopener">Outlook / Teams (travail)</a></div>`;
-}
 document.addEventListener("click", e => {
   if(!e.target.isConnected) return;
   document.querySelectorAll(".hmenu[open]").forEach(m => { if(!m.contains(e.target) || e.target.closest(".hp-i")) setTimeout(() => m.removeAttribute("open"), 0); });
@@ -1454,6 +1415,8 @@ function renderPay(){
   document.getElementById("sIn").textContent = money(inc);
   document.getElementById("sDue").textContent = money(due);
   document.getElementById("sPaid").textContent = `${paidCount}/${PLAYERS.length}`;
+  const owing = admin ? PLAYERS.filter((x, i) => { const pp = D.players[i] || {}; return pp.plan && !pp.paid; }).length : 0;
+  setBadge("t-paiements", owing, owing > 1 ? "joueurs n’ont pas payé" : "joueur n’a pas payé");
 }
 
 function renderCal(){
@@ -1606,7 +1569,7 @@ function renderFoot(force){
 }
 
 function render(){
-  try { renderPay(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); document.getElementById("contactWrap").hidden = isAdmin(); document.getElementById("changeWho").hidden = !adminCode(); document.getElementById("contactTopW").hidden = isAdmin(); document.getElementById("contactAdminTxt").hidden = !isAdmin(); pingSeen(); pollMsgs(); }
+  try { renderPay(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); document.getElementById("contactWrap").hidden = isAdmin(); document.getElementById("changeWho").hidden = !adminCode(); document.getElementById("contactTopW").hidden = isAdmin(); pingSeen(); pollMsgs(); }
   catch(err){ showErr(err); }
 }
 let flash = null;
@@ -2501,12 +2464,21 @@ document.getElementById("annList").addEventListener("click", async e => {
   else if(a === "delno"){ annDelAsk = null; renderAnnList(); }
   else if(a === "delyes"){ annDelAsk = null; annData = annData.filter(x => x.id !== id); renderAnnList(); try{ const j = await annPost({action:"annDel", id}); if(j.ok && j.anns){ annData = j.anns; renderAnnList(); } }catch(err){} }
 });
+// Pastille rouge (nombre) sur un onglet ; 0 = pas de pastille
+function setBadge(id, n, label){
+  const t = document.getElementById(id); if(!t) return;
+  let b = t.querySelector(".tbadge");
+  if(!n){ if(b) b.remove(); return; }
+  if(!b){ b = document.createElement("span"); b.className = "tbadge"; t.appendChild(b); }
+  b.textContent = n > 99 ? "99+" : n; b.setAttribute("aria-label", n + " " + label);
+}
 function renderMsgAlert(){
   const ae = document.activeElement;
   if(ae && ae.classList && ae.classList.contains("rtxtA")) return;
   renderMsgArch();
   const box = document.getElementById("msgAlert");
   if(!isAdmin()){
+    setBadge("t-messages", 0);
     const rn = ls.get(K.renamed);
     box.hidden = !myReplies.length && !rn && !myAnns.length;
     box.innerHTML = (rn ? `<div class="malert" role="alert">${WARN_SVG}<div class="mt"><b>Ton nom a été corrigé par l’administrateur</b><span class="msub">Tu es maintenant <strong>${esc(rn)}</strong>.</span></div><div class="mbtns"><button class="mok" data-rnok="1">OK</button></div></div>` : "") + myReplies.map(r => `<div class="malert rep" role="alert">${WARN_SVG}
@@ -2518,6 +2490,7 @@ function renderMsgAlert(){
   }
   const unread = msgData.filter(m => !m.read);
   box.hidden = !unread.length;
+  setBadge("t-messages", unread.length, unread.length > 1 ? "messages non lus" : "message non lu");
   if(!unread.length){ box.innerHTML = ""; return; }
   box.innerHTML = unread.map(m => `<div class="malert" role="alert">${WARN_SVG}
     <div class="mt"><b>Nouveau message de ${esc(m.who)}</b>
@@ -2721,6 +2694,15 @@ document.getElementById("setupGo").addEventListener("click", async () => {
   if(s && /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(s)){
     ls.set(K.url, s);
   }
+  // Garder ?s= dans l’adresse : sur iPhone, « Sur l’écran d’accueil » enregistre l’adresse affichée,
+  // et l’icône a sa propre mémoire. Sans ?s=, elle ne saurait pas où trouver les données.
+  try{
+    const q = new URLSearchParams(location.search);
+    if(!q.get("s") && !q.get("invite") && ls.get(K.url)){
+      q.set("s", ls.get(K.url));
+      history.replaceState(null, "", location.pathname + "?" + q.toString() + location.hash);
+    }
+  }catch(e){}
 })();
 
 setInterval(() => { if(document.visibilityState === "visible") refresh(); }, 30000);
