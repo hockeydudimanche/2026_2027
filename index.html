@@ -485,14 +485,14 @@ header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}
 .bub.ad{align-self:flex-end;background:#1B4FA0;color:#fff;border-bottom-right-radius:4px}
 .archbody{white-space:pre-wrap;background:var(--ice);border-radius:8px;padding:8px 10px;margin:6px 0;overflow-wrap:anywhere}
 .msgsep{border:0;border-top:2px solid var(--line);margin:8px 0 6px;position:relative}
-.hbtns{display:flex;gap:8px;align-items:center}
+#annOpen{background:var(--red);border-color:var(--red)}
+.msgact{display:flex;gap:8px;margin:2px 0 0}
+.msgact .btn.allcall{flex:1;justify-content:center;padding:8px 8px;font-size:.9rem;white-space:nowrap}
+.msgact .btn.allcall svg{flex-shrink:0}
 .btn.allcall{display:inline-flex;align-items:center;gap:6px;width:auto;margin:0;padding:8px 14px;min-height:40px;font-size:.95rem}
 #annList{margin-top:14px}
 #annList .annlh{font-weight:700;font-size:.9rem;margin:6px 0 2px;padding-top:8px;border-top:1px solid var(--line)}
 .anntxt{white-space:pre-wrap;background:var(--ice);border-radius:8px;padding:8px 10px;margin-top:6px;overflow-wrap:anywhere;font-size:.95rem}
-.malert.ann{background:#E8F0FE;border-color:var(--blue);color:#0b2a5b}
-.malert.ann .mbtns button{border-color:#0b2a5b;color:#0b2a5b}
-.malert.ann .mbtns .mok{background:#0b2a5b;color:#fff}
 .archbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
 .seengap{border-top:2px solid var(--line);margin-top:10px}
 .seensec{font:600 1rem "Barlow Condensed",sans-serif;color:var(--muted);margin:12px 0 2px}
@@ -558,6 +558,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="mcalleg"><span><i class="lg reg"></i>Match</span><span><i class="lg nx"></i>Prochain</span><span><i class="lg op"></i>Option</span><span><i class="lg ex"></i>Extra</span><span><i class="lg cx"></i>Annulé</span></div>
       <div id="mcalBody"></div>
       <p class="hint" style="margin:8px 0 0">Touche un match pour aller à sa carte.</p>
+    </div>
+  </div>
+  <div class="ov" id="pmOv" hidden role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+    <div class="ovbox">
+      <div class="ovhead"><span id="pmTitle">Message à un joueur</span><button class="ovx" data-po="close" aria-label="Fermer">×</button></div>
+      <label class="ctlbl" for="pmTo">À</label><select id="pmTo" class="ctin"></select>
+      <label class="ctlbl" for="pmSubject">Sujet</label><input type="text" id="pmSubject" class="ctin" maxlength="100" autocomplete="off">
+      <label class="ctlbl" for="pmMsg">Message</label><textarea id="pmMsg" class="ctin" rows="6" maxlength="1500"></textarea>
+      <p class="hint" style="margin:8px 0 0">Seul ce joueur verra le message, en jaune en haut de sa page. Sa réponse arrivera dans tes Messages.</p>
+      <p class="shnote" id="pmStatus" aria-live="polite"></p>
+      <button class="shbtn pri" id="pmSend">Envoyer</button>
+      <button class="shbtn" id="pmCancel" data-po="close">Annuler</button>
     </div>
   </div>
   <div class="ov" id="annOv" hidden role="dialog" aria-modal="true" aria-labelledby="annTitle">
@@ -643,7 +655,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   <section id="messages" hidden>
     <div class="logcol msgcol">
-      <div class="colhead"><h2 class="bkh">Messages</h2><span class="hbtns"><button class="btn allcall" id="annOpen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 10v4h4l6 5V5L7 10z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>All Call</button><button class="btn ghost refbtn" id="msgRefresh">Actualiser</button></span></div>
+      <div class="colhead"><h2 class="bkh">Messages</h2><button class="btn ghost refbtn" id="msgRefresh">Actualiser</button></div>
+      <div class="msgact"><button class="btn allcall" id="annOpen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 10v4h4l6 5V5L7 10z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>All Call</button><button class="btn allcall" id="pmOpen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>Message à un joueur</button></div>
       <hr class="msgsep">
       <div id="msgArch"></div>
     </div>
@@ -2429,11 +2442,33 @@ document.getElementById("msgArch").addEventListener("click", e => {
   else if(a === "delyes"){ msgDelAsk = null; const t0 = m ? thr(m) : id; msgData = msgData.filter(x => x.id !== id && thr(x) !== t0); renderMsgAlert(); msgPost({action:"msgDel", id}); }
 });
 document.getElementById("msgRefresh").addEventListener("click", () => pollMsgs(true));
+function openPm(){
+  document.getElementById("pmTo").innerHTML = `<option value="">Choisis un joueur…</option>` + annPlayers().map(n => `<option>${esc(n)}</option>`).join("");
+  ["pmSubject","pmMsg"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("pmStatus").textContent = ""; document.getElementById("pmCancel").textContent = "Annuler";
+  document.getElementById("pmOv").hidden = false; document.getElementById("pmTo").focus();
+}
+function closePm(){ document.getElementById("pmOv").hidden = true; const b = document.getElementById("pmOpen"); if(b) b.focus(); }
+document.getElementById("pmOpen").addEventListener("click", openPm);
+document.getElementById("pmOv").addEventListener("click", e => { if(e.target.id === "pmOv" || e.target.closest("[data-po=close]")) closePm(); });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !document.getElementById("pmOv").hidden) closePm(); });
+document.getElementById("pmSend").addEventListener("click", async () => {
+  const to = document.getElementById("pmTo"), su = document.getElementById("pmSubject"), me = document.getElementById("pmMsg"), st = document.getElementById("pmStatus"), bt = document.getElementById("pmSend");
+  if(!to.value){ st.textContent = "Choisis un joueur."; to.focus(); return; }
+  if(!su.value.trim() || !me.value.trim()){ st.textContent = "Écris un sujet et un message."; (su.value.trim() ? me : su).focus(); return; }
+  bt.disabled = true; st.textContent = "Envoi…";
+  try{
+    const j = await annPost({action:"adminMsg", to: to.value, subject: su.value.trim(), message: me.value.trim()});
+    if(j.ok){ if(j.messages){ msgData = j.messages; renderMsgAlert(); } st.textContent = `✓ Envoyé à ${to.value}.`; su.value = ""; me.value = ""; to.value = ""; document.getElementById("pmCancel").textContent = "Fermer"; }
+    else st.textContent = j.error || "Envoi impossible.";
+  }catch(err){ st.textContent = "Envoi impossible. Vérifie ta connexion."; }
+  bt.disabled = false;
+});
 function resetAnnBtn(){ const bt = document.getElementById("annSend"); bt.dataset.ask = ""; bt.textContent = "Envoyer à tous"; }
 function openAnn(){
   document.getElementById("annSubject").value = ""; document.getElementById("annMsg").value = "";
   document.getElementById("annStatus").textContent = ""; resetAnnBtn(); document.getElementById("annCancel").textContent = "Annuler";
-  document.getElementById("annHint").textContent = `Le message s’affichera en bleu en haut de la page des ${annPlayers().length} joueurs. Ils pourront te répondre en privé.`;
+  document.getElementById("annHint").textContent = `Le message s’affichera en jaune en haut de la page des ${annPlayers().length} joueurs. Ils pourront te répondre en privé.`;
   renderAnnList(); document.getElementById("annOv").hidden = false; document.getElementById("annSubject").focus(); pollAnns();
 }
 function closeAnn(){ document.getElementById("annOv").hidden = true; annDelAsk = null; const b = document.getElementById("annOpen"); if(b) b.focus(); }
@@ -2470,7 +2505,7 @@ function renderMsgAlert(){
     const rn = ls.get(K.renamed);
     box.hidden = !myReplies.length && !rn && !myAnns.length;
     box.innerHTML = (rn ? `<div class="malert" role="alert">${WARN_SVG}<div class="mt"><b>Ton nom a été corrigé par l’administrateur</b><span class="msub">Tu es maintenant <strong>${esc(rn)}</strong>.</span></div><div class="mbtns"><button class="mok" data-rnok="1">OK</button></div></div>` : "") + myReplies.map(r => `<div class="malert rep" role="alert">${WARN_SVG}
-      <div class="mt"><b>Nouvelle réponse de l’administrateur</b><span class="mwhen">${esc(msgWhen(r.answerDate).replace("Envoyé", "Envoyée"))}</span><span class="msub">Sujet : ${esc(r.subject.replace(/^re\s*:\s*/i, ""))}</span>${convHtml(r.conv && r.conv.length ? r.conv : [{date:"", message:r.message, answer:r.answer, answerDate:r.answerDate}], "", true)}</div>
+      <div class="mt"><b>${(r.conv || []).some(x => x.message) ? "Nouvelle réponse de l’administrateur" : "Nouveau message de l’administrateur"}</b><span class="mwhen">${esc((r.conv || []).some(x => x.message) ? msgWhen(r.answerDate).replace("Envoyé", "Envoyée") : msgWhen(r.answerDate))}</span><span class="msub">Sujet : ${esc(r.subject.replace(/^re\s*:\s*/i, ""))}</span>${convHtml(r.conv && r.conv.length ? r.conv : [{date:"", message:r.message, answer:r.answer, answerDate:r.answerDate}], "", true)}</div>
       <div class="mbtns"><button class="mok" data-rs="${esc(r.id)}" data-rsa="reply">Répondre</button><button data-rs="${esc(r.id)}" data-rsa="close">Fermer</button></div></div>`).join("") + myAnns.map(a => `<div class="malert ann" role="alert">${ANN_SVG}
       <div class="mt"><b>Message de l’administrateur à tous les joueurs</b><span class="mwhen">${esc(msgWhen(a.date))}</span><span class="msub">Sujet : ${esc(a.subject)}</span><div class="mbody">${esc(a.message)}</div></div>
       <div class="mbtns"><button class="mok" data-as="${esc(a.id)}" data-asa="reply">Répondre</button><button data-as="${esc(a.id)}" data-asa="close">Fermer</button></div></div>`).join("");
