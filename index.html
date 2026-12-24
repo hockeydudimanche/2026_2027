@@ -551,7 +551,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   <div class="ov" id="contactOv" hidden role="dialog" aria-modal="true" aria-labelledby="ctTitle">
     <div class="ovbox">
       <div class="ovhead"><span id="ctTitle">Contacter l’administrateur</span><button class="ovx" data-ct="close" aria-label="Fermer">×</button></div>
-      <div id="ctNameWrap" hidden><label class="ctlbl" for="ctName">Ton nom</label><input type="text" id="ctName" class="ctin" maxlength="40" autocomplete="name"></div>
+      <div id="ctNameWrap" hidden><label class="ctlbl" for="ctNameSel">Ton nom</label><select id="ctNameSel" class="ctin"></select><input type="text" id="ctName" class="ctin" maxlength="40" autocomplete="name" placeholder="Ton nom (remplaçant ou autre)" hidden style="margin-top:6px"></div>
       <label class="ctlbl" for="ctSubject">Sujet</label>
       <input type="text" id="ctSubject" class="ctin" maxlength="100" autocomplete="off">
       <label class="ctlbl" for="ctMsg">Message</label>
@@ -2159,7 +2159,8 @@ function openContact(thread){
   ctFocus = document.activeElement;
   document.getElementById("ctStatus").textContent = "";
   document.getElementById("ctSubject").value = ""; document.getElementById("ctMsg").value = "";
-  document.getElementById("ctNameWrap").hidden = !!who(); document.getElementById("ctName").value = "";
+  document.getElementById("ctNameWrap").hidden = !!who(); document.getElementById("ctName").value = ""; document.getElementById("ctName").hidden = true;
+  document.getElementById("ctNameSel").innerHTML = `<option value="">Choisis ton nom…</option>` + ALLK.map(kFull).filter(n => !isProtected(n)).map(n => `<option>${esc(n)}</option>`).join("") + `<option value="__autre">Autre (remplaçant, nouveau joueur…)</option>`;
   document.getElementById("contactOv").hidden = false;
   document.getElementById("ctSubject").focus();
 }
@@ -2169,14 +2170,16 @@ function closeContact(){
 }
 document.getElementById("contactBtn").addEventListener("click", () => openContact(null));
 document.getElementById("contactTop").addEventListener("click", () => openContact(null));
+document.getElementById("ctNameSel").addEventListener("change", e => { const o = e.target.value === "__autre", t = document.getElementById("ctName"); t.hidden = !o; if(o) t.focus(); document.getElementById("ctStatus").textContent = ""; });
 ["ctName","ctSubject","ctMsg"].forEach(id => document.getElementById(id).addEventListener("input", () => { document.getElementById("ctStatus").textContent = ""; }));
 document.getElementById("contactOv").addEventListener("click", async e => {
   if(e.target.id === "contactOv"){ closeContact(); return; }
   const b = e.target.closest("[data-ct]"); if(!b) return;
   if(b.dataset.ct === "close"){ closeContact(); return; }
   const subj = document.getElementById("ctSubject").value.trim(), msg = document.getElementById("ctMsg").value.trim(), st = document.getElementById("ctStatus");
-  const nm = who() || document.getElementById("ctName").value.trim();
-  if(!nm){ st.textContent = "Écris ton nom."; document.getElementById("ctName").focus(); return; }
+  const selV = document.getElementById("ctNameSel").value;
+  const nm = who() || (selV === "__autre" ? document.getElementById("ctName").value.trim() : selV);
+  if(!nm){ st.textContent = selV === "__autre" ? "Écris ton nom." : "Choisis ton nom dans la liste."; (selV === "__autre" ? document.getElementById("ctName") : document.getElementById("ctNameSel")).focus(); return; }
   if(!subj){ st.textContent = "Écris un sujet."; document.getElementById("ctSubject").focus(); return; }
   if(!msg){ st.textContent = "Écris un message."; document.getElementById("ctMsg").focus(); return; }
   if(!syncUrl()){ st.textContent = "L’application n’est pas reliée à la feuille Google : utilise le lien reçu."; return; }
