@@ -113,7 +113,7 @@ h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:
 .luW{order:1}.luB{order:2}
 .lu{display:none;border-radius:12px;padding:14px;border:2px solid #151515}
 .board.show .lu{display:block}
-.board[data-tab="paiements"] .lu,.board[data-tab="log"] .lu{display:none!important}
+.board[data-tab="paiements"] .lu,.board[data-tab="log"] .lu,.board[data-tab="messages"] .lu{display:none!important}
 .lutoggle{display:block;width:100%;font:600 1rem Barlow,sans-serif;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--board);color:var(--ink);cursor:pointer;margin-bottom:12px}
 #luPanels .lu{display:block;margin-bottom:12px}
 @media (min-width:1100px){
@@ -386,11 +386,12 @@ header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}
 .adminbox{width:100%}
 .adminbox .panel{margin:8px 0 0}
 .loggrid{display:grid;gap:18px}
+@media (min-width:860px){.seencol{position:sticky;top:12px}}
 @media (min-width:860px){.loggrid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
 @media (min-width:1100px){.board[data-tab="log"]{grid-template-columns:minmax(0,1100px)}.board[data-tab="log"] .center{max-width:1100px}}
 .logcol{background:var(--board);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .logcol .logrow{background:var(--ice)}
-@media (min-width:860px){.seencol{position:sticky;top:12px}}
+
 .colhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 .colhead .bkh{margin:0}
 .refbtn{min-height:34px!important;padding:4px 12px!important;font-size:.9rem!important}
@@ -414,6 +415,21 @@ header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}
 .malert .mbtns{display:flex;flex-direction:column;gap:6px}
 .malert .mbtns button{font:700 .9rem Barlow,sans-serif;border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer;border:1.5px solid #3a2a00;background:transparent;color:#3a2a00;white-space:nowrap}
 .malert .mbtns .mok{background:#3a2a00;color:#FFF4D6}
+.msgcol{max-width:720px;margin:0 auto}
+@media (min-width:1100px){.board[data-tab="messages"]{grid-template-columns:minmax(0,1000px)}.board[data-tab="messages"] .center{max-width:1000px}}
+.rform{margin-top:8px}
+.rform .rbtns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.ansbox{background:#E8F0FC;border-left:0;border-radius:8px;padding:8px 10px;margin-top:6px}
+.ansbox .anshead{display:block;font-size:.8rem;font-weight:700;color:#1B4FA0}
+.ansbox .ansbody{white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0}
+.ansbox .ansseen{display:block;font-size:.8rem;color:var(--muted)}
+.conv{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.bub{max-width:86%;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:12px;padding:7px 10px;font-size:.95rem;line-height:1.35}
+.bub .bw{display:block;font-size:.75rem;font-weight:700;opacity:.75;margin-bottom:2px;white-space:normal}
+.bub.pl{align-self:flex-start;background:#fff;color:#1a1a1a;border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub.ad{align-self:flex-end;background:#1B4FA0;color:#fff;border-bottom-right-radius:4px}
+.archbody{white-space:pre-wrap;background:var(--ice);border-radius:8px;padding:8px 10px;margin:6px 0;overflow-wrap:anywhere}
+.archbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:6px}
 .seengap{border-top:2px solid var(--line);margin-top:10px}
 .seensec{font:600 1rem "Barlow Condensed",sans-serif;color:var(--muted);margin:12px 0 2px}
 .logtools{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
@@ -496,6 +512,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <button role="tab" id="t-remplacants" data-tab="remplacants" aria-selected="false">Remplaçants</button>
       <button role="tab" id="t-archives" data-tab="archives" aria-selected="false">Archives</button>
       <button role="tab" id="t-paiements" data-tab="paiements" aria-selected="false">Paiements</button>
+      <button role="tab" id="t-messages" data-tab="messages" aria-selected="false" hidden>Messages</button>
       <button role="tab" id="t-log" data-tab="log" aria-selected="false" hidden>Log</button>
     </div>
   </nav>
@@ -537,6 +554,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <h2 class="bkh">Liste de remplaçants</h2>
         <div id="bkList"></div>
       </div>
+    </div>
+  </section>
+
+  <section id="messages" hidden>
+    <div class="logcol msgcol">
+      <div class="colhead"><h2 class="bkh">Messages</h2><button class="btn ghost refbtn" id="msgRefresh">Actualiser</button></div>
+      <p class="hint" style="margin:0 0 10px">Les messages fermés, avec tes réponses. Les nouveaux messages s’affichent en jaune en haut de la page.</p>
+      <div id="msgArch"></div>
     </div>
   </section>
 
@@ -1427,6 +1452,7 @@ let lastAdminState = null;
 function renderFoot(force){
   document.getElementById("meLine").textContent = `Connecté en tant que ${who()}${isAdmin() ? " (administrateur)" : ""}.`;
   document.getElementById("t-log").hidden = !isAdmin();
+  document.getElementById("t-messages").hidden = !isAdmin();
   document.getElementById("t-paiements").hidden = !isAdmin();
   if(!isAdmin() && !document.getElementById("paiements").hidden) showTab("calendrier");
   const menu = document.getElementById("adminMenu");
@@ -1747,9 +1773,9 @@ document.getElementById("log").addEventListener("change", e => {
 });
 
 /* ---------- Onglets ---------- */
-const TABS = ["calendrier","paiements","archives","remplacants","log"];
+const TABS = ["calendrier","paiements","archives","remplacants","messages","log"];
 function showTab(name){
-  if((name === "log" || name === "paiements") && !isAdmin()) name = "calendrier";
+  if((name === "log" || name === "paiements" || name === "messages") && !isAdmin()) name = "calendrier";
   TABS.forEach(n => {
     document.getElementById(n).hidden = n !== name;
     document.getElementById("t-"+n).setAttribute("aria-selected", n === name);
@@ -1765,6 +1791,7 @@ function showTab(name){
   } else if(name === "calendrier" && selGame && selGame < today){ selGame = null; pendingSlot = null; }
   if(document.getElementById("app") && !document.getElementById("app").hidden) render();
   if(name === "log"){ loadLog(); loadSeen(); }
+  if(name === "messages") pollMsgs(true);
 }
 document.querySelector(".tabs").addEventListener("click", e => {
   const b = e.target.closest("button"); if(!b) return;
@@ -2056,7 +2083,9 @@ document.getElementById("remplacants").addEventListener("click", e => {
 
 /* ---------- Contacter l’administrateur ---------- */
 let ctFocus = null;
-function openContact(){
+let ctThread = null;
+function openContact(thread){
+  ctThread = typeof thread === "string" ? thread : null;
   ctFocus = document.activeElement;
   document.getElementById("ctStatus").textContent = "";
   document.getElementById("contactOv").hidden = false;
@@ -2066,7 +2095,7 @@ function closeContact(){
   document.getElementById("contactOv").hidden = true;
   if(ctFocus && ctFocus.isConnected) ctFocus.focus();
 }
-document.getElementById("contactBtn").addEventListener("click", openContact);
+document.getElementById("contactBtn").addEventListener("click", () => openContact(null));
 ["ctSubject","ctMsg"].forEach(id => document.getElementById(id).addEventListener("input", () => { document.getElementById("ctStatus").textContent = ""; }));
 document.getElementById("contactOv").addEventListener("click", async e => {
   if(e.target.id === "contactOv"){ closeContact(); return; }
@@ -2078,7 +2107,7 @@ document.getElementById("contactOv").addEventListener("click", async e => {
   if(!syncUrl()){ st.textContent = "L’application n’est pas reliée à la feuille Google : utilise le lien reçu."; return; }
   b.disabled = true; st.textContent = "Envoi…";
   try{
-    const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"contact", who: who() || "Inconnu", subject: subj, message: msg, reply: document.getElementById("ctReply").value.trim()})});
+    const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"contact", who: who() || "Inconnu", subject: subj, message: msg, reply: document.getElementById("ctReply").value.trim(), thread: ctThread || ""})});
     const j = await r.json();
     if(!j.ok){ st.textContent = j.error || "Envoi impossible."; b.disabled = false; return; }
     document.getElementById("ctSubject").value = ""; document.getElementById("ctMsg").value = ""; document.getElementById("ctReply").value = "";
@@ -2137,22 +2166,138 @@ function replyLink(r){
   if(d.replace(/\D/g, "").length >= 7) return `<a href="tel:${esc(d)}">${esc(r)}</a>`;
   return esc(r);
 }
+let msgReplyOpen = null, msgDraft = {}, myReplies = [], replyPoll = 0;
+const thr = m => m.thread || m.id;
+function threadRows(t){ return msgData.filter(x => thr(x) === t).sort((a, b) => String(a.date).localeCompare(String(b.date))); }
+function shortWhen(iso){ const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("fr-CA", {weekday:"short", day:"numeric", month:"short"}) + ", " + fmtTime(d); }
+// Discussion complète : messages du joueur à gauche, réponses de l’administrateur à droite
+function convHtml(rows, playerName, mine){
+  return `<div class="conv">` + rows.map(x => (x.message ? `<div class="bub pl"><span class="bw">${esc(mine ? "Toi" : playerName)} · ${esc(shortWhen(x.date))}</span>${esc(x.message)}</div>` : "") +
+    (x.answer ? `<div class="bub ad"><span class="bw">${mine ? "Administrateur" : "Toi"} · ${esc(shortWhen(x.answerDate))}</span>${esc(x.answer)}</div>` : "")).join("") + `</div>`;
+}
+function answerBlock(m){
+  if(msgReplyOpen === m.id) return `<div class="rform"><label class="ctlbl" for="rtxt-${esc(m.id)}">Ta réponse à ${esc(m.who)}</label><textarea class="ctin rtxtA" id="rtxt-${esc(m.id)}" data-id="${esc(m.id)}" rows="4" maxlength="1500">${esc(msgDraft[m.id] != null ? msgDraft[m.id] : "")}</textarea>
+    <div class="rbtns"><button class="bkbtn" data-rp="cancel">Annuler</button><button class="addbtn" data-rp="send" data-id="${esc(m.id)}">Envoyer la réponse</button></div><p class="hint rmsg" aria-live="polite" style="margin:4px 0 0"></p></div>`;
+  if(false) return `<div class="ansbox"><span class="anshead">Ta réponse · ${esc(msgWhen(m.answerDate).replace("Envoyé", "envoyée"))}</span><div class="ansbody">${esc(m.answer)}</div><span class="ansseen">${m.answerSeen ? "✓ Lue par " + esc(m.who) : "Pas encore lue par " + esc(m.who)}</span></div>`;
+  return "";
+}
+async function sendAnswer(id){
+  const ta = document.getElementById("rtxt-" + id), txt = ta ? ta.value.trim() : "";
+  const st = ta && ta.closest(".rform").querySelector(".rmsg");
+  if(!txt){ if(st) st.textContent = "Écris une réponse."; return; }
+  if(st) st.textContent = "Envoi…";
+  try{
+    const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"msgReply", id, text: txt, who: who(), code: adminCode() || ""})});
+    const j = await r.json();
+    if(!j.ok){ if(st) st.textContent = j.error || "Envoi impossible."; return; }
+    msgReplyOpen = null; delete msgDraft[id]; const mm = msgData.find(x => x.id === id); msgOpen.add(mm ? thr(mm) : id);
+    msgData = j.messages || msgData; renderMsgAlert();
+  }catch(e){ if(st) st.textContent = "Pas de connexion. Réessaie plus tard."; }
+}
+document.addEventListener("input", e => { if(e.target.classList && e.target.classList.contains("rtxtA")) msgDraft[e.target.dataset.id] = e.target.value; });
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-rp]"); if(!b) return;
+  if(b.dataset.rp === "open"){ msgReplyOpen = b.dataset.id; renderMsgAlert(); const t = document.getElementById("rtxt-" + b.dataset.id); if(t) t.focus(); }
+  else if(b.dataset.rp === "cancel"){ msgReplyOpen = null; renderMsgAlert(); }
+  else if(b.dataset.rp === "send") sendAnswer(b.dataset.id);
+});
+function renderMsgArch(){
+  const box = document.getElementById("msgArch"); if(!box) return;
+  const threads = {};
+  msgData.forEach(m => { (threads[thr(m)] = threads[thr(m)] || []).push(m); });
+  const list = Object.values(threads).map(rows => rows.sort((a, b) => String(a.date).localeCompare(String(b.date))))
+    .filter(rows => rows.every(r => r.read))
+    .sort((a, b) => {
+      const la = a[a.length-1], lb = b[b.length-1];
+      return String(lb.answerDate || lb.date).localeCompare(String(la.answerDate || la.date));
+    });
+  if(!list.length){ box.innerHTML = '<p class="hint" style="margin:0">Aucune discussion fermée pour l’instant.</p>'; return; }
+  box.innerHTML = list.map(rows => {
+    const first = rows[0], last = rows[rows.length-1], open = msgOpen.has(thr(first));
+    const n = rows.length + rows.filter(r => r.answer).length;
+    return `<div class="seenrow">
+      <span class="sn">${esc(first.subject.replace(/^re\s*:\s*/i, ""))}</span>
+      <span class="sd"><b>${esc(first.who)}</b> · ${n} message${n > 1 ? "s" : ""} · dernier : ${esc(shortWhen(last.answerDate || last.date))}</span>
+      ${last.answer ? `<span class="sd">${last.answerSeen ? "✓ Ta dernière réponse a été lue" : "Ta dernière réponse n’a pas encore été lue"}</span>` : ""}
+      ${open || msgReplyOpen === last.id ? convHtml(rows, first.who, false) + (last.reply ? `<span class="sd">Pour répondre : ${replyLink(last.reply)}</span>` : "") : ""}
+      ${msgReplyOpen === last.id ? answerBlock(last) : ""}
+      ${msgDelAsk === last.id ? `<div class="confirm" style="margin-top:6px"><span>Supprimer toute la discussion ?</span><div class="cbtns"><button class="cbtn yes" data-mx="delyes" data-id="${esc(last.id)}">Oui, supprimer</button><button class="cbtn" data-mx="delno">Non</button></div></div>` :
+      (msgReplyOpen === last.id ? "" : `<div class="archbtns">${last.answer ? "" : `<button class="bkbtn" data-rp="open" data-id="${esc(last.id)}">Répondre</button>`}<button class="bkbtn" data-mx="toggle" data-id="${esc(thr(first))}">${open ? "Masquer" : "Voir la discussion"}</button><button class="bkbtn" data-mx="unarch" data-id="${esc(last.id)}">Rouvrir</button><button class="bkbtn del" data-mx="del" data-id="${esc(last.id)}">Supprimer</button></div>`)}
+    </div>`;
+  }).join("");
+}
+let msgDelAsk = null;
+async function msgPost(body){
+  try{
+    const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify(Object.assign({who: who(), code: adminCode() || ""}, body))});
+    const j = await r.json(); if(j.ok && j.messages){ msgData = j.messages; renderMsgAlert(); }
+  }catch(err){}
+}
+document.getElementById("msgArch").addEventListener("click", e => {
+  const b = e.target.closest("[data-mx]"); if(!b) return;
+  const a = b.dataset.mx, id = b.dataset.id, m = msgData.find(x => x.id === id);
+  if(a === "toggle"){ msgOpen.has(id) ? msgOpen.delete(id) : msgOpen.add(id); renderMsgArch(); }
+  else if(a === "unarch"){ if(m) m.read = false; msgOpen.delete(id); renderMsgAlert(); msgPost({action:"msgRead", id, read:false}); }
+  else if(a === "del"){ msgDelAsk = id; renderMsgArch(); }
+  else if(a === "delno"){ msgDelAsk = null; renderMsgArch(); }
+  else if(a === "delyes"){ msgDelAsk = null; const t0 = m ? thr(m) : id; msgData = msgData.filter(x => x.id !== id && thr(x) !== t0); renderMsgAlert(); msgPost({action:"msgDel", id}); }
+});
+document.getElementById("msgRefresh").addEventListener("click", () => pollMsgs(true));
 function renderMsgAlert(){
+  const ae = document.activeElement;
+  if(ae && ae.classList && ae.classList.contains("rtxtA")) return;
+  renderMsgArch();
   const box = document.getElementById("msgAlert");
-  const unread = isAdmin() ? msgData.filter(m => !m.read) : [];
+  if(!isAdmin()){
+    box.hidden = !myReplies.length;
+    box.innerHTML = myReplies.map(r => `<div class="malert rep" role="alert">${WARN_SVG}
+      <div class="mt"><b>Nouvelle réponse de l’administrateur</b><span class="mwhen">${esc(msgWhen(r.answerDate).replace("Envoyé", "Envoyée"))}</span><span class="msub">Sujet : ${esc(r.subject.replace(/^re\s*:\s*/i, ""))}</span>${convHtml(r.conv && r.conv.length ? r.conv : [{date:"", message:r.message, answer:r.answer, answerDate:r.answerDate}], "", true)}</div>
+      <div class="mbtns"><button class="mok" data-rs="${esc(r.id)}" data-rsa="reply">Répondre</button><button data-rs="${esc(r.id)}" data-rsa="close">Fermer</button></div></div>`).join("");
+    return;
+  }
+  const unread = msgData.filter(m => !m.read);
   box.hidden = !unread.length;
   if(!unread.length){ box.innerHTML = ""; return; }
   box.innerHTML = unread.map(m => `<div class="malert" role="alert">${WARN_SVG}
     <div class="mt"><b>Nouveau message de ${esc(m.who)}</b>
       <span class="mwhen">${esc(msgWhen(m.date))}</span>
       <span class="msub">Sujet : ${esc(m.subject)}</span>
-      ${msgOpen.has(m.id) ? `<div class="mbody">${esc(m.message)}</div>${m.reply ? `<span class="mrep">Pour répondre : ${replyLink(m.reply)}</span>` : ""}` : ""}
+      ${msgOpen.has(m.id) || msgReplyOpen === m.id ? convHtml(threadRows(thr(m)), m.who, false) + (m.reply ? `<span class="mrep">Pour répondre : ${replyLink(m.reply)}</span>` : "") : ""}
+      ${msgReplyOpen === m.id ? answerBlock(m) : ""}
     </div>
-    <div class="mbtns"><button data-ma="toggle" data-id="${esc(m.id)}">${msgOpen.has(m.id) ? "Masquer" : "Voir le message"}</button><button class="mok" data-ma="ok" data-id="${esc(m.id)}">Vu</button></div>
+    <div class="mbtns"><button data-rp="open" data-id="${esc(m.id)}">Répondre</button><button data-ma="toggle" data-id="${esc(m.id)}">${msgOpen.has(m.id) ? "Masquer" : (threadRows(thr(m)).length > 1 ? "Voir la discussion" : "Voir le message")}</button><button class="mok" data-ma="ok" data-id="${esc(m.id)}" title="Ferme l’avertissement et range le message dans l’onglet Messages">Fermer</button></div>
   </div>`).join("");
 }
+async function pollReplies(force){
+  const w = who(); if(isAdmin() || !syncUrl() || !w) return;
+  if(!force && Date.now() - replyPoll < 60000) return;
+  replyPoll = Date.now();
+  try{
+    const r = await fetch(syncUrl() + "?action=replies&who=" + encodeURIComponent(w) + "&t=" + Date.now());
+    const j = await r.json();
+    if(j.ok){
+      // Une seule fenêtre par discussion : garder la plus récente, retenir toutes les réponses à marquer lues
+      const byT = {};
+      (j.replies || []).forEach(x => { const t = x.thread || x.id, cur = byT[t];
+        if(!cur || String(x.answerDate) > String(cur.answerDate)) byT[t] = Object.assign({}, x, {ids: (cur ? cur.ids : []).concat([x.id])});
+        else cur.ids.push(x.id); });
+      myReplies = Object.values(byT); renderMsgAlert();
+    }
+  }catch(e){}
+}
+document.getElementById("msgAlert").addEventListener("click", e => {
+  const b = e.target.closest("[data-rs]"); if(!b) return;
+  const id = b.dataset.rs, r0 = myReplies.find(r => r.id === id);
+  myReplies = myReplies.filter(r => r.id !== id); renderMsgAlert();
+  ((r0 && r0.ids) || [id]).forEach(x => fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"replySeen", id: x, who: who()})}).catch(() => {}));
+  if(b.dataset.rsa === "reply" && r0){
+    openContact(r0.thread || r0.id);
+    document.getElementById("ctSubject").value = (/^re\s*:/i.test(r0.subject) ? "" : "Re : ") + r0.subject;
+    document.getElementById("ctMsg").focus();
+  }
+});
 async function pollMsgs(force){
-  if(!isAdmin() || !syncUrl()){ renderMsgAlert(); return; }
+  if(!isAdmin() || !syncUrl()){ if(!isAdmin()) pollReplies(force); else renderMsgAlert(); return; }
   if(!force && Date.now() - msgPoll < 60000) return;
   msgPoll = Date.now();
   try{
@@ -2166,10 +2311,7 @@ document.getElementById("msgAlert").addEventListener("click", async e => {
   const id = b.dataset.id;
   if(b.dataset.ma === "toggle"){ msgOpen.has(id) ? msgOpen.delete(id) : msgOpen.add(id); renderMsgAlert(); return; }
   const m = msgData.find(x => x.id === id); if(m) m.read = true; msgOpen.delete(id); renderMsgAlert();
-  try{
-    const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"msgRead", id, read:true, who: who(), code: adminCode() || ""})});
-    const j = await r.json(); if(j.ok && j.messages){ msgData = j.messages; renderMsgAlert(); }
-  }catch(err){}
+  msgPost({action:"msgRead", id, read:true});
 });
 function start(){
   if(!syncUrl()){ showOnly("setup"); return; }
