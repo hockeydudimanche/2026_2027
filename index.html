@@ -500,6 +500,10 @@ header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}
 .logpanel label{font-size:.9rem;font-weight:600}
 .logpanel input[type=date]{font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--ice);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:38px}
 .logpanel .btn{min-height:38px;padding:6px 12px;font-size:.95rem}
+.seenrow.msel{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.seenrow.msel input{margin-top:3px;width:18px;height:18px;flex-shrink:0}
+.seenrow.msel > span{display:flex;flex-direction:column;min-width:0}
+.seenrow.msel.on{background:var(--redbg);border-radius:8px}
 .logrow.sel{cursor:pointer;display:flex;gap:10px;align-items:flex-start}
 .logrow.sel input{margin-top:3px;width:18px;height:18px;flex-shrink:0}
 .logrow.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--board))}
@@ -654,6 +658,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div class="colhead"><h2 class="bkh">Messages</h2><button class="btn ghost refbtn" id="msgRefresh">Actualiser</button></div>
       <div class="msgact"><button class="btn allcall" id="annOpen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 10v4h4l6 5V5L7 10z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>All Call</button><button class="btn allcall" id="pmOpen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>Message à un joueur</button></div>
       <hr class="msgsep">
+      <div class="logtools" id="msgTools">
+        <button class="btn ghost" data-md="sel">Sélectionner</button>
+        <button class="btn ghost danger" data-md="all">Tout supprimer</button>
+      </div>
+      <div id="msgPanel" aria-live="polite"></div>
       <div id="msgArch"></div>
     </div>
   </section>
@@ -2393,10 +2402,16 @@ function renderMsgArch(){
       const la = a[a.length-1], lb = b[b.length-1];
       return String(lb.answerDate || lb.date).localeCompare(String(la.answerDate || la.date));
     });
+  renderMsgPanel();
   if(!list.length){ box.innerHTML = '<p class="hint" style="margin:0">Aucune discussion fermée pour l’instant.</p>'; return; }
   box.innerHTML = list.map(rows => {
     const first = rows[0], last = rows[rows.length-1], open = msgOpen.has(thr(first));
-    const n = rows.length + rows.filter(r => r.answer).length;
+    const n = rows.filter(r => r.message).length + rows.filter(r => r.answer).length;
+    if(msgMode === "sel" || msgMode === "delsel"){
+      const on = msgSel.has(thr(first));
+      return `<label class="seenrow msel${on ? " on" : ""}"><input type="checkbox" data-mt="${esc(thr(first))}"${on ? " checked" : ""}${msgMode === "delsel" ? " disabled" : ""}><span><span class="sn">${esc(first.subject.replace(/^re\s*:\s*/i, ""))}</span>
+      <span class="sd"><b>${esc(first.who)}</b> · ${n} message${n > 1 ? "s" : ""} · dernier : ${esc(shortWhen(last.answerDate || last.date))}</span></span></label>`;
+    }
     return `<div class="seenrow">
       <span class="sn">${esc(first.subject.replace(/^re\s*:\s*/i, ""))}</span>
       <span class="sd"><b>${esc(first.who)}</b> · ${n} message${n > 1 ? "s" : ""} · dernier : ${esc(shortWhen(last.answerDate || last.date))}</span>
@@ -2408,13 +2423,72 @@ function renderMsgArch(){
     </div>`;
   }).join("");
 }
-let msgDelAsk = null;
+let msgDelAsk = null, msgMode = "", msgSel = new Set(), msgMsg = "";
+// Discussions fermées affichées dans l’onglet (même tri que renderMsgArch)
+function closedThreads(){
+  const threads = {};
+  msgData.forEach(m => { (threads[thr(m)] = threads[thr(m)] || []).push(m); });
+  return Object.keys(threads).filter(k => threads[k].every(r => r.read));
+}
+function renderMsgPanel(){
+  const p = document.getElementById("msgPanel"); if(!p) return;
+  const tools = document.getElementById("msgTools"), n = closedThreads().length;
+  tools.hidden = !n && !msgMsg;
+  tools.querySelectorAll("[data-md]").forEach(b => { b.setAttribute("aria-pressed", String(b.dataset.md === msgMode)); b.disabled = !n; });
+  const msg = msgMsg ? `<p class="hint" style="margin:0 0 8px;font-weight:600">${esc(msgMsg)}</p>` : "";
+  if(msgMode === "sel"){
+    const k = msgSel.size;
+    p.innerHTML = msg + `<div class="logpanel"><strong>Sélection</strong><div class="hint" style="margin:4px 0 0">Coche les discussions à supprimer.</div>
+      <div class="lp-row"><span>${k} discussion${k > 1 ? "s" : ""} sélectionnée${k > 1 ? "s" : ""}</span></div>
+      <div class="lp-row"><button class="btn danger solid" data-md="delsel"${k ? "" : " disabled"}>Supprimer la sélection</button><button class="btn ghost" data-md="selall">${k === n && n ? "Tout décocher" : "Tout cocher"}</button><button class="btn ghost" data-md="cancel">Annuler</button></div></div>`;
+  } else if(msgMode === "delsel"){
+    const k = msgSel.size;
+    p.innerHTML = msg + `<div class="logpanel"><strong>Supprimer ${k} discussion${k > 1 ? "s" : ""} ?</strong><div class="hint" style="margin:4px 0 0">Elles seront effacées de la feuille Google. C’est irréversible.</div>
+      <div class="lp-row"><button class="btn danger solid" data-md="delselyes">Oui, supprimer</button><button class="btn ghost" data-md="sel">Non</button></div></div>`;
+  } else if(msgMode === "all"){
+    p.innerHTML = msg + `<div class="logpanel"><strong>Tout supprimer ?</strong><div class="hint" style="margin:4px 0 0">Les ${n} discussion${n > 1 ? "s" : ""} de l’onglet Messages seront effacées de la feuille Google. C’est irréversible. Les nouveaux messages pas encore lus (en jaune) ne sont pas touchés.</div>
+      <div class="lp-row"><button class="btn danger solid" data-md="allyes">Oui, tout supprimer</button><button class="btn ghost" data-md="cancel">Annuler</button></div></div>`;
+  } else p.innerHTML = msg;
+}
+async function delThreads(ids){
+  const set = new Set(ids);
+  msgData = msgData.filter(m => !set.has(thr(m)));
+  msgSel.clear(); msgMode = ""; msgMsg = `${ids.length} discussion${ids.length > 1 ? "s" : ""} supprimée${ids.length > 1 ? "s" : ""}.`;
+  renderMsgAlert();
+  try{
+    const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"msgDelThreads", threads: ids, who: who(), code: adminCode() || ""})});
+    const j = await r.json();
+    if(j.ok && j.messages){ msgData = j.messages; } else if(!j.ok){ msgMsg = j.error || "Suppression impossible."; }
+  }catch(err){ msgMsg = "Suppression impossible. Vérifie ta connexion."; }
+  renderMsgAlert();
+  setTimeout(() => { msgMsg = ""; renderMsgPanel(); }, 5000);
+}
+document.getElementById("msgTools").addEventListener("click", e => {
+  const b = e.target.closest("[data-md]"); if(!b) return;
+  const a = b.dataset.md; msgMsg = "";
+  msgMode = msgMode === a ? "" : a; if(msgMode !== "sel") msgSel.clear();
+  renderMsgArch();
+});
+document.getElementById("msgPanel").addEventListener("click", e => {
+  const b = e.target.closest("[data-md]"); if(!b) return;
+  const a = b.dataset.md;
+  if(a === "cancel"){ msgMode = ""; msgSel.clear(); renderMsgArch(); }
+  else if(a === "sel"){ msgMode = "sel"; renderMsgArch(); }
+  else if(a === "selall"){ const all = closedThreads(); if(msgSel.size === all.length) msgSel.clear(); else all.forEach(t => msgSel.add(t)); renderMsgArch(); }
+  else if(a === "delsel"){ if(msgSel.size){ msgMode = "delsel"; renderMsgPanel(); } }
+  else if(a === "delselyes"){ delThreads([...msgSel]); }
+  else if(a === "allyes"){ delThreads(closedThreads()); }
+});
 async function msgPost(body){
   try{
     const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify(Object.assign({who: who(), code: adminCode() || ""}, body))});
     const j = await r.json(); if(j.ok && j.messages){ msgData = j.messages; renderMsgAlert(); }
   }catch(err){}
 }
+document.getElementById("msgArch").addEventListener("change", e => {
+  const c = e.target.closest("[data-mt]"); if(!c) return;
+  c.checked ? msgSel.add(c.dataset.mt) : msgSel.delete(c.dataset.mt); renderMsgArch();
+});
 document.getElementById("msgArch").addEventListener("click", e => {
   const b = e.target.closest("[data-mx]"); if(!b) return;
   const a = b.dataset.mx, id = b.dataset.id, m = msgData.find(x => x.id === id);
