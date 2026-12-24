@@ -463,6 +463,10 @@ header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}
 .malert .mbtns{display:flex;flex-direction:column;gap:6px}
 .malert .mbtns button{font:700 .9rem Barlow,sans-serif;border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer;border:1.5px solid #3a2a00;background:transparent;color:#3a2a00;white-space:nowrap}
 .malert .mbtns .mok{background:#3a2a00;color:#FFF4D6}
+.ibody{margin-top:4px;font-size:.95rem;line-height:1.4}
+.isteps{margin:6px 0 0;padding-left:20px;font-size:.95rem;line-height:1.45}
+.isteps li{margin:2px 0}
+.ishare{display:inline-block;vertical-align:-3px;width:17px;height:17px;margin:0 2px}
 .msgcol{max-width:720px;margin:0 auto}
 @media (min-width:1100px){.board[data-tab="messages"]{grid-template-columns:minmax(0,1000px)}.board[data-tab="messages"] .center{max-width:1000px}}
 .rform{margin-top:8px}
@@ -591,6 +595,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   </div>
   <div class="ov" id="shareOv" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle"></div>
   <div id="app" hidden>
+  <div id="installBan" class="msgalert" hidden aria-live="polite"></div>
   <div id="msgAlert" class="msgalert" hidden aria-live="polite"></div>
   <nav class="tabs" role="tablist">
     <span class="tleft"></span>
@@ -844,7 +849,10 @@ function applyOp(D, op, isAdmin, who){
       return null;
     case "settings":
       var mins = parseInt(op.minutes, 10);
+      var prevS = D.settings || {};
+      if(op.installOnly){ D.settings = Object.assign({}, prevS, {installBan: !!op.installBan}); return null; }
       D.settings = {arena:String(op.arena || "").trim().slice(0,80), address:String(op.address || "").trim().slice(0,160), minutes:(mins >= 30 && mins <= 240) ? mins : 60};
+      if(prevS.installBan === false) D.settings.installBan = false;
       return null;
     case "clearTeam":
       if(!okDate(op.date) || ["W","B"].indexOf(op.team) < 0) return "Données invalides.";
@@ -945,7 +953,7 @@ const REG_TOTAL = GAMES.filter(g=>g[1]===0).length;
 
 // Stockage local (réglages de cet appareil + copie des données)
 const K = {verified:"hockey-admin-verified", url:"hockey-sync-url", who:"hockey-who", code:"hockey-admin-code", cache:"hockey-cache", imported:"hockey-imported",
-           oldPlayers:"hockey-dimanche-v1", oldCal:"hockey-dimanche-cal-2026-27", seenAt:"hockey-seen-at", seenWho:"hockey-seen-who", prevWho:"hockey-prev-who", dev:"hockey-device", renamed:"hockey-renamed"};
+           oldPlayers:"hockey-dimanche-v1", oldCal:"hockey-dimanche-cal-2026-27", seenAt:"hockey-seen-at", seenWho:"hockey-seen-who", prevWho:"hockey-prev-who", dev:"hockey-device", renamed:"hockey-renamed", instLater:"hockey-install-later"};
 const ls = {
   get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
   set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} },
@@ -1562,6 +1570,9 @@ function renderFoot(force){
       <input class="field" id="arAddr" maxlength="160" placeholder="Adresse complète" value="${esc(settings().address || "")}">
       <label class="hint">Durée d’un match (minutes) <input class="field" id="arMin" type="number" min="30" max="240" step="5" value="${settings().minutes || 60}" style="width:110px"></label>
       <button class="btn" id="arSave">Enregistrer</button></div>
+      <div class="panel"><h2>Bannière « Installer l’application »</h2>
+      <p>Propose aux joueurs d’ajouter l’application à l’écran d’accueil de leur téléphone. ${installOn() ? "<b>Activée</b> pour tous les joueurs." : "<b>Désactivée</b> : aucun joueur ne la voit."}</p>
+      <button class="btn${installOn() ? " ghost" : ""}" id="instToggle">${installOn() ? "Désactiver la bannière" : "Activer la bannière"}</button></div>
       <div class="panel"><button class="link" id="adminOut">Quitter le mode administrateur sur cet appareil</button></div>`;
   } else {
     box.innerHTML = "";
@@ -1569,7 +1580,7 @@ function renderFoot(force){
 }
 
 function render(){
-  try { renderPay(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); document.getElementById("contactWrap").hidden = isAdmin(); document.getElementById("changeWho").hidden = !adminCode(); document.getElementById("contactTopW").hidden = isAdmin(); pingSeen(); pollMsgs(); }
+  try { renderPay(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); document.getElementById("contactWrap").hidden = isAdmin(); document.getElementById("changeWho").hidden = !adminCode(); document.getElementById("contactTopW").hidden = isAdmin(); pingSeen(); pollMsgs(); renderInstall(); }
   catch(err){ showErr(err); }
 }
 let flash = null;
@@ -1917,6 +1928,10 @@ document.getElementById("adminBox").addEventListener("click", async e => {
   } else if(b.id === "arSave"){
     const arena = document.getElementById("arName").value, address = document.getElementById("arAddr").value, minutes = document.getElementById("arMin").value;
     send({type:"settings", arena, address, minutes}, `Aréna : ${arena || "-"}, ${address || "-"} (${minutes} min)`);
+  } else if(b.id === "instToggle"){
+    const on = !installOn();
+    send({type:"settings", installOnly:true, installBan:on}, on ? "Bannière Installer l’application activée" : "Bannière Installer l’application désactivée");
+    renderFoot(true); renderInstall();
   } else if(b.id === "adminOut"){
     ls.del(K.code); document.getElementById("adminMenu").removeAttribute("open"); showTab("calendrier"); render(); renderFoot(true);
   }
@@ -2686,6 +2701,43 @@ document.getElementById("setupGo").addEventListener("click", async () => {
     if(!j.ok) throw new Error();
     ls.set(K.url, url); msg.textContent = ""; start();
   }catch(e){ msg.textContent = "Impossible de joindre la feuille. Vérifie l’adresse et que l’accès est « Tout le monde »."; }
+});
+
+// ---------- Bannière « Installer l’application » ----------
+const APP_SVG = `<svg class="warntri" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v7M9 11l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const SHARE_SVG = `<svg class="ishare" viewBox="0 0 24 24" aria-label="Partager"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="#1B6EF3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2" fill="none" stroke="#1B6EF3" stroke-width="2" stroke-linecap="round"/></svg>`;
+let installEvt = null;
+const installOn = () => !(D.settings && D.settings.installBan === false);
+const isStandalone = () => { try{ return matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: window-controls-overlay)").matches || navigator.standalone === true; }catch(e){ return false; } };
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const inAppBrowser = () => /FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|MicroMessenger/i.test(navigator.userAgent);
+function renderInstall(){
+  const box = document.getElementById("installBan"); if(!box) return;
+  const later = +(ls.get(K.instLater) || 0);
+  let html = "";
+  if(installOn() && !isStandalone() && who() && Date.now() - later > 7 * 86400000){
+    const btns = (main) => `<div class="mbtns">${main || ""}<button data-inst="later">Plus tard</button></div>`;
+    if(installEvt){
+      html = `<div class="malert">${APP_SVG}<div class="mt"><b>Installe l’application sur ton appareil</b><div class="ibody">Une icône Hockey du dimanche sur ton écran d’accueil, qui s’ouvre comme une vraie app. Rien à télécharger d’un magasin d’apps.</div></div>${btns(`<button class="mok" data-inst="go">Installer</button>`)}</div>`;
+    } else if(isIOS()){
+      const steps = inAppBrowser()
+        ? `<ol class="isteps"><li>Ouvre cette page dans <b>Safari</b> : touche <b>⋯</b> (ou <b>⋮</b>) puis <b>Ouvrir dans Safari</b>.</li><li>Dans Safari, touche ${SHARE_SVG}<b>Partager</b>.</li><li>Choisis <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.</li></ol>`
+        : `<ol class="isteps"><li>Touche ${SHARE_SVG}<b>Partager</b>${/CriOS|EdgiOS|FxiOS/.test(navigator.userAgent) ? " (en haut à droite)" : " (en bas de l’écran)"}.</li><li>Choisis <b>Sur l’écran d’accueil</b>${/CriOS|EdgiOS|FxiOS/.test(navigator.userAgent) ? "" : " (fais défiler au besoin)"}.</li><li>Touche <b>Ajouter</b>.</li></ol>`;
+      html = `<div class="malert">${APP_SVG}<div class="mt"><b>Ajoute l’application à ton écran d’accueil</b>${steps}</div>${btns("")}</div>`;
+    }
+  }
+  box.innerHTML = html; box.hidden = !html;
+}
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; renderInstall(); });
+window.addEventListener("appinstalled", () => { installEvt = null; renderInstall(); });
+document.getElementById("installBan").addEventListener("click", async e => {
+  const b = e.target.closest("[data-inst]"); if(!b) return;
+  if(b.dataset.inst === "later"){ ls.set(K.instLater, String(Date.now())); renderInstall(); return; }
+  if(b.dataset.inst === "go" && installEvt){
+    const ev = installEvt; installEvt = null;
+    try{ ev.prompt(); const r = await ev.userChoice; if(r && r.outcome !== "accepted") ls.set(K.instLater, String(Date.now())); }catch(err){}
+    renderInstall();
+  }
 });
 
 // Lien partagé : ?s=adresse
