@@ -1450,7 +1450,7 @@ function renderCal(){
     const pres = TOTAL - absK.length;
     nextEl.innerHTML = `<small>Prochain match${effD(g[0])===t ? " (aujourd’hui)" : ""}</small>
       ${isChanged(g[0]) ? `<div class="chgwarn">⚠ Date ou heure modifiée (prévu à l’origine : ${fmtDate(g[0])}, 21\u00a0h\u00a030)</div>` : ""}
-      <div class="d">${fmtDate(effD(g[0]))}<br>${timeLbl(effT(g[0]))}</div>
+      <div class="d">${fmtDate(effD(g[0]))} ${effD(g[0]).slice(0,4)}<br>${timeLbl(effT(g[0]))}</div>
       <div class="p">${(() => {
         const rosterG = ALLK.filter(isGoalie), rosterS = ALLK.filter(k => !isGoalie(k));
         const subG = subs.filter(n => isGoalie("n:" + n)).length, subS = subs.length - subG;
@@ -2789,7 +2789,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-25.2";
+const APP_VERSION = "2026-12-25.3";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
