@@ -180,6 +180,10 @@ body.dragging .tip{display:none!important}
 .subs .chips{margin-bottom:8px}
 .chip.sub{border-color:var(--blue);color:var(--blue)}
 .subadd{display:flex;gap:8px}
+.subsel{flex:1;min-width:0;font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--ice);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
+.subnew{margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:10px}
+.subnew .snl{font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:6px}
+.subnew .snx{margin-top:6px;background:none;border:0;color:var(--muted);text-decoration:underline;font:500 .85rem Barlow,sans-serif;cursor:pointer;padding:2px 0}
 .subadd input{flex:1;min-width:0;font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--ice);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
 .gtoggle{font:600 .85rem Barlow,sans-serif;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:8px;padding:6px 10px;min-height:40px;cursor:pointer;flex:none}
 .gtoggle[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--ice)}
@@ -1077,6 +1081,7 @@ const GROUPS = [
   {id:"D2", name:"Défense 2", pos:["LD","RD"]},
   {id:"G1", name:"Gardien", pos:["G"]}
 ];
+let newSubDate = null;
 let selGame = null, pendingSlot = null, luOpen = false, clearArmed = null, clearTimer = null;
 function selDate(){
   if(selGame) return selGame;
@@ -1526,10 +1531,18 @@ function renderCal(){
         ${subs.length ? `<div class="chips">${subs.map((n,k)=>{ const at = placedAt(date, "n:" + n);
           return `<button class="chip sub${at ? " placed" + at.t : ""}" data-date="${date}" data-act="sub-ask" data-k="${k}"${at ? ` title="${esc(n)} : ${esc(at.label)}"` : ` draggable="true" data-dv="n:${esc(n)}"`}>${esc(shortName(n))}${isGoalie("n:" + n) ? " (G)" : ""}${tipSub(n)}</button>`; }).join("")}</div>` : ""}
         ${pendingSub && pendingSub.date===date && subs[pendingSub.k]!==undefined ? `<div class="confirm"><span>Retirer ${esc(subs[pendingSub.k])} ?</span><div class="statline">Parties jouées : ${bankStats(subs[pendingSub.k]).played}</div><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="sub-yes">Oui, retirer</button><button class="cbtn" data-date="${date}" data-act="sub-no">Non</button></div></div>` : ""}
-        <div class="subadd"><input type="text" placeholder="Nom du remplaçant" maxlength="40" data-date="${date}" aria-label="Ajouter un remplaçant le ${fmtDate(date)}"><button class="gtoggle" data-act="sub-g" aria-pressed="false" title="Remplaçant gardien">Gardien</button><button class="addbtn" data-date="${date}" data-act="sub-add">Ajouter</button></div>
-        ${(() => { if(effD(date) < t || isCancelled(date)) return "";
+        ${(() => {
           const have = subs.map(bankKey), known = bankList().filter(n => !have.includes(bankKey(n)));
-          return known.length ? `<div class="known"><div class="kl">Liste de remplaçants (touche pour ajouter)</div><div class="chips">${known.map(n => `<button class="chip kpick" data-date="${date}" data-act="bank-pick" data-name="${esc(n)}">+ ${esc(n)}</button>`).join("")}</div></div>` : ""; })()}
+          const isNew = newSubDate === date;
+          const sel = `<div class="subadd"><select class="subsel" data-date="${date}" aria-label="Choisir un remplaçant pour le ${fmtDate(date)}">
+            <option value="">${known.length ? "Choisis un remplaçant…" : "Liste de remplaçants vide"}</option>
+            ${known.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("")}
+            <option value="__new"${isNew ? " selected" : ""}>+ Nouveau remplaçant…</option>
+          </select>${isNew ? "" : `<button class="addbtn" data-date="${date}" data-act="sub-pick">Ajouter</button>`}</div>`;
+          const nw = isNew ? `<div class="subnew"><div class="snl">Nouveau remplaçant (il sera aussi ajouté à la Liste de remplaçants)</div>
+            <div class="subadd"><input type="text" placeholder="Nom du remplaçant" maxlength="36" data-date="${date}" aria-label="Nom du nouveau remplaçant"><button class="gtoggle" data-act="sub-g" aria-pressed="false" title="Remplaçant gardien">Gardien</button><button class="addbtn" data-date="${date}" data-act="sub-add">Ajouter</button></div>
+            <button class="snx" data-date="${date}" data-act="sub-newx">Annuler</button></div>` : "";
+          return sel + nw; })()}
       </div>`;
     (effD(date) < t ? pastEls : upEls).push([effD(date), el]);
   });
@@ -1771,8 +1784,16 @@ function calClick(e){
     let name = inp.value.trim().replace(/ \(G\)$/, "");
     if(!name){ inp.focus(); return; }
     if(row.querySelector(".gtoggle").getAttribute("aria-pressed") === "true") name = name.slice(0, 36) + G_SUFFIX;
-    inp.blur(); pendingSub = null;
+    inp.blur(); pendingSub = null; newSubDate = null;
+    send({type:"subAdd", date, name, by:who()}, `Remplaçant ${name} ajouté le ${fmtDate(date)} (et à la Liste de remplaçants)`);
+  } else if(b.dataset.act === "sub-pick"){
+    const sel = b.closest(".subadd").querySelector(".subsel"), name = sel.value;
+    if(!name){ sel.focus(); return; }
+    if(name === "__new"){ newSubDate = date; render(); return; }
+    pendingSub = null;
     send({type:"subAdd", date, name, by:who()}, `Remplaçant ${name} ajouté le ${fmtDate(date)}`);
+  } else if(b.dataset.act === "sub-newx"){
+    newSubDate = null; render();
   } else if(b.dataset.act === "bank-pick"){
     const name = b.dataset.name; pendingSub = null;
     send({type:"subAdd", date, name, by:who()}, `Remplaçant ${name} ajouté le ${fmtDate(date)}`);
@@ -1787,6 +1808,12 @@ function calClick(e){
     pendingSub = null; render();
   }
 }
+["cal","arch"].forEach(id => document.getElementById(id).addEventListener("change", e => {
+  const s = e.target.closest(".subsel"); if(!s) return;
+  const d = s.dataset.date;
+  if(s.value === "__new"){ newSubDate = d; render(); const i = document.querySelector(`.subnew input[data-date="${d}"]`); if(i) i.focus(); }
+  else if(newSubDate === d){ newSubDate = null; render(); }
+}));
 ["cal","arch"].forEach(id => document.getElementById(id).addEventListener("keydown", e => {
   if(e.key !== "Enter" || !e.target.matches(".subadd input")) return;
   e.preventDefault();
@@ -2805,7 +2832,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-25.4";
+const APP_VERSION = "2026-12-25.6";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
