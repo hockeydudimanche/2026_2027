@@ -132,6 +132,8 @@ h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:
 .lu h2{font:800 1.5rem/1.1 "Barlow Condensed",sans-serif;margin:0}
 .luhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .luclear{font:600 .85rem Barlow,sans-serif;border:1px solid currentColor;background:transparent;color:inherit;border-radius:8px;padding:5px 10px;min-height:34px;cursor:pointer}
+.luarch{font:600 .82rem Barlow,sans-serif;border:1px solid currentColor;border-radius:8px;padding:4px 9px;opacity:.85;white-space:nowrap}
+.lulocked .slot{cursor:default}
 .luclear.armed{background:#C8102E;border-color:#C8102E;color:#fff}
 .dghost{position:fixed;top:-100px;left:-100px;font:600 .95rem Barlow,sans-serif;background:#1B4FA0;color:#fff;border-radius:999px;padding:6px 12px;white-space:nowrap;pointer-events:none}
 body.dragging .tip{display:none!important}
@@ -711,6 +713,12 @@ function applyOp(D, op, isAdmin, who){
   if(!D.cal) D.cal = blankData().cal;
   var c = D.cal;
   ["absent","reasons","subs","confirmed","teams","lineups","absentN","reasonsN","changes"].forEach(function(k){ if(!c[k]) c[k] = {}; });
+  // Match passé (archivé) : à partir du lendemain du match, son alignement est conservé tel quel
+  var luArchived = function(d){
+    var eff = (c.changes[d] && c.changes[d].date) || d, n = new Date();
+    var td = n.getFullYear() + "-" + ("0" + (n.getMonth() + 1)).slice(-2) + "-" + ("0" + n.getDate()).slice(-2);
+    return eff < td;
+  };
   op = op || {};
   // Banque de remplaçants : liste de noms, « (G) » à la fin pour un gardien
   var bankKey = function(n){ return String(n || "").replace(/\s*\(G\)\s*$/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLowerCase(); };
@@ -838,6 +846,7 @@ function applyOp(D, op, isAdmin, who){
       var val = String(op.val || "");
       if(!okDate(op.date) || ["W","B"].indexOf(op.team) < 0 || POS.indexOf(op.pos) < 0) return "Données invalides.";
       if(val && !/^p:[0-4]$/.test(val) && !/^n:.{1,40}$/.test(val)) return "Données invalides.";
+      if(luArchived(op.date) && !isAdmin) return "Ce match est archivé : son alignement ne peut plus être modifié.";
       var lu = c.lineups[op.date] = c.lineups[op.date] || {};
       lu.W = lu.W || {}; lu.B = lu.B || {};
       if(val){
@@ -865,6 +874,7 @@ function applyOp(D, op, isAdmin, who){
       return null;
     case "clearTeam":
       if(!okDate(op.date) || ["W","B"].indexOf(op.team) < 0) return "Données invalides.";
+      if(luArchived(op.date)) return "Ce match est archivé : son alignement est conservé et ne peut pas être effacé.";
       if(c.lineups[op.date]) c.lineups[op.date][op.team] = {};
       return null;
     case "team":
@@ -1074,6 +1084,8 @@ function selDate(){
   const g = sortedGames().find(x => effD(x[0]) >= t && !isCancelled(x[0])) || GAMES[GAMES.length-1];
   return g[0];
 }
+const luArchived = date => effD(date) < todayStr();
+const luLocked = date => luArchived(date) && !isAdmin();
 const luOf = date => { const l = (cal().lineups || {})[date] || {}; return {W:l.W || {}, B:l.B || {}}; };
 const valShort = v => v.startsWith("p:") ? SHORT[+v.slice(2)] : shortName(v.slice(2));
 const valFull = v => v.startsWith("p:") ? PLAYERS[+v.slice(2)] : v.slice(2);
@@ -1101,22 +1113,24 @@ function candidates(date){
 function posLabel(pos){ const g = GROUPS.find(x => pos.startsWith(x.id)); return `${g.name} ${pos.slice(2)}`; }
 function renderLU(){
   const date = selDate();
-  const l = luOf(date);
+  const l = luOf(date), arch = luArchived(date), locked = luLocked(date);
+  if(locked) pendingSlot = null;
   ["W","B"].forEach(t => {
     const el = document.getElementById("lu" + t);
     const groups = GROUPS.map(g => {
       const row = g.pos.map(ps => {
         const pos = g.id + ps, v = l[t][pos] || "";
         const sel = pendingSlot && pendingSlot.team === t && pendingSlot.pos === pos;
-        return `<button class="slot${v ? " on" : ""}${sel ? " sel" : ""}${v && valAbsent(date, v) ? " absent" : ""}" data-act="slot" data-team="${t}" data-pos="${pos}" data-val="${esc(v)}" draggable="true" aria-label="${TEAMS_LU[t]}, ${g.name} ${ps} : ${v ? esc(valFull(v)) : "vide"}"><span class="ps">${ps}</span>${v ? esc(valShort(v)) : "—"}</button>`;
+        return `<button class="slot${v ? " on" : ""}${sel ? " sel" : ""}${v && valAbsent(date, v) ? " absent" : ""}" data-act="slot" data-team="${t}" data-pos="${pos}" data-val="${esc(v)}" draggable="${locked ? "false" : "true"}"${locked ? ' tabindex="-1" aria-disabled="true"' : ""} aria-label="${TEAMS_LU[t]}, ${g.name} ${ps} : ${v ? esc(valFull(v)) : "vide"}"><span class="ps">${ps}</span>${v ? esc(valShort(v)) : "—"}</button>`;
       }).join("");
       const pick = (pendingSlot && pendingSlot.team === t && pendingSlot.pos.startsWith(g.id)) ? pickerHtml(date, t, pendingSlot.pos) : "";
       return `<div class="lugrp"><h3>${g.name}</h3><div class="lurow${g.id.startsWith("D") ? " d" : ""}${g.id === "G1" ? " g" : ""}">${row}</div>${pick}</div>`;
     }).join("");
     const n = Object.keys(l[t]).length;
-    const clr = n ? `<button class="luclear${clearArmed === t ? " armed" : ""}" data-act="luclear" data-team="${t}">${clearArmed === t ? "Confirmer ?" : "Clear"}</button>` : "";
-    el.innerHTML = `<div class="luhead"><h2>${TEAMS_LU[t]}</h2>${clr}</div><p class="ludate">${fmtDate(date)}</p>
-      ${groups}`;
+    const clr = arch ? `<span class="luarch" title="Alignement archivé : conservé tel quel">🔒 Archivé</span>` : n ? `<button class="luclear${clearArmed === t ? " armed" : ""}" data-act="luclear" data-team="${t}">${clearArmed === t ? "Confirmer ?" : "Clear"}</button>` : "";
+    el.classList.toggle("lulocked", locked);
+    el.innerHTML = `<div class="luhead"><h2>${TEAMS_LU[t]}</h2>${clr}</div><p class="ludate">${fmtDate(date)} ${date.slice(0,4)}</p>
+      ${groups}${arch && !n ? `<p class="ludate" style="margin-top:8px">Aucun alignement n’a été fait pour ce match.</p>` : ""}${arch && isAdmin() ? `<p class="ludate" style="margin-top:8px">Match archivé : tu peux encore corriger une position (admin), mais l’alignement ne peut plus être effacé.</p>` : ""}`;
   });
   const tg = document.getElementById("luToggle");
   tg.textContent = (luOpen ? "Masquer l’alignement" : "Voir l’alignement") + " du " + fmtDate(date).replace(/^Dimanche - /, "");
@@ -1147,6 +1161,7 @@ function setSlot(team, pos, val){
 function luClick(e){
   const b = e.target.closest("button"); if(!b) return;
   const act = b.dataset.act;
+  if(luLocked(selDate()) && ["slot","pchip","pick","pickname","clear","luclear"].includes(act)) return;
   if(act === "luclear"){
     const t = b.dataset.team;
     if(clearArmed !== t){
@@ -1207,6 +1222,7 @@ function luDragOver(e){
 function luDrop(e){
   const tg = luTarget(e); if(!tg || !drag) return;
   e.preventDefault();
+  if(luLocked(selDate())){ drag = null; document.body.classList.remove("dragging"); return; }
   const d = drag; drag = null; pendingSlot = null; document.body.classList.remove("dragging");
   if(tg.classList.contains("pool")){
     if(d.team && d.val) setSlot(d.team, d.pos, ""); else renderLU();
@@ -2789,7 +2805,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-25.3";
+const APP_VERSION = "2026-12-25.4";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
