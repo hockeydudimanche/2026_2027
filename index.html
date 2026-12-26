@@ -213,11 +213,21 @@ body.dragging .tip{display:none!important}
 .plinfo{display:flex!important;flex-wrap:wrap;gap:4px 14px;margin-top:2px}
 .plinfo a{color:var(--blue);text-decoration:none;font-weight:600}
 .plinfo a:hover{text-decoration:underline}
-.plst{color:var(--ink)!important}
+.plst{color:var(--muted)!important}
+.bkname .plln{display:block;font-size:.88rem;color:var(--muted);line-height:1.45}
+.bkname .plln b{display:inline;font-size:inherit;color:var(--ink)}
+.bkname .plln a{color:var(--blue);font-weight:600;text-decoration:none}
+.bkname .plsince,.bkname .plnone{display:inline;font-size:inherit;color:var(--muted);font-style:italic}
+.bkname .plln.ice{color:var(--ink)}
+.bkname .plinfo{margin:2px 0 1px}
+.plinfo a{display:inline-flex;align-items:center;gap:5px}
+.ico{flex-shrink:0;vertical-align:-2px}
 .bkname .plst b,.bkname .plinfo a,.bkname .plst b{display:inline;font-size:inherit}
 .plice{color:#B26A00!important;font-weight:600}.plice.ok{color:var(--good)!important}
 .plinfo.ice a{font-weight:600}
-.plsort{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:.9rem;color:var(--muted)}
+.plsearch{margin:0 0 8px}
+#plSearch{width:100%;max-width:360px;font:400 1rem Barlow,sans-serif;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;background:#fff}
+#plSearch:focus{outline:2px solid var(--blue);outline-offset:1px}
 .plsort:empty{display:none}
 .sortchip{font:600 .85rem Barlow,sans-serif;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
 .sortchip[aria-pressed="true"]{background:var(--ink);color:#fff}
@@ -243,7 +253,9 @@ body.dragging .tip{display:none!important}
 .ploldl{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin-top:6px}
 #plList .bkrow,#plOld .bkrow{padding:7px 0}
 #plList .bkname b .me{display:inline;font-size:.85rem;color:var(--muted);font-weight:500}
-@media (min-width:340px){#plList .bkrow,#plOld .bkrow{flex-wrap:wrap}#plList .bkname,#plOld .bkname{flex:1 1 0;min-width:0}#plList .bkact,#plOld .bkact{width:auto}}
+#plList .bkrow,#plOld .bkrow{flex-wrap:wrap}
+@media (min-width:600px){#plList .bkname,#plOld .bkname{flex:1 1 0;min-width:0}#plList .bkact,#plOld .bkact{width:auto}}
+@media (max-width:599px){#plList .bkname,#plOld .bkname{flex:1 1 100%}#plList .bkact,#plOld .bkact{width:100%;justify-content:flex-start;flex-wrap:wrap}}
 .sphead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;width:100%;background:none;border:0;padding:2px 0 6px;margin:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
 .sphead .spd{margin:0}
 .spgame.shut .sphead{padding-bottom:2px}
@@ -830,7 +842,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <div class="plcol">
       <div class="payhead"><h2 class="bkh">Joueurs <span class="bksub" id="plCount"></span></h2></div>
       <div id="plAdd"></div>
-      <div class="plsort" id="plSortBar"></div>
+      <div class="plsearch"><input type="search" id="plSearch" placeholder="🔍 Chercher un joueur" aria-label="Chercher un joueur" autocomplete="off"></div>
       <div id="plList"></div>
       <div id="plOld"></div>
     </div>
@@ -2992,7 +3004,7 @@ function loadIce(force){
     .then(j => { if(j.ok){ iceAll = j.ice || {}; iceAt = Date.now(); renderPlayers(); } }).catch(() => {}).finally(() => { iceLoading = false; });
 }
 const iceOf = k => { const a = isAdmin() && pinfo && pinfo[k] ? pinfo[k] : (iceAll && iceAll[k]) || {}; return {iceName: a.iceName || "", iceRel: a.iceRel || "", iceTel: a.iceTel || ""}; };
-let plStats = null, plIce = null, plIceMsg = "", plSort = "nom";
+let plStats = null, plIce = null, plIceMsg = "";
 // Tous les téléphones : toujours au format (418) 555-0123
 function fmtPhone(v){
   let d = String(v || "").replace(/\D/g, "").replace(/^1/, "").slice(0, 10);   // indicatif 1 retiré (aucun indicatif régional ne commence par 1)
@@ -3000,6 +3012,8 @@ function fmtPhone(v){
   return `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
 }
 const okPhone = v => /^\(\d{3}\) \d{3}-\d{4}$/.test(v);
+const ICO_CELL = `<svg class="ico" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="2"/><line x1="10.5" y1="18" x2="13.5" y2="18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const ICO_MAIL = `<svg class="ico" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.8 7l8.2 6 8.2-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`;
 const telHref = t => "tel:" + String(t).replace(/[^0-9+]/g, "");
 let plJustAdded = null, plAddOpen = false, plAddErr = "", plAddG = false, plOffAsk = null, plOldOpen = false, plEdit = null, plEditErr = "", plPauseAsk = null;
 const dmy = d => d ? `${dayMonth(toDate(d))} ${d.slice(0,4)}` : "";
@@ -3101,16 +3115,17 @@ function renderPlayers(){
         <p class="pe-hint" style="margin:0">Le joueur apparaît tout de suite dans la connexion, le calendrier, les alignements et les paiements (sans forfait : tu pourras l’inscrire avec ✏️ dans Paiements).</p>
         <p class="pe-err" id="plErr" aria-live="polite">${esc(plAddErr)}</p>
         <div class="cbtns"><button class="cbtn yes" data-pl="save">Ajouter</button><button class="cbtn" data-pl="cancel">Annuler</button></div></div>` : ""}`;
-  const anyStats = ALLK.some(k => statTot(k).p > 0);
-  const order = plSort === "pts" ? ALLK.slice().sort((a, b) => statTot(b).p - statTot(a).p || statTot(b).g - statTot(a).g || byKName(a, b)) : ALLK;
-  document.getElementById("plSortBar").innerHTML = anyStats ? `<span>Trier par :</span><button class="sortchip" data-pl="sort" data-v="nom" aria-pressed="${plSort === "nom"}">Nom</button><button class="sortchip" data-pl="sort" data-v="pts" aria-pressed="${plSort === "pts"}">Points</button>` : "";
-  list.innerHTML = order.map((k, idx) => {
+  const q = (document.getElementById("plSearch").value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const order = q ? ALLK.filter(k => kFull(k).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(q)) : ALLK;
+  list.innerHTML = (order.map((k, idx) => {
     const name = kFull(k), g = isGoalie(k), s = stats(k), sn = sinceOf(k), pz = pauseOf(k), st = statTot(k), me = isMe(k), pi = pinfoOf(k);
-    const info = [`Parties jouées : ${s.played}`, `absences : ${s.absences}`, sn ? `depuis le ${dmy(sn)}` : ""].filter(Boolean).join(" · ");
-    const statLn = st.p ? `<span class="plst">${plSort === "pts" ? `<b>${idx + 1}.</b> ` : ""}🏒 ${st.g} but${st.g > 1 ? "s" : ""} · ${st.a} passe${st.a > 1 ? "s" : ""} · <b>${st.p} point${st.p > 1 ? "s" : ""}</b></span>` : "";
+    const contactLn = admin && (pi.tel || pi.email) ? `<span class="plinfo">${pi.tel ? `<a href="${esc(telHref(pi.tel))}">${ICO_CELL}${esc(fmtPhone(pi.tel))}</a>` : ""}${pi.email ? `<a href="mailto:${esc(pi.email)}">${ICO_MAIL}${esc(pi.email)}</a>` : ""}</span>` : "";
+    const playedLn = `<span class="plln">Parties jouées : <b>${s.played}</b>${sn ? ` <span class="plsince">· membre depuis le ${esc(dmy(sn))}</span>` : ""}</span>`;
+    const absLn = `<span class="plln">Absences : <b>${s.absences}</b></span>`;
+    const statLn = `<span class="plln plst">Stats : ${st.p ? `${st.g} but${st.g > 1 ? "s" : ""} · ${st.a} passe${st.a > 1 ? "s" : ""} · <b>${st.p} point${st.p > 1 ? "s" : ""}</b>` : `<span class="plnone">aucune entrée</span>`}</span>`;
     const ic = iceOf(k);
-    const iceLn = ic.iceName ? `<span class="plinfo ice">🆘 Urgence : ${esc(ic.iceName)}${ic.iceRel ? ` (${esc(ic.iceRel)})` : ""}${ic.iceTel ? ` · <a href="${esc(telHref(ic.iceTel))}">${esc(fmtPhone(ic.iceTel))}</a>` : ""}</span>`
-      : me ? `<span class="plice">🆘 Contact d’urgence : pas encore entré</span>` : "";
+    const iceLn = ic.iceName ? `<span class="plln ice">Urgence : ${esc(ic.iceName)}${ic.iceRel ? ` (${esc(ic.iceRel)})` : ""}${ic.iceTel ? ` · <a href="${esc(telHref(ic.iceTel))}">${esc(fmtPhone(ic.iceTel))}</a>` : ""}</span>`
+      : `<span class="plln ${me ? "plice" : ""}">Urgence : <span class="plnone">${me ? "pas encore entré — clique 🆘 Urgence" : "non indiqué"}</span></span>`;
     const mineBtns = `<button class="bkbtn" data-pl="stats" data-k="${esc(k)}" aria-expanded="${plStats === k}"${admin ? ` aria-label="Statistiques de ${esc(name)}" title="Statistiques"` : ""}>${admin ? "📊" : "📊 Mes stats"}</button>${!admin ? `<button class="bkbtn" data-pl="ice" data-k="${esc(k)}" aria-expanded="${plIce === k}">🆘 Urgence</button>` : ""}`;
     const acts = !admin ? (me ? `<div class="bkact">${mineBtns}</div>` : "") : `<div class="bkact">${mineBtns}
         <button class="bkbtn" data-pl="edit" data-k="${esc(k)}" aria-expanded="${plEdit === k}" aria-label="Modifier ${esc(name)}">✏️</button>
@@ -3123,8 +3138,8 @@ function renderPlayers(){
           <div class="cbtns"><button class="cbtn yes" data-pl="pyes" data-k="${esc(k)}">Mettre en pause</button><button class="cbtn" data-pl="pno">Annuler</button></div></div>`
       : plEdit === k ? plEditForm(k) : "";
     const panel = plStats === k && (admin || me) ? plStatsForm(k) : plIce === k && me && !admin ? plIceForm(k) : "";
-    return `<div class="bkrow${pz ? " paused" : ""}${plJustAdded === k ? " pnew" : ""}"><div class="bkname"><b>${esc(name)}${g ? " (G)" : ""}${who() === name ? ' <span class="me">(moi)</span>' : ""}</b>${pz ? `<span class="pzline">${esc(pauseTxt(k))}</span>` : ""}<span>${esc(info)}</span>${statLn}${iceLn}${admin && (pinfoOf(k).tel || pinfoOf(k).email) ? `<span class="plinfo">${pinfoOf(k).tel ? `<a href="${esc(telHref(pinfoOf(k).tel))}">📞 ${esc(fmtPhone(pinfoOf(k).tel))}</a>` : ""}${pinfoOf(k).email ? `<a href="mailto:${esc(pinfoOf(k).email)}">✉️ ${esc(pinfoOf(k).email)}</a>` : ""}</span>` : ""}</div>${acts}${ask}${panel}</div>`;
-  }).join("");
+    return `<div class="bkrow${pz ? " paused" : ""}${plJustAdded === k ? " pnew" : ""}"><div class="bkname"><b>${esc(name)}${g ? " (G)" : ""}${who() === name ? ' <span class="me">(moi)</span>' : ""}</b>${pz ? `<span class="pzline">${esc(pauseTxt(k))}</span>` : ""}${contactLn}${playedLn}${absLn}${statLn}${iceLn}</div>${acts}${ask}${panel}</div>`;
+  }).join("")) || `<p class="hint" style="padding:10px 0;margin:0">Aucun joueur ne correspond à « ${esc(document.getElementById("plSearch").value.trim())} ».</p>`;
   stRecalc();
   if(plJustAdded){ const nr = list.querySelector(".pnew"); if(nr){ nr.scrollIntoView({block:"center", behavior:"smooth"}); } setTimeout(() => { plJustAdded = null; const x = document.querySelector("#plList .pnew"); if(x) x.classList.remove("pnew"); }, 2500); }
   document.getElementById("plOld").innerHTML = !admin || !old.length ? "" : `<button class="sphead plold" data-pl="old" aria-expanded="${plOldOpen}"><span class="spd">Joueurs retirés</span><span class="spsum">${old.length} joueur${old.length > 1 ? "s" : ""} · plus d’accès au site<span class="chev" aria-hidden="true">${plOldOpen ? "▾" : "▸"}</span></span></button>
@@ -3143,6 +3158,7 @@ function stRecalc(){
   if(t("g")){ t("g").textContent = tg; t("a").textContent = ta; t("p").textContent = tg + ta; }
 }
 document.getElementById("joueurs").addEventListener("input", e => {
+  if(e.target.id === "plSearch"){ renderPlayers(); return; }
   if(e.target.classList.contains("st-in")) stRecalc();
   if(e.target.type === "tel"){ const f = fmtPhone(e.target.value); if(f !== e.target.value) e.target.value = f; }
 });
@@ -3151,7 +3167,6 @@ document.getElementById("joueurs").addEventListener("click", e => {
   const b = e.target.closest("[data-pl]"); if(!b) return;
   const a = b.dataset.pl, k = b.dataset.k, blur = () => { const x = document.activeElement; if(x && x.blur) x.blur(); };
   // Actions permises à un joueur sur sa propre fiche (et à l’admin)
-  if(a === "sort"){ plSort = b.dataset.v; render(); return; }
   if(a === "stats" && (isAdmin() || isMe(k))){ plStats = plStats === k ? null : k; plIce = null; plEdit = null; plPauseAsk = null; plOffAsk = null; render(); return; }
   if(a === "scancel"){ blur(); plStats = null; render(); return; }
   if(a === "ssave" && (isAdmin() || isMe(k))){ plStatsSave(k); return; }
@@ -3915,7 +3930,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.11";
+const APP_VERSION = "2026-12-26.17";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
