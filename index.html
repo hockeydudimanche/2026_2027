@@ -1851,9 +1851,11 @@ function renderTools(){
   cp.innerHTML = (nextG ? `<div class="hp-t">Ajouter le prochain match à ton calendrier</div><div class="hp-when">${whenLbl(nextG[0])}</div>
     <div class="hp-n" style="padding-top:6px">Choisis ton calendrier :</div>
     <a class="hp-i" href="${esc(googleLink(nextG[0]))}" target="_blank" rel="noopener">${plus}Google Agenda</a>
+    <button class="hp-i" data-ics="${nextG[0]}">${plus}Outlook (application sur l’ordinateur)</button>
     <button class="hp-i" data-ics="${nextG[0]}">${plus}Apple / iCal (iPhone, Mac)</button>
-    <a class="hp-i" href="${esc(outlookLink(nextG[0],false))}" target="_blank" rel="noopener">${plus}Outlook (personnel)</a>
-    <a class="hp-i" href="${esc(outlookLink(nextG[0],true))}" target="_blank" rel="noopener">${plus}Outlook / Teams (travail)</a>` : `<div class="hp-t">Aucun match à venir</div>`) +
+    <a class="hp-i" href="${esc(outlookLink(nextG[0],false))}" target="_blank" rel="noopener">${plus}Outlook.com (Web · Hotmail, Live)</a>
+    <a class="hp-i" href="${esc(outlookLink(nextG[0],true))}" target="_blank" rel="noopener">${plus}Outlook / Teams (Web · travail)</a>
+    <div class="hp-n">Outlook (application) et Apple : un fichier se télécharge, ouvre-le pour ajouter le match. Les choix « Web » demandent d’être connecté à ce compte dans le navigateur.</div>` : `<div class="hp-t">Aucun match à venir</div>`) +
     `<div class="hp-sep"></div><div class="hp-t">Ou ajouter toute la saison d’un coup</div>
     <button class="hp-i" id="icsSeason">${plus}Toute la saison (fichier .ics)</button>
     <div class="hp-n">Pour iPhone, Outlook et Teams. Google : importer le fichier depuis Google Agenda sur ordinateur.</div>`;
@@ -3000,8 +3002,9 @@ function renderInvite(p, fromApp){
     <div class="invsec">Ajouter à mon calendrier</div><div class="invgrid two">
       <a class="shbtn" href="https://calendar.google.com/calendar/render?${esc(gq.toString())}" target="_blank" rel="noopener">Google</a>
       <button class="shbtn" data-inv="ics">Apple / iPhone</button>
-      <a class="shbtn" href="https://outlook.live.com/calendar/0/deeplink/compose?${esc(oq.toString())}" target="_blank" rel="noopener">Outlook</a>
-      <a class="shbtn" href="https://outlook.office.com/calendar/0/deeplink/compose?${esc(oq.toString())}" target="_blank" rel="noopener">Outlook / Teams (travail)</a></div>`;
+      <button class="shbtn" data-inv="ics">Outlook (application)</button>
+      <a class="shbtn" href="https://outlook.live.com/calendar/0/deeplink/compose?${esc(oq.toString())}" target="_blank" rel="noopener">Outlook.com (Web)</a>
+      <a class="shbtn" href="https://outlook.office.com/calendar/0/deeplink/compose?${esc(oq.toString())}" target="_blank" rel="noopener">Outlook / Teams (Web · travail)</a></div>`;
   el._p = p;
   showOnly("invite");
   window.scrollTo(0, 0);
@@ -4093,7 +4096,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.33";
+const APP_VERSION = "2026-12-26.34";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4131,6 +4134,7 @@ async function checkUpdate(force, manual){
 }
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-26.34", ["Ajouter au calendrier : nouveau choix « Outlook (application sur l’ordinateur) ». Les choix Outlook Web sont identifiés plus clairement."]],
   ["2026-12-26.33", ["Touche le numéro de version (en bas de la page) pour voir les nouveautés."]],
   ["2026-12-26.32", ["Connexion admin : le curseur se place directement dans le champ du code."]],
   ["2026-12-26.31", ["Matchs archivés : touche un nom pour voir le nom complet du joueur et, pour un remplaçant, qui l’a invité."]],
