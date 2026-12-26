@@ -225,8 +225,10 @@ body.dragging .tip{display:none!important}
 #appVer{background:none;border:0;padding:2px 4px;font:inherit;color:inherit;text-decoration:underline dotted;cursor:pointer}
 #appVerMsg{font-weight:600}
 .robadge{font:600 .85rem Barlow,sans-serif;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:4px 10px;white-space:nowrap}
-.game.ro .chips .chip{cursor:default}
-.game.ro .chips .chip:hover{transform:none;filter:none}
+.game.ro .chips .chip{cursor:pointer}
+.ainfo{background:var(--board)!important;color:var(--ink)!important;border:1px solid var(--line)}
+.ainfo .pnote{font-weight:500;color:var(--muted)}
+.ainfo .pnote b{color:var(--ink)}
 .bkname .plln{display:block;font-size:.88rem;color:var(--muted);line-height:1.45}
 .bkname .plln b{display:inline;font-size:inherit;color:var(--ink)}
 .bkname .plln a{color:var(--blue);font-weight:600;text-decoration:none}
@@ -2299,12 +2301,12 @@ function renderCal(){
       <div class="chips">
         ${ALLK.map(k=>{ const a = isAbsK(date,k), r = reasonK(date,k), isP = k.startsWith("p:"), at = placedAt(date,k);
           return `<button class="chip${isP ? " mine" : ""}${at ? " placed" + at.t : ""}" data-date="${date}" data-k="${esc(k)}"${a || at ? "" : ` draggable="true" data-dv="${esc(k)}"`}${at ? ` title="${esc(at.label)}"` : ""} aria-pressed="${a}" aria-label="${esc(kFull(k))} ${a?'absent':'présent'} le ${fmtDate(date)}${a && r ? '. Raison : ' + esc(r) : ''}">${esc(valShort(k))}${isGoalie(k) ? " (G)" : ""}${isP ? tipFor(date, +k.slice(2)) : tipForN(date, k)}</button>`; }).join("")}
-      </div>${pendingDenied && pendingDenied.date===date ? `<div class="confirm pinfo"><strong class="pname">${esc(kFull(pendingDenied.k))}${isGoalie(pendingDenied.k) ? " (G)" : ""}</strong>${isAbsK(date, pendingDenied.k) ? `<div class="pabs">Absent ce match${reasonK(date, pendingDenied.k) ? ` · Raison : ${esc(reasonK(date, pendingDenied.k))}` : ""}</div>` : ""}${statLine(pendingDenied.k.startsWith("p:") ? +pendingDenied.k.slice(2) : pendingDenied.k)}<div class="pnote">${pausedOn(pendingDenied.k, date) ? `${esc(kFull(pendingDenied.k))} est en pause${pauseOf(pendingDenied.k).to ? ` jusqu’au ${esc(dayMonth(toDate(pauseOf(pendingDenied.k).to)))}` : ""}. Seul l’administrateur peut changer la pause, dans l’onglet Joueurs.` : `Seul ${esc(kFull(pendingDenied.k))} ou l’administrateur peut changer sa présence.`}</div><div class="cbtns"><button class="cbtn" data-date="${date}" data-act="deny-ok">OK</button></div></div>` : ""}${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${esc(kFull(pendingAbsent.k))}</span>${statLine(pendingAbsent.k.startsWith("p:") ? +pendingAbsent.k.slice(2) : pendingAbsent.k)}<div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonK(date,pendingPresent.k) ? `Raison : ${esc(reasonK(date,pendingPresent.k))}<br>` : ""}Remettre ${esc(kFull(pendingPresent.k))} présent ?</span>${statLine(pendingPresent.k.startsWith("p:") ? +pendingPresent.k.slice(2) : pendingPresent.k)}<div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
+      </div>${archInfoHtml(date, "p")}${pendingDenied && pendingDenied.date===date ? `<div class="confirm pinfo"><strong class="pname">${esc(kFull(pendingDenied.k))}${isGoalie(pendingDenied.k) ? " (G)" : ""}</strong>${isAbsK(date, pendingDenied.k) ? `<div class="pabs">Absent ce match${reasonK(date, pendingDenied.k) ? ` · Raison : ${esc(reasonK(date, pendingDenied.k))}` : ""}</div>` : ""}${statLine(pendingDenied.k.startsWith("p:") ? +pendingDenied.k.slice(2) : pendingDenied.k)}<div class="pnote">${pausedOn(pendingDenied.k, date) ? `${esc(kFull(pendingDenied.k))} est en pause${pauseOf(pendingDenied.k).to ? ` jusqu’au ${esc(dayMonth(toDate(pauseOf(pendingDenied.k).to)))}` : ""}. Seul l’administrateur peut changer la pause, dans l’onglet Joueurs.` : `Seul ${esc(kFull(pendingDenied.k))} ou l’administrateur peut changer sa présence.`}</div><div class="cbtns"><button class="cbtn" data-date="${date}" data-act="deny-ok">OK</button></div></div>` : ""}${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${esc(kFull(pendingAbsent.k))}</span>${statLine(pendingAbsent.k.startsWith("p:") ? +pendingAbsent.k.slice(2) : pendingAbsent.k)}<div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonK(date,pendingPresent.k) ? `Raison : ${esc(reasonK(date,pendingPresent.k))}<br>` : ""}Remettre ${esc(kFull(pendingPresent.k))} présent ?</span>${statLine(pendingPresent.k.startsWith("p:") ? +pendingPresent.k.slice(2) : pendingPresent.k)}<div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
       <div class="subs">
         <div class="subhead"><span class="sht">${subs.length > 1 ? "Remplaçants confirmés" : subs.length === 1 ? "Remplaçant confirmé" : "Remplaçants"}</span>${subs.length && effD(date) >= t && !isCancelled(date) ? `<button class="invbtn" data-share="${date}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg>Partager au remplaçant</button>` : ""}</div>
         ${subs.length ? `<div class="chips">${subs.map((n,k)=>{ const at = placedAt(date, "n:" + n);
           return `<button class="chip sub${at ? " placed" + at.t : ""}" data-date="${date}" data-act="sub-ask" data-k="${k}"${at ? ` title="${esc(n)} : ${esc(at.label)}"` : ` draggable="true" data-dv="n:${esc(n)}"`}>${esc(shortName(n))}${isGoalie("n:" + n) ? " (G)" : ""}${tipSub(n)}</button>`; }).join("")}</div>` : ""}
-        ${pendingSub && pendingSub.date===date && subs[pendingSub.k]!==undefined ? `<div class="confirm"><span>Retirer ${esc(subs[pendingSub.k])} ?</span><div class="statline">Parties jouées : ${bankStats(subs[pendingSub.k]).played}</div><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="sub-yes">Oui, retirer</button><button class="cbtn" data-date="${date}" data-act="sub-no">Non</button></div></div>` : ""}
+        ${archInfoHtml(date, "s")}${pendingSub && pendingSub.date===date && subs[pendingSub.k]!==undefined ? `<div class="confirm"><span>Retirer ${esc(subs[pendingSub.k])} ?</span><div class="statline">Parties jouées : ${bankStats(subs[pendingSub.k]).played}</div><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="sub-yes">Oui, retirer</button><button class="cbtn" data-date="${date}" data-act="sub-no">Non</button></div></div>` : ""}
         ${(() => {
           if(ro) return "";
           const have = subs.map(bankKey), known = bankList().filter(n => !have.includes(bankKey(n)));
@@ -2538,11 +2540,36 @@ document.getElementById("list").addEventListener("click", e => {
 ["cal","arch"].forEach(id => document.getElementById(id).addEventListener("click", e => {
   try { calClick(e); } catch(err){ showErr(err); }
 }));
+// Match archivé (joueur) : un clic sur un nom montre seulement qui c’est (et qui a invité le remplaçant)
+let archInfo = null;
+function archInfoHtml(date, kind){
+  if(!archInfo || archInfo.date !== date || archInfo.kind !== kind) return "";
+  const ok = `<div class="cbtns"><button class="cbtn" data-act="ai-ok" data-date="${date}">OK</button></div>`;
+  if(kind === "p"){
+    const k = archInfo.k, a = isAbsK(date, k), r = reasonK(date, k);
+    return `<div class="confirm pinfo ainfo"><strong class="pname">${esc(kFull(k))}${isGoalie(k) ? " (G)" : ""}</strong><div class="pnote">${a ? `Absent ce match${r ? ` · ${esc(r)}` : ""}` : "Présent ce match"}</div>${ok}</div>`;
+  }
+  const n = archInfo.name, by = (cal().bankBy || {})[bankKey(n)];
+  return `<div class="confirm pinfo ainfo"><strong class="pname">${esc(n)}</strong><div class="pnote">Remplaçant${by ? ` · invité par <b>${esc(by)}</b>` : " · invité par (inconnu)"}</div>${ok}</div>`;
+}
 function calClick(e){
   const b = e.target.closest("button"); if(!b) return;
-  // Match archivé : on peut seulement voir l’alignement ou partager, rien modifier
+  // Match archivé : on peut voir l’alignement, partager et voir qui est qui, mais rien modifier
   const card = b.closest("article.game");
-  if(card && card.classList.contains("ro") && !["lu"].includes(b.dataset.act) && !b.dataset.share) return;
+  if(card && card.classList.contains("ro") && !["lu"].includes(b.dataset.act) && !b.dataset.share){
+    const date = b.dataset.date || card.id.replace(/^g-/, "");
+    if(b.dataset.act === "ai-ok"){ archInfo = null; render(); return; }
+    if(b.classList.contains("chip") && b.dataset.act === "sub-ask"){
+      const n = (cal().subs[date] || [])[+b.dataset.k];
+      if(n !== undefined){ archInfo = archInfo && archInfo.kind === "s" && archInfo.name === n && archInfo.date === date ? null : {date, kind:"s", name:n}; render(); }
+      return;
+    }
+    if(b.classList.contains("chip") && b.dataset.k !== undefined && !b.dataset.act){
+      const k = b.dataset.k;
+      archInfo = archInfo && archInfo.kind === "p" && archInfo.k === k && archInfo.date === date ? null : {date, kind:"p", k}; render();
+    }
+    return;
+  }
   if(b.dataset.act === "rpick"){
     const box = b.closest(".reason");
     const on = b.getAttribute("aria-pressed") !== "true";
@@ -4046,7 +4073,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.30";
+const APP_VERSION = "2026-12-26.31";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
