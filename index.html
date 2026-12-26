@@ -1937,7 +1937,7 @@ document.getElementById("subPay").addEventListener("click", e => {
 let gAddOpen = false, pendingGDel = null;
 function renderGameAdd(){
   const box = document.getElementById("gameAdd"); if(!box) return;
-  ["gAddNav","gAddNavSm"].forEach(id => { const b = document.getElementById(id); b.hidden = !isAdmin(); b.setAttribute("aria-expanded", String(gAddOpen)); });
+  gAddVis();
   if(!isAdmin()){ box.innerHTML = ""; return; }
   box.innerHTML = `${gAddOpen ? `<h3 class="gaddh">Ajouter un match</h3>`  : ""}${gAddOpen ? `<div class="pedit gaddf">
       <div class="pe-row"><label>Date</label><input type="date" id="gaDate" min="${todayStr().slice(0,4)}-01-01"></div>
@@ -1946,6 +1946,11 @@ function renderGameAdd(){
       <p class="pe-hint" style="margin:0">Le match apparaîtra dans le calendrier (présences, remplaçants, alignements) et dans Paiements &gt; Parties payées à la game.</p>
       <p class="pe-err" id="gaErr" aria-live="polite"></p>
       <div class="cbtns"><button class="cbtn yes" id="gaSave">Ajouter le match</button><button class="cbtn" id="gaCancel">Annuler</button></div></div>` : ""}`;
+}
+/* Bouton visible seulement pour l'admin, et seulement dans l'onglet Calendrier */
+function gAddVis(){
+  const onCal = document.getElementById("board").dataset.tab === "calendrier";
+  ["gAddNav","gAddNavSm"].forEach(id => { const b = document.getElementById(id); b.hidden = !isAdmin() || !onCal; b.setAttribute("aria-expanded", String(gAddOpen)); });
 }
 ["gAddNav","gAddNavSm"].forEach(id => document.getElementById(id).addEventListener("click", () => {
   if(!isAdmin()) return;
@@ -2489,6 +2494,7 @@ function showTab(name){
     document.getElementById("t-"+n).setAttribute("aria-selected", n === name);
   });
   document.getElementById("board").dataset.tab = name;
+  if(typeof gAddVis === "function") gAddVis();
   placeLU();
   document.getElementById("luToggle").hidden = !["calendrier","archives"].includes(name);
   // Archives : montrer le dernier match passé ; Calendrier : revenir au prochain match
@@ -3408,7 +3414,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-25.24";
+const APP_VERSION = "2026-12-25.25";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
