@@ -58,6 +58,12 @@ h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:
 .tside button{font:700 1rem Barlow,sans-serif;background:transparent;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:6px 16px;min-height:36px}
 .tside button:hover{background:var(--board)}
 .tside button[aria-selected="true"]{background:var(--ink);color:var(--ice);border-color:var(--ink)}
+.tside button{position:relative}
+.btip{display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:60;min-width:240px;max-width:340px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(16,35,58,.18);padding:10px 12px;text-align:left;font:500 .88rem/1.35 Inter,system-ui,sans-serif;white-space:normal;pointer-events:none}
+.btip .btg{display:block;font:700 .78rem/1.2 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--red);margin:8px 0 4px}
+.btip .btg:first-child{margin-top:0}
+.btip .btl{display:block;padding:2px 0}
+@media (hover:hover){.tside button:hover .btip{display:block}}
 @media (max-width:520px){.tmain{font-size:1.2rem;padding:9px 20px}.tside button{padding:5px 12px;font-size:.95rem}}
 @media (max-width:420px){.tside{gap:5px}.tside button{padding:5px 9px;font-size:.88rem}.tbadge{margin-left:3px;min-width:16px;height:16px;font-size:.66rem;padding:0 4px}}
 [hidden]{display:none!important}
@@ -1736,9 +1742,10 @@ function renderPay(){
   document.getElementById("sIn").textContent = money(inc);
   document.getElementById("sDue").textContent = money(due);
   document.getElementById("sPaid").textContent = `${paidCount}/${withPlan || rows.length}`;
+  payTips = rows.filter(r => r.owesPlan).map(r => ({g:"Forfaits non payés", t:`${kFull(r.k)} — ${money(r.price)}`}));
   const subOwing = renderSubPay() + renderXPay();
   const owing = admin ? rows.filter(r => r.owesPlan).length + subOwing : 0;
-  setBadge("t-paiements", owing, owing > 1 ? "paiements en attente" : "paiement en attente");
+  setBadge("t-paiements", owing, owing > 1 ? "paiements en attente" : "paiement en attente", admin ? payTips : null);
 }
 
 // ---------- Parties payées à la game (extra, option, ajoutées à la main) ----------
@@ -1793,8 +1800,11 @@ function renderXPay(){
   list.forEach(g => {
     if(!g.played) return;
     const pr = prices[g.key];
-    if(typeof pr !== "number"){ if(g.players.length) tbd++; return; }
-    g.players.forEach(k => { if(xPaidOn(g.key, k)) inc += pr; else if(pr > 0){ due += pr; nDue++; } });
+    const when = `${g.label} (${dayMonth(toDate(g.d))})`;
+    if(typeof pr !== "number"){ if(g.players.length){ tbd++; if(admin) payTips.push({g:"Prix à entrer", t:when}); } return; }
+    let nu = 0;
+    g.players.forEach(k => { if(xPaidOn(g.key, k)) inc += pr; else if(pr > 0){ due += pr; nDue++; nu++; } });
+    if(admin && nu) payTips.push({g:"Parties à la game", t:`${when} — ${nu} joueur${nu > 1 ? "s" : ""} non payé${nu > 1 ? "s" : ""}`, w:nu});
   });
   const card = g => {
     const pr = prices[g.key], hasPr = typeof pr === "number", open = xOpen.has(g.key);
@@ -1892,7 +1902,9 @@ function renderSubPay(){
   played.reverse();
   let inc = 0, due = 0, nDue = 0;
   const perSub = {};
-  played.forEach(([d, subs]) => subs.forEach(n => { const pr = subPrice(d, n); if((paidMap[d] || {})[n]) inc += pr; else { due += pr; nDue++; perSub[n] = (perSub[n] || 0) + pr; } }));
+  const perSubN = {};
+  played.forEach(([d, subs]) => subs.forEach(n => { const pr = subPrice(d, n); if((paidMap[d] || {})[n]) inc += pr; else { due += pr; nDue++; perSub[n] = (perSub[n] || 0) + pr; perSubN[n] = (perSubN[n] || 0) + 1; } }));
+  if(admin) Object.keys(perSub).sort((a, b) => a.localeCompare(b, "fr-CA")).forEach(n => payTips.push({g:"Remplaçants non payés", t:`${n} — ${money(perSub[n])}${perSubN[n] > 1 ? ` (${perSubN[n]} matchs)` : ""}`, w:perSubN[n]}));
   const owers = Object.keys(perSub).sort((a, b) => perSub[b] - perSub[a] || a.localeCompare(b, "fr-CA"));
   const row = (d, n) => {
     const pd = (paidMap[d] || {})[n], inv = by[bankKey(n)], pr = subPrice(d, n);
@@ -2936,6 +2948,7 @@ document.getElementById("seenList").addEventListener("click", async e => {
 
 /* ---------- Avertissement admin : nouveaux messages « Contacter l’administrateur » ---------- */
 let msgData = [], msgOpen = new Set(), msgPoll = 0;
+let payTips = [];   // détail du chiffre sur l’onglet Paiements (infobulle admin)
 // All Call : messages de l’admin à tous les joueurs
 let annData = [], myAnns = [], annOpen = new Set(), annDelAsk = null;
 const ANN_SVG = `<svg class="warntri" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M3 10v4h4l6 5V5L7 10z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
@@ -3178,12 +3191,19 @@ document.getElementById("annList").addEventListener("click", async e => {
   else if(a === "delyes"){ annDelAsk = null; annData = annData.filter(x => x.id !== id); renderAnnList(); try{ const j = await annPost({action:"annDel", id}); if(j.ok && j.anns){ annData = j.anns; renderAnnList(); } }catch(err){} }
 });
 // Pastille rouge (nombre) sur un onglet ; 0 = pas de pastille
-function setBadge(id, n, label){
+function setBadge(id, n, label, tips){
   const t = document.getElementById(id); if(!t) return;
-  let b = t.querySelector(".tbadge");
-  if(!n){ if(b) b.remove(); return; }
+  let b = t.querySelector(".tbadge"), tip = t.querySelector(".btip");
+  if(!n){ if(b) b.remove(); if(tip) tip.remove(); return; }
   if(!b){ b = document.createElement("span"); b.className = "tbadge"; t.appendChild(b); }
   b.textContent = n > 99 ? "99+" : n; b.setAttribute("aria-label", n + " " + label);
+  // Infobulle au survol : la liste de ce qui est en attente, groupée par type
+  if(tips && tips.length){
+    if(!tip){ tip = document.createElement("span"); tip.className = "btip"; tip.setAttribute("aria-hidden", "true"); t.appendChild(tip); }
+    const groups = [];
+    tips.slice(0, 40).forEach(x => { let gr = groups.find(y => y.g === x.g); if(!gr){ gr = {g:x.g, l:[], n:0}; groups.push(gr); } gr.l.push(x.t); gr.n += x.w || 1; });
+    tip.innerHTML = groups.map(gr => `<span class="btg">${esc(gr.g)} (${gr.n})</span>${gr.l.map(l => `<span class="btl">${esc(l)}</span>`).join("")}`).join("") + (tips.length > 40 ? `<span class="btl">… et ${tips.length - 40} autres</span>` : "");
+  } else if(tip) tip.remove();
 }
 // Chiffre sur l’icône de l’application installée (ordinateur : Chrome/Edge ; iPhone : avec la permission Notifications)
 function setAppIconBadge(n){
@@ -3211,7 +3231,7 @@ function renderMsgAlert(){
   }
   const unread = msgData.filter(m => !m.read);
   box.hidden = !unread.length;
-  setBadge("t-messages", unread.length, unread.length > 1 ? "messages non lus" : "message non lu");
+  setBadge("t-messages", unread.length, unread.length > 1 ? "messages non lus" : "message non lu", unread.map(m => ({g:"Messages non lus", t:`${m.who}${m.subject ? " — " + m.subject : m.message ? " — " + String(m.message).slice(0, 40) + (String(m.message).length > 40 ? "…" : "") : ""}`})));
   setAppIconBadge(unread.length);
   if(!unread.length){ box.innerHTML = ""; return; }
   box.innerHTML = unread.map(m => `<div class="malert" role="alert">${WARN_SVG}
@@ -3414,7 +3434,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-25.25";
+const APP_VERSION = "2026-12-25.26";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
