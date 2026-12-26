@@ -3885,6 +3885,12 @@ function start(){
   }
   showOnly("app");
   render();
+  // Après une mise à jour automatique : rester sur l’onglet où on était
+  try{
+    const v = JSON.parse(sessionStorage.getItem("hockey-upd-view") || "null"); sessionStorage.removeItem("hockey-upd-view");
+    if(v && TABS.includes(v.tab) && v.tab !== "calendrier"){ showTab(v.tab); render(); window.__restoredTab = true; }
+    if(v && v.y) setTimeout(() => window.scrollTo(0, v.y), 60);
+  }catch(e){}
   refresh();
   setTimeout(() => loadIce(), 1500);   // infos des joueurs : prêtes avant d’ouvrir l’onglet Joueurs
 }
@@ -3956,7 +3962,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.22";
+const APP_VERSION = "2026-12-26.23";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -3965,7 +3971,11 @@ function busyTyping(){
 }
 function applyUpdate(){
   if(busyTyping()){ updPending = true; return; }
-  try{ sessionStorage.setItem("hockey-upd-tried", APP_VERSION); }catch(e){}
+  try{
+    sessionStorage.setItem("hockey-upd-tried", APP_VERSION);
+    // Revenir au même onglet, au même endroit, après la mise à jour
+    sessionStorage.setItem("hockey-upd-view", JSON.stringify({tab: document.getElementById("board").dataset.tab, y: window.scrollY}));
+  }catch(e){}
   location.reload();
 }
 async function checkUpdate(force){
@@ -4058,7 +4068,7 @@ document.addEventListener("visibilitychange", () => { if(document.visibilityStat
 
 const __inv = readInvite();
 if(__inv) renderInvite(__inv, false); else start();
-showTab(["#paiements","#archives"].includes(location.hash) ? location.hash.slice(1) : "calendrier");
+if(!window.__restoredTab) showTab(["#paiements","#archives"].includes(location.hash) ? location.hash.slice(1) : "calendrier");
 // Hauteur réelle de la barre d’onglets collante : les panneaux Équipe Blanc / Noire se placent juste en dessous
 (function(){
   const nav = document.querySelector(".tabs"); if(!nav) return;
