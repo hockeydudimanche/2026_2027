@@ -214,6 +214,9 @@ body.dragging .tip{display:none!important}
 .plinfo a{color:var(--blue);text-decoration:none;font-weight:600}
 .plinfo a:hover{text-decoration:underline}
 .plst{color:var(--muted)!important}
+.robadge{font:600 .85rem Barlow,sans-serif;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:4px 10px;white-space:nowrap}
+.game.ro .chips .chip{cursor:default}
+.game.ro .chips .chip:hover{transform:none;filter:none}
 .bkname .plln{display:block;font-size:.88rem;color:var(--muted);line-height:1.45}
 .bkname .plln b{display:inline;font-size:inherit;color:var(--ink)}
 .bkname .plln a{color:var(--blue);font-weight:600;text-decoration:none}
@@ -959,6 +962,9 @@ function applyOp(D, op, isAdmin, who){
   };
   var adminOnly = {rosterAdd:1, rosterEdit:1, confirm:1, plan:1, pay:1, unpay:1, subPay:1, payEdit:1, prices:1, xPrice:1, xPay:1, xAdd:1, xDel:1, gameAdd:1, gameDel:1, "import":1, gameEdit:1, settings:1, bankDel:1, bankEdit:1};
   if(adminOnly[op.type] && !isAdmin) return "Seul l’administrateur peut faire ce changement.";
+  // Match archivé (passé) : les joueurs ne peuvent plus rien modifier (présences, remplaçants, alignement) ; l’admin garde ses droits
+  var LOCKED_OPS_ = {absent:1, present:1, subAdd:1, subDel:1, slot:1, gameEdit:1, gameDel:1, clearTeam:1, team:1, confirm:1};
+  if(!isAdmin && LOCKED_OPS_[op.type] && okDate(op.date) && luArchived(op.date)) return "Ce match est archivé : seul l’administrateur peut encore le modifier.";
   // Liste des joueurs (onglet Joueurs) : noms modifiés, joueurs retirés
   var RS_ = (D.roster && typeof D.roster === "object") ? D.roster : {};
   var CORE0_ = ["Nicolas Sénéchal","Nicolas Désy","Jonathan Levesque","Simon Fleury","Eric Marchand"];
@@ -1531,7 +1537,7 @@ function selDate(){
   return g[0];
 }
 const luArchived = date => effD(date) < todayStr();
-const luLocked = date => luArchived(date) && !isAdmin();
+const luLocked = date => luArchived(date) && !isAdmin();   // match archivé : lecture seule pour les joueurs
 const luOf = date => { const l = (cal().lineups || {})[date] || {}; return {W:l.W || {}, B:l.B || {}}; };
 const valShort = v => v.startsWith("p:") ? SHORT[+v.slice(2)] : shortName(EVERK.includes(v) ? kFull(v) : v.slice(2));
 const valFull = v => v.startsWith("p:") || EVERK.includes(v) ? kFull(v) : v.slice(2);
@@ -2236,12 +2242,13 @@ function renderCal(){
     const pres = TOTAL - absK.length;
     const subs = c.subs[date] || [];
     const el = document.createElement("article"); el.id = "g-" + date;
-    el.className = "game" + (gi===nextIdx ? " isnext" : "") + (opt===1 ? " opt" : "") + (opt===2 ? " extra" : "") + (isCancelled(date) ? " cancelled" : "") + (isChanged(date) && !isCancelled(date) ? " changed" : "");
+    el.className = "game" + (effD(date) < todayStr() && !admin ? " ro" : "") + (gi===nextIdx ? " isnext" : "") + (opt===1 ? " opt" : "") + (opt===2 ? " extra" : "") + (isCancelled(date) ? " cancelled" : "") + (isChanged(date) && !isCancelled(date) ? " changed" : "");
     const ch = chg(date);
     const chgRow = isCancelled(date)
       ? `<div class="chgbanner cx">⚠ MATCH ANNULÉ${ch.date || ch.time ? "" : ""}</div>`
       : isChanged(date) ? `<div class="chgbanner">⚠ Modifié : ${ch.date ? "nouvelle date" : ""}${ch.date && ch.time ? " et " : ""}${ch.time ? "nouvelle heure" : ""} (prévu à l’origine : ${fmtDate(date)}, 21\u00a0h\u00a030)</div>` : "";
-    const editBtn = admin ? `<button class="editbtn" data-act="gedit" data-date="${date}">Modifier</button>` : "";
+    const ro = effD(date) < todayStr() && !admin;   // match archivé : lecture seule pour les joueurs (l’admin peut encore corriger)
+    const editBtn = ro ? `<span class="robadge" title="Match archivé : seul l’administrateur peut encore le modifier">🔒 Archivé</span>` : admin ? `<button class="editbtn" data-act="gedit" data-date="${date}">Modifier</button>` : "";
     const editForm = (admin && pendingEdit === date) ? `<div class="geditf">
         <label>Date <input type="date" class="ge-d" value="${effD(date)}"></label>
         <label>Heure <input type="time" class="ge-t" value="${effT(date)}"></label>
@@ -2269,6 +2276,7 @@ function renderCal(){
           return `<button class="chip sub${at ? " placed" + at.t : ""}" data-date="${date}" data-act="sub-ask" data-k="${k}"${at ? ` title="${esc(n)} : ${esc(at.label)}"` : ` draggable="true" data-dv="n:${esc(n)}"`}>${esc(shortName(n))}${isGoalie("n:" + n) ? " (G)" : ""}${tipSub(n)}</button>`; }).join("")}</div>` : ""}
         ${pendingSub && pendingSub.date===date && subs[pendingSub.k]!==undefined ? `<div class="confirm"><span>Retirer ${esc(subs[pendingSub.k])} ?</span><div class="statline">Parties jouées : ${bankStats(subs[pendingSub.k]).played}</div><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="sub-yes">Oui, retirer</button><button class="cbtn" data-date="${date}" data-act="sub-no">Non</button></div></div>` : ""}
         ${(() => {
+          if(ro) return "";
           const have = subs.map(bankKey), known = bankList().filter(n => !have.includes(bankKey(n)));
           const isNew = newSubDate === date;
           const sel = `<div class="subadd"><select class="subsel" data-date="${date}" aria-label="Choisir un remplaçant pour le ${fmtDate(date)}">
@@ -2502,6 +2510,9 @@ document.getElementById("list").addEventListener("click", e => {
 }));
 function calClick(e){
   const b = e.target.closest("button"); if(!b) return;
+  // Match archivé : on peut seulement voir l’alignement ou partager, rien modifier
+  const card = b.closest("article.game");
+  if(card && card.classList.contains("ro") && !["lu"].includes(b.dataset.act) && !b.dataset.share) return;
   if(b.dataset.act === "rpick"){
     const box = b.closest(".reason");
     const on = b.getAttribute("aria-pressed") !== "true";
@@ -3941,7 +3952,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.19";
+const APP_VERSION = "2026-12-26.21";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
