@@ -782,8 +782,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <span class="tleft"><button class="gaddnav" id="gAddNav" hidden aria-label="Ajouter un match au calendrier">＋ Ajouter un match</button></span>
     <div class="tmainw"><button class="gaddnav sm" id="gAddNavSm" hidden aria-label="Ajouter un match au calendrier" title="Ajouter un match">＋</button><button role="tab" class="tmain" id="t-calendrier" data-tab="calendrier" aria-selected="true">Calendrier</button><button class="mcalbtn" id="mcalBtn" aria-label="Voir le calendrier de la saison" title="Voir le calendrier de la saison"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="7" y="13" width="3" height="3" rx=".6" fill="currentColor"/><rect x="14" y="13" width="3" height="3" rx=".6" fill="currentColor"/></svg></button></div>
     <div class="tside">
-      <button role="tab" id="t-joueurs" data-tab="joueurs" aria-selected="false">Joueurs</button>
       <button role="tab" id="t-remplacants" data-tab="remplacants" aria-selected="false">Remplaçants</button>
+      <button role="tab" id="t-joueurs" data-tab="joueurs" aria-selected="false">Joueurs</button>
       <button role="tab" id="t-archives" data-tab="archives" aria-selected="false">Archives</button>
       <button role="tab" id="t-paiements" data-tab="paiements" aria-selected="false">Paiements</button>
       <button role="tab" id="t-messages" data-tab="messages" aria-selected="false" hidden>Messages</button>
@@ -3915,7 +3915,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.10";
+const APP_VERSION = "2026-12-26.11";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
