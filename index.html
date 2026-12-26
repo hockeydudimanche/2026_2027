@@ -3172,7 +3172,9 @@ function renderPlayers(){
         <p class="pe-err" id="plErr" aria-live="polite">${esc(plAddErr)}</p>
         <div class="cbtns"><button class="cbtn yes" data-pl="save">Ajouter</button><button class="cbtn" data-pl="cancel">Annuler</button></div></div>` : ""}`;
   const q = (document.getElementById("plSearch").value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-  const order = q ? ALLK.filter(k => kFull(k).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(q)) : ALLK;
+  const order0 = q ? ALLK.filter(k => kFull(k).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(q)) : ALLK;
+  // Le joueur connecté toujours en premier : accès rapide à ses infos et à ses stats
+  const order = order0.filter(isMe).concat(order0.filter(k => !isMe(k)));
   list.innerHTML = (order.map((k, idx) => {
     const name = kFull(k), g = isGoalie(k), s = stats(k), sn = sinceOf(k), pz = pauseOf(k), st = statTot(k), me = isMe(k), pi = pinfoOf(k);
     const co = iceOf(k);
@@ -3999,7 +4001,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.25";
+const APP_VERSION = "2026-12-26.26";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
