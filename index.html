@@ -269,7 +269,7 @@ body.dragging .tip{display:none!important}
 .xf-plrow{margin-bottom:-4px}
 .xf-all{display:inline-flex;gap:12px}
 .xform .xf-pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 10px;max-height:260px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--board)}
-.tleft{justify-self:end}
+.tleft{justify-self:start}
 .gaddnav{font:700 1rem Barlow,sans-serif;background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;white-space:nowrap}
 .gaddnav.sm{display:none}
 @media (max-width:1099px){.gaddnav.sm:not([hidden]){display:block;margin-right:8px;padding:0 14px;font-size:1.4rem;line-height:1}}
@@ -3408,7 +3408,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-25.23";
+const APP_VERSION = "2026-12-25.24";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
