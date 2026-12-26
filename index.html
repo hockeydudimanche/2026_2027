@@ -1836,7 +1836,7 @@ function renderXPay(){
       ${xEditId === "del:" + g.id ? `<div class="confirm"><span>Supprimer « ${esc(g.label)} » et ses paiements ?</span><div class="cbtns"><button class="cbtn yes" data-x="del-yes" data-id="${esc(g.id)}">Oui, supprimer</button><button class="cbtn" data-x="cancel">Non</button></div></div>` : ""}
       ${summary}${rows}</div>`;
   };
-  box.innerHTML = `<div class="payhead"><h2 class="bkh">Parties payées à la game <span class="bksub">· extra, option, ajoutées</span></h2>${admin ? `<button class="peditbtn gpbtn" data-x="add" aria-expanded="${xAddOpen}">＋ Ajouter une partie</button>` : ""}</div>
+  box.innerHTML = `<div class="payhead"><h2 class="bkh">Parties payées à la game <span class="bksub">· extra, option, ajoutées</span></h2></div>
     ${admin && xAddOpen ? xForm(null) : ""}
     <div class="score spscore"><div class="in"><b>${money(inc)}</b><span>Encaissé</span></div><div class="due"><b>${money(due)}</b><span>À recevoir</span></div><div><b>${tbd}</b><span>Partie${tbd > 1 ? "s" : ""} sans prix</span></div></div>
     ${(() => {
@@ -3451,7 +3451,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-25.27";
+const APP_VERSION = "2026-12-25.28";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
