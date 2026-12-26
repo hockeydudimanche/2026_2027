@@ -196,6 +196,54 @@ body.dragging .tip{display:none!important}
 }
 .spgame{background:var(--board);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px}
 .spd{font:700 1rem "Barlow Condensed",sans-serif;color:var(--muted);margin-bottom:4px}
+.plcol{max-width:760px;margin:0 auto}
+.pladdbtn{margin:0 0 12px}
+.pladd{margin-bottom:14px}
+#plList{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+.plold{margin-top:16px}
+.bkrow.off b{color:var(--muted)}
+.bkbtn.danger{color:var(--red);border-color:var(--red)}
+.plgbtn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#plList .bkconfirm{flex-basis:100%}
+.whorm{color:var(--red)!important;font-weight:600;text-align:center}
+#plList .bkrow.pnew{background:#E8F5EC;border-radius:8px;transition:background .6s}
+.pe-info{border-left:3px solid var(--blue);padding-left:10px;display:flex;flex-direction:column;gap:8px}
+.pe-infoh{font:700 .78rem/1.2 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--blue)}
+#joueurs .pedit input[type=tel],#joueurs .pedit input[type=email]{flex:0 1 340px;min-width:0;font:400 1rem Barlow,sans-serif;color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;background:#fff}
+.plinfo{display:flex!important;flex-wrap:wrap;gap:4px 14px;margin-top:2px}
+.plinfo a{color:var(--blue);text-decoration:none;font-weight:600}
+.plinfo a:hover{text-decoration:underline}
+.plst{color:var(--ink)!important}
+.bkname .plst b,.bkname .plinfo a,.bkname .plst b{display:inline;font-size:inherit}
+.plice{color:#B26A00!important;font-weight:600}.plice.ok{color:var(--good)!important}
+.plinfo.ice a{font-weight:600}
+.plsort{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:.9rem;color:var(--muted)}
+.plsort:empty{display:none}
+.sortchip{font:600 .85rem Barlow,sans-serif;border:1.5px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer}
+.sortchip[aria-pressed="true"]{background:var(--ink);color:#fff}
+.plstats,.plicef{flex-basis:100%;margin:6px 0 4px}
+.stgrid{display:grid;grid-template-columns:1fr 72px 72px 64px;gap:6px 10px;align-items:center;max-width:520px}
+.st-pts,.st-tot{text-align:center;font:700 1.05rem Barlow,sans-serif;color:var(--ink)}
+.st-pts{background:var(--board);border-radius:8px;padding:8px 0}
+.sttot,.st-tot{border-top:2px solid var(--line);padding-top:8px;margin-top:2px;font-weight:700}
+.st-tot[data-f="p"]{color:var(--red)}
+@media (max-width:420px){.stgrid{grid-template-columns:1fr 56px 56px 48px;gap:6px}.std{font-size:.85rem}}
+.stgrid > span:not(.std){font:700 .8rem Barlow,sans-serif;color:var(--muted);text-align:center}
+.std{font-size:.95rem}
+#joueurs .st-in{width:100%;font:600 1rem Barlow,sans-serif;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:6px 4px;min-height:38px;background:#fff}
+.pzline{color:#B26A00!important;font-weight:600}
+.bkrow.paused b{color:#7a5a20}
+.pledit,.plpause{flex-basis:100%;margin:6px 0 4px}
+.pesel{min-width:220px}
+#joueurs .pedit input[type=text],#joueurs .pedit input[type=date]{flex:0 1 340px;min-width:0;font:400 1rem Barlow,sans-serif;color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;background:#fff}
+#joueurs .pedit input:focus{outline:2px solid var(--blue);outline-offset:1px}
+#joueurs .pedit .pesel{flex:0 1 340px!important}
+.pe-pause{border-left:3px solid #F0B429;padding-left:10px;display:flex;flex-direction:column;gap:8px}
+.pe-pause[hidden]{display:none}
+.ploldl{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 14px;margin-top:6px}
+#plList .bkrow,#plOld .bkrow{padding:7px 0}
+#plList .bkname b .me{display:inline;font-size:.85rem;color:var(--muted);font-weight:500}
+@media (min-width:340px){#plList .bkrow,#plOld .bkrow{flex-wrap:wrap}#plList .bkname,#plOld .bkname{flex:1 1 0;min-width:0}#plList .bkact,#plOld .bkact{width:auto}}
 .sphead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;width:100%;background:none;border:0;padding:2px 0 6px;margin:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
 .sphead .spd{margin:0}
 .spgame.shut .sphead{padding-bottom:2px}
@@ -344,6 +392,8 @@ body.invmode header,body.invmode .tabs{display:none}
 .invgrid.two{grid-template-columns:1fr 1fr}
 .invgrid .shbtn{margin-top:4px;font-size:.95rem}
 .board[data-tab="remplacants"] .lu{display:none!important}
+.board[data-tab="joueurs"] .lu{display:none!important}
+@media (min-width:1100px){.board[data-tab="joueurs"]{grid-template-columns:minmax(0,1000px)}.board[data-tab="joueurs"] .center{max-width:1000px}}
 .known{margin-top:14px;padding-top:10px;border-top:1px dashed var(--line)}
 .known .kl{font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:6px}
 .chip.kpick{border-style:dashed;background:transparent}
@@ -732,6 +782,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <span class="tleft"><button class="gaddnav" id="gAddNav" hidden aria-label="Ajouter un match au calendrier">＋ Ajouter un match</button></span>
     <div class="tmainw"><button class="gaddnav sm" id="gAddNavSm" hidden aria-label="Ajouter un match au calendrier" title="Ajouter un match">＋</button><button role="tab" class="tmain" id="t-calendrier" data-tab="calendrier" aria-selected="true">Calendrier</button><button class="mcalbtn" id="mcalBtn" aria-label="Voir le calendrier de la saison" title="Voir le calendrier de la saison"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="7" y="13" width="3" height="3" rx=".6" fill="currentColor"/><rect x="14" y="13" width="3" height="3" rx=".6" fill="currentColor"/></svg></button></div>
     <div class="tside">
+      <button role="tab" id="t-joueurs" data-tab="joueurs" aria-selected="false">Joueurs</button>
       <button role="tab" id="t-remplacants" data-tab="remplacants" aria-selected="false">Remplaçants</button>
       <button role="tab" id="t-archives" data-tab="archives" aria-selected="false">Archives</button>
       <button role="tab" id="t-paiements" data-tab="paiements" aria-selected="false">Paiements</button>
@@ -773,6 +824,16 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   <section id="archives" hidden>
     <p class="hint">Les matchs passés, du plus ancien au plus récent.</p>
     <div id="arch"></div>
+  </section>
+
+  <section id="joueurs" hidden>
+    <div class="plcol">
+      <div class="payhead"><h2 class="bkh">Joueurs <span class="bksub" id="plCount"></span></h2></div>
+      <div id="plAdd"></div>
+      <div class="plsort" id="plSortBar"></div>
+      <div id="plList"></div>
+      <div id="plOld"></div>
+    </div>
   </section>
 
   <section id="remplacants" hidden>
@@ -884,13 +945,25 @@ function applyOp(D, op, isAdmin, who){
     if(!c.bankBy || typeof c.bankBy !== "object") c.bankBy = {};
     var k = bankKey(n); if(k && !c.bankBy[k]) c.bankBy[k] = by;
   };
-  var adminOnly = {confirm:1, plan:1, pay:1, unpay:1, subPay:1, payEdit:1, prices:1, xPrice:1, xPay:1, xAdd:1, xDel:1, gameAdd:1, gameDel:1, "import":1, gameEdit:1, settings:1, bankDel:1, bankEdit:1};
+  var adminOnly = {rosterAdd:1, rosterEdit:1, confirm:1, plan:1, pay:1, unpay:1, subPay:1, payEdit:1, prices:1, xPrice:1, xPay:1, xAdd:1, xDel:1, gameAdd:1, gameDel:1, "import":1, gameEdit:1, settings:1, bankDel:1, bankEdit:1};
   if(adminOnly[op.type] && !isAdmin) return "Seul l’administrateur peut faire ce changement.";
+  // Liste des joueurs (onglet Joueurs) : noms modifiés, joueurs retirés
+  var RS_ = (D.roster && typeof D.roster === "object") ? D.roster : {};
+  var CORE0_ = ["Nicolas Sénéchal","Nicolas Désy","Jonathan Levesque","Simon Fleury","Eric Marchand"];
+  var nrm0_ = function(x){ return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLowerCase(); };
+  var baseName_ = function(k){ return k.slice(0,2) === "p:" ? CORE0_[+k.slice(2)] : k.slice(2); };
+  var shownName_ = function(k){ return (RS_.name && RS_.name[k]) || baseName_(k); };
+  if(!isAdmin && who && RS_.off){
+    var offK_ = Object.keys(RS_.off).filter(function(k){ return nrm0_(shownName_(k)) === nrm0_(who) || nrm0_(baseName_(k)) === nrm0_(who); })[0];
+    if(offK_) return "Ton accès au site a été retiré par l’administrateur.";
+  }
   // Présence : un joueur ne peut changer que la sienne (l’administrateur peut tout changer)
   if((op.type === "absent" || op.type === "present") && !isAdmin){
     var CORE_ = ["Nicolas Sénéchal","Nicolas Désy","Jonathan Levesque","Simon Fleury","Eric Marchand"];
     var nrm_ = function(x){ return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLowerCase(); };
     var target_ = op.name !== undefined ? op.name : CORE_[op.i];
+    var tk_ = op.name !== undefined ? "n:" + op.name : "p:" + op.i;
+    if(target_ && nrm_(shownName_(tk_)) === nrm_(who)) target_ = who;
     if(!target_ || nrm_(target_) !== nrm_(who)) return "Tu peux seulement changer ta propre présence. Demande à l’administrateur pour un autre joueur.";
   }
   switch(op.type){
@@ -927,6 +1000,75 @@ function applyOp(D, op, isAdmin, who){
       if(!okDate(op.date) || !name) return "Données invalides.";
       c.subs[op.date] = (c.subs[op.date] || []).concat([name]);
       ensureBank(); bankPut(c.bank, name); setBy(name, op.by);
+      return null;
+    // ----- Liste des joueurs (onglet Joueurs, admin seulement) -----
+    // ----- Statistiques (buts, passes) : chaque joueur entre les siennes, l’admin peut tout modifier -----
+    case "stats":
+      var sk = String(op.k || "");
+      if(!/^(p:[0-4]|n:.{1,40})$/.test(sk)) return "Joueur inconnu.";
+      if(!isAdmin && nrm0_(shownName_(sk)) !== nrm0_(who) && nrm0_(baseName_(sk)) !== nrm0_(who)) return "Tu peux seulement entrer tes propres statistiques.";
+      if(!op.rows || typeof op.rows !== "object") return "Données invalides.";
+      if(!D.stats || typeof D.stats !== "object") D.stats = {};
+      var mine = D.stats[sk] = (D.stats[sk] && typeof D.stats[sk] === "object") ? D.stats[sk] : {};
+      var okN = function(n){ return typeof n === "number" && n % 1 === 0 && n >= 0 && n <= 20; };
+      var sDates = Object.keys(op.rows);
+      if(sDates.length > 60) return "Données invalides.";
+      for(var si = 0; si < sDates.length; si++){
+        var sd = sDates[si], sr = op.rows[sd] || {};
+        if(!okDate(sd) || !okN(sr.g) || !okN(sr.a)) return "Entre des nombres entre 0 et 20.";
+      }
+      sDates.forEach(function(sd){ var sr = op.rows[sd]; if(sr.g || sr.a) mine[sd] = {g: sr.g, a: sr.a}; else delete mine[sd]; });
+      if(!Object.keys(mine).length) delete D.stats[sk];
+      return null;
+    case "rosterAdd": case "rosterEdit":
+      if(!D.roster || typeof D.roster !== "object") D.roster = {};
+      var R = D.roster;
+      if(!Array.isArray(R.added)) R.added = [];
+      ["off","g","name","aka","pause","since"].forEach(function(f){ if(!R[f] || typeof R[f] !== "object") R[f] = {}; });
+      var everK_ = CORE0_.map(function(n, i){ return "p:" + i; })
+        .concat(LEAGUE_NAMES_.map(function(n){ return "n:" + n; }))
+        .concat(R.added.map(function(a){ return "n:" + a.name; }));
+      var curName_ = function(k){ return R.name[k] || baseName_(k); };
+      var cleanName_ = function(x){ return String(x || "").replace(/\s*\(G\)\s*$/, "").replace(/\s+/g, " ").trim().slice(0,40); };
+      var takenBy_ = function(n, except){ return everK_.filter(function(k){ return k !== except && (bankKey(curName_(k)) === bankKey(n) || bankKey(baseName_(k)) === bankKey(n)); })[0]; };
+      if(op.type === "rosterAdd"){
+        var rn = cleanName_(op.name);
+        if(rn.length < 3 || rn.split(" ").length < 2) return "Entre le prénom et le nom du joueur.";
+        if(!okDate(op.date)) return "Données invalides.";
+        var dupK = takenBy_(rn, null);
+        if(dupK) return R.off[dupK] ? curName_(dupK) + " est dans les joueurs retirés : ouvre « Joueurs retirés » et clique « Réactiver »." : curName_(dupK) + " est déjà dans la liste.";
+        R.added.push({name: rn, since: op.date});
+        if(op.g) R.g["n:" + rn] = true;
+        if(!D.payN[rn]) D.payN[rn] = {plan:0, paid:false, paidDate:null, price:null};
+        return null;
+      }
+      var rk = String(op.k || "");
+      if(everK_.indexOf(rk) < 0) return "Joueur inconnu.";
+      if(op.name !== undefined){
+        var nn = cleanName_(op.name);
+        if(nn !== curName_(rk)){
+          if(rk === "p:4") return "Le nom de l’administrateur ne peut pas être changé.";
+          if(nn.length < 3 || nn.split(" ").length < 2) return "Entre le prénom et le nom du joueur.";
+          var tk = takenBy_(nn, rk); if(tk) return curName_(tk) + " est déjà dans la liste : choisis un autre nom.";
+          R.aka[rk] = (R.aka[rk] || []).concat([curName_(rk)]).slice(-5);
+          if(nn === baseName_(rk)) delete R.name[rk]; else R.name[rk] = nn;
+        }
+      }
+      if(op.g !== undefined) R.g[rk] = !!op.g;
+      if(op.since !== undefined){ if(op.since === null) delete R.since[rk]; else if(okDate(op.since)) R.since[rk] = op.since; else return "Date d’arrivée invalide."; }
+      if(op.status !== undefined){
+        if(op.status === "off"){
+          if(rk === "p:4") return "L’administrateur ne peut pas être retiré.";
+          if(!okDate(op.date)) return "Données invalides.";
+          R.off[rk] = op.date; delete R.pause[rk];
+        } else if(op.status === "pause"){
+          var pz = op.pause || {};
+          if(!okDate(pz.from) || (pz.to && !okDate(pz.to)) || (pz.to && pz.to < pz.from)) return "Dates de pause invalides.";
+          R.pause[rk] = {from: pz.from, to: pz.to || null, reason: String(pz.reason || "").trim().slice(0,60)};
+          delete R.off[rk];
+        } else if(op.status === "active"){ delete R.off[rk]; delete R.pause[rk]; }
+        else return "Statut invalide.";
+      }
       return null;
     case "bankAdd":
       var bn = String(op.name || "").trim().slice(0,40);
@@ -1162,7 +1304,7 @@ const LEAGUE = ["Olivier Désy","Marc Tardif","Jean-Daniel Larivière","Martin B
   "Francois Allaire","Philippe Létourneau","Mathieu Bouvette","Marc-Antoine Fortier","Hugo Bertrand",
   "Kevin Pouliot","Dave Dupont","Nicolas Létourneau","Steve Beaumont","Yanick T-Blanchet","Zackary T-Blanchet"];
 const GOALIES = ["Marc Tremblay","Yanick T-Blanchet"];
-const ALL_NAMES = PLAYERS.concat(LEAGUE);
+let ALL_NAMES = PLAYERS.concat(LEAGUE);
 // Nom affiché : prénom + initiale du nom de famille (ex. Nicolas Sénéchal → Nicolas S.)
 // Si deux joueurs auraient le même nom affiché (Marc Tardif, Marc Tremblay), on ajoute des lettres : Marc Ta., Marc Tr.
 function shortName(n){
@@ -1182,14 +1324,50 @@ function shortName(n){
   return String(n);
 }
 const G_SUFFIX = " (G)";
-const isGoalie = v => v.startsWith("n:") && (GOALIES.includes(v.slice(2)) || v.endsWith(G_SUFFIX));
-// Tous les joueurs (tes 5 + la ligue), en ordre alphabétique
-const ALLK = PLAYERS.map((n,i) => "p:" + i).concat(LEAGUE.map(n => "n:" + n))
-  .sort((a,b) => kFull(a).localeCompare(kFull(b), "fr-CA"));
-const TOTAL = ALLK.length;
-function kFull(k){ return k.startsWith("p:") ? PLAYERS[+k.slice(2)] : k.slice(2); }
-const SHORT = PLAYERS.map(shortName);
-const ORDER = PLAYERS.map((n,i)=>i).filter(i=>i!==4).sort((a,b)=>PLAYERS[a].localeCompare(PLAYERS[b],"fr-CA")).concat(4);
+// Liste des joueurs modifiable par l’admin (onglet Joueurs) : D.roster = {added:[{name, since}], off:{clé: date}, g:{clé: gardien}}
+function ros(){
+  let r = {}; try{ r = (D && D.roster) || {}; }catch(e){}   // D pas encore chargé au démarrage
+  const o = f => r[f] && typeof r[f] === "object" ? r[f] : {};
+  return {added: Array.isArray(r.added) ? r.added : [], off: o("off"), g: o("g"), name: o("name"), aka: o("aka"), pause: o("pause"), since: o("since")};
+}
+const isGoalie = v => { const g = ros().g; if(Object.prototype.hasOwnProperty.call(g, v)) return !!g[v]; return v.startsWith("n:") && (GOALIES.includes(v.slice(2)) || v.endsWith(G_SUFFIX)); };
+const BASE_K = PLAYERS.map((n,i) => "p:" + i).concat(LEAGUE.map(n => "n:" + n));
+const byKName = (a, b) => kFull(a).localeCompare(kFull(b), "fr-CA");
+// ALLK : joueurs actifs (connexion, calendrier, alignements, paiements) · EVERK : tous, y compris les anciens
+let EVERK = BASE_K.slice().sort(byKName), ALLK = EVERK.slice(), TOTAL = ALLK.length;
+function kBase(k){ return k.startsWith("p:") ? PLAYERS[+k.slice(2)] : k.slice(2); }
+// Nom affiché (l’admin peut le corriger dans Joueurs ; la clé interne ne change pas)
+function kFull(k){ return ros().name[k] || kBase(k); }
+let SHORT = PLAYERS.map(shortName);
+const pausedOn = (k, date) => { const p = ros().pause[k]; return !!p && date >= p.from && (!p.to || date <= p.to); };
+const pauseOf = k => ros().pause[k] || null;
+let ORDER = PLAYERS.map((n,i)=>i).filter(i=>i!==4).sort((a,b)=>PLAYERS[a].localeCompare(PLAYERS[b],"fr-CA")).concat(4);
+const sinceOf = k => { const r = ros(); if(r.since[k]) return r.since[k]; const a = r.added.find(x => "n:" + x.name === k); return a ? a.since : null; };
+const isOff = k => !!ros().off[k];
+// Joueur actif à une date donnée (pour les parties passées : ceux qui étaient là)
+const activeOn = (k, date) => { const sn = sinceOf(k), off = ros().off[k]; return (!sn || sn <= date) && (!off || date < off); };
+// Clé du joueur correspondant à un nom enregistré sur l’appareil (nom actuel, nom d’origine ou ancien nom)
+function keyOfName(n){
+  if(!n) return null; const r = ros(), b = bankKey(n);
+  return EVERK.find(k => bankKey(kFull(k)) === b) || EVERK.find(k => bankKey(kBase(k)) === b || (r.aka[k] || []).some(x => bankKey(x) === b)) || null;
+}
+// Joueur retiré par l’admin : il perd l’accès au site (l’admin, lui, ne peut pas être retiré)
+function kickIfRemoved(){
+  const k = keyOfName(who());
+  if(!k || !isOff(k) || k === "p:4") return false;
+  ls.del(K.who); ls.del(K.code); ls.del(K.verified);
+  try{ sessionStorage.setItem("hockey-removed", "1"); }catch(e){}
+  start(); return true;
+}
+function syncRoster(){
+  const r = ros();
+  EVERK = [...new Set(BASE_K.concat(r.added.map(a => "n:" + a.name)))].sort(byKName);
+  ALLK = EVERK.filter(k => !r.off[k]);
+  TOTAL = ALLK.length;
+  ALL_NAMES = EVERK.map(kFull);
+  SHORT = PLAYERS.map((n, i) => shortName(kFull("p:" + i)));
+  ORDER = PLAYERS.map((n,i)=>i).filter(i => i !== 4 && !r.off["p:" + i]).sort((a,b)=>PLAYERS[a].localeCompare(PLAYERS[b],"fr-CA")).concat(4);
+}
 const PRICES = {10:120, 20:240};
 let SUB_PRICE = 15;
 // Prix globaux modifiables par l’admin (Paiements > Modifier les prix)
@@ -1234,6 +1412,7 @@ const ls = {
 };
 
 let D = (() => { try{ const c = JSON.parse(ls.get(K.cache)); if(c && c.players) return c; }catch(e){} return blankData(); })();
+syncRoster();
 let pendingUnpay = -1, pendingPresent = null, pendingSub = null, pendingAbsent = null, pendingEdit = null, pendingDenied = null;
 let saving = 0, deferred = false, lastSync = null, offline = false;
 let adminOpen = null; // null | "login" | "panel"
@@ -1264,14 +1443,14 @@ const teamsOf = date => { const t = (cal().teams || {})[date] || {}; return {p:t
 function rosterOf(date){
   const t = teamsOf(date);
   const abs = cal().absent[date] || [];
-  const out = ORDER.filter(i => !abs.includes(i)).map(i => ({key:"p", i, label:SHORT[i], full:PLAYERS[i], team:t.p[i] || ""}));
+  const out = ORDER.filter(i => !abs.includes(i)).map(i => ({key:"p", i, label:SHORT[i], full:kFull("p:" + i), team:t.p[i] || ""}));
   [...new Set(cal().subs[date] || [])].forEach(n => out.push({key:"s", name:n, label:n, full:n, team:t.s[n] || ""}));
   return out;
 }
 const reasonOf = (date,i) => ((cal().reasons||{})[date] || {})[i] || "";
 const isAbsentP = (date,i) => (cal().absent[date]||[]).includes(i);
-const isAbsK = (date,k) => k.startsWith("p:") ? isAbsentP(date, +k.slice(2)) : ((cal().absentN||{})[date] || []).includes(k.slice(2));
-const reasonK = (date,k) => k.startsWith("p:") ? reasonOf(date, +k.slice(2)) : (((cal().reasonsN||{})[date] || {})[k.slice(2)] || "");
+const isAbsK = (date,k) => pausedOn(k, date) || (k.startsWith("p:") ? isAbsentP(date, +k.slice(2)) : ((cal().absentN||{})[date] || []).includes(k.slice(2)));
+const reasonK = (date,k) => pausedOn(k, date) ? "En pause" + (pauseOf(k).reason ? " · " + pauseOf(k).reason : "") : k.startsWith("p:") ? reasonOf(date, +k.slice(2)) : (((cal().reasonsN||{})[date] || {})[k.slice(2)] || "");
 const absKeys = date => ALLK.filter(k => isAbsK(date, k));
 // Changements de date / heure / annulation faits par l'admin
 const chg = date => ((cal().changes || {})[date]) || {};
@@ -1291,7 +1470,7 @@ const counts = g => g[1]===0 && !isCancelled(g[0]);
 // Les présences des joueurs de la ligue sont suivies à partir de cette date
 const LEAGUE_START = "2026-12-22";
 const toK = x => typeof x === "number" ? "p:" + x : x;
-const tracked = (k, date) => k.startsWith("p:") || date >= LEAGUE_START;
+const tracked = (k, date) => k.startsWith("p:") || date >= (sinceOf(k) && sinceOf(k) > LEAGUE_START ? sinceOf(k) : LEAGUE_START);
 function bonusGames(i){
   const k = toK(i);
   const t = todayStr();
@@ -1342,8 +1521,8 @@ function selDate(){
 const luArchived = date => effD(date) < todayStr();
 const luLocked = date => luArchived(date) && !isAdmin();
 const luOf = date => { const l = (cal().lineups || {})[date] || {}; return {W:l.W || {}, B:l.B || {}}; };
-const valShort = v => v.startsWith("p:") ? SHORT[+v.slice(2)] : shortName(v.slice(2));
-const valFull = v => v.startsWith("p:") ? PLAYERS[+v.slice(2)] : v.slice(2);
+const valShort = v => v.startsWith("p:") ? SHORT[+v.slice(2)] : shortName(EVERK.includes(v) ? kFull(v) : v.slice(2));
+const valFull = v => v.startsWith("p:") || EVERK.includes(v) ? kFull(v) : v.slice(2);
 const valAbsent = (date, v) => isAbsK(date, v);
 function luCount(date){
   const l = luOf(date);
@@ -1359,7 +1538,7 @@ function placedAt(date, v){
 function candidates(date){
   const abs = cal().absent[date] || [];
   const list = ORDER.filter(i => !abs.includes(i)).map(i => "p:" + i);
-  LEAGUE.slice().sort((a,b) => a.localeCompare(b,"fr-CA")).forEach(n => { if(!isAbsK(date, "n:" + n)) list.push("n:" + n); });
+  ALLK.filter(k => k.startsWith("n:")).forEach(k => { if(!isAbsK(date, k)) list.push(k); });
   [...new Set(cal().subs[date] || [])].forEach(n => { if(!list.includes("n:" + n)) list.push("n:" + n); });
   const l = luOf(date);
   ["W","B"].forEach(t => Object.values(l[t]).forEach(v => { if(!list.includes(v)) list.push(v); }));
@@ -1642,7 +1821,7 @@ function statLine(i){
 }
 function tipFor(date,i){
   const s = stats(i);
-  let out = `<span class="tn">${esc(PLAYERS[i])}</span><br>`;
+  let out = `<span class="tn">${esc(kFull("p:" + i))}</span><br>`;
   if(isAbsentP(date,i)) out += `<span class="tr">Raison : ${esc(reasonOf(date,i) || "aucune indiquée")}</span><br>`;
   out += `Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(i)}`;
   return `<span class="tip" aria-hidden="true">${out}</span>`;
@@ -1703,7 +1882,8 @@ function renderPay(){
     <div class="cbtns"><button class="cbtn yes" id="gpSave">Enregistrer</button><button class="cbtn" id="gpCancel">Annuler</button></div></div>` : "";
   // Parties payées à la game : ce que chaque joueur doit encore (pour la colonne Solde)
   const xOwe = xOwedByK();
-  const keys = ALLK.slice().sort((a, b) => kFull(a).localeCompare(kFull(b), "fr-CA"));
+  // Joueurs actifs + anciens joueurs qui doivent encore quelque chose
+  const keys = EVERK.filter(k => !isOff(k) || (payOf(k).plan && !payOf(k).paid) || (xOwe[k] || 0) > 0);
   let inc = 0, due = 0, paidCount = 0, nOwe = 0, withPlan = 0;
   const rows = keys.map(k => {
     const p = payOf(k), price = p.plan ? priceOfK(k) : 0, owesPlan = p.plan && !p.paid;
@@ -1738,7 +1918,7 @@ function renderPay(){
       const details = open ? `<div class="pdetail">${p.paid ? `<div class="paydate">${p.paidDate ? `Payé le ${dayMonth(toDate(p.paidDate))} ${toDate(p.paidDate).getFullYear()}` : "Payé (date non inscrite)"}</div>` : ""}
           <div class="games">Absences : <strong>${s.absences}</strong>${xOwe[k] ? ` · Parties à la game : <strong class="low">${money(xOwe[k])}</strong> à payer` : ""}</div>${bonusBlock(k)}</div>` : "";
       return `<div class="prowwrap ${r.solde > 0 ? "owing" : "paid"}"><div class="prow" role="row">
-          <span class="pname" role="cell"><button class="pnamebtn" data-k="${esc(k)}" data-act="open" aria-expanded="${open}">${esc(name)}${who() === name ? ' <span class="me">(moi)</span>' : ""}<span class="chev" aria-hidden="true">${open ? "▾" : "▸"}</span></button></span>
+          <span class="pname" role="cell"><button class="pnamebtn" data-k="${esc(k)}" data-act="open" aria-expanded="${open}">${esc(name)}${who() === name ? ' <span class="me">(moi)</span>' : ""}${isOff(k) ? ' <span class="me">(ancien)</span>' : ""}<span class="chev" aria-hidden="true">${open ? "▾" : "▸"}</span></button></span>
           <span role="cell" class="pplan" data-l="Forfait">${p.plan ? p.plan + " games" : "—"}</span>
           <span role="cell" class="pstat" data-l="Statut">${status}</span>
           <span role="cell" class="pgames" data-l="Joués">${games}</span>
@@ -1766,7 +1946,7 @@ function xGameList(){
     const label = type === 2 ? `Extra game ${++ke}` : `Partie en option ${++ko}`;
     const d = effD(date), cancelled = isCancelled(date), unconfirmed = type === 1 && !c.confirmed[date];
     const played = d <= t && !cancelled && !unconfirmed;
-    const roster = ALLK.slice();   // les 22 joueurs, y compris pour les parties d’avant leur arrivée dans l’application
+    const roster = EVERK.filter(k => activeOn(k, d));   // les joueurs de la liste à la date de la partie
     const players = roster.filter(k => !isAbsK(date, k));
     out.push({key: date, d, label, type, manual:false, cancelled, unconfirmed, played, upcoming: d > t, players, absent: roster.filter(k => !players.includes(k))});
   });
@@ -2070,7 +2250,7 @@ function renderCal(){
       <div class="chips">
         ${ALLK.map(k=>{ const a = isAbsK(date,k), r = reasonK(date,k), isP = k.startsWith("p:"), at = placedAt(date,k);
           return `<button class="chip${isP ? " mine" : ""}${at ? " placed" + at.t : ""}" data-date="${date}" data-k="${esc(k)}"${a || at ? "" : ` draggable="true" data-dv="${esc(k)}"`}${at ? ` title="${esc(at.label)}"` : ""} aria-pressed="${a}" aria-label="${esc(kFull(k))} ${a?'absent':'présent'} le ${fmtDate(date)}${a && r ? '. Raison : ' + esc(r) : ''}">${esc(valShort(k))}${isGoalie(k) ? " (G)" : ""}${isP ? tipFor(date, +k.slice(2)) : tipForN(date, k)}</button>`; }).join("")}
-      </div>${pendingDenied && pendingDenied.date===date ? `<div class="confirm pinfo"><strong class="pname">${esc(kFull(pendingDenied.k))}${isGoalie(pendingDenied.k) ? " (G)" : ""}</strong>${isAbsK(date, pendingDenied.k) ? `<div class="pabs">Absent ce match${reasonK(date, pendingDenied.k) ? ` · Raison : ${esc(reasonK(date, pendingDenied.k))}` : ""}</div>` : ""}${statLine(pendingDenied.k.startsWith("p:") ? +pendingDenied.k.slice(2) : pendingDenied.k)}<div class="pnote">Seul ${esc(kFull(pendingDenied.k))} ou l’administrateur peut changer sa présence.</div><div class="cbtns"><button class="cbtn" data-date="${date}" data-act="deny-ok">OK</button></div></div>` : ""}${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${esc(kFull(pendingAbsent.k))}</span>${statLine(pendingAbsent.k.startsWith("p:") ? +pendingAbsent.k.slice(2) : pendingAbsent.k)}<div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonK(date,pendingPresent.k) ? `Raison : ${esc(reasonK(date,pendingPresent.k))}<br>` : ""}Remettre ${esc(kFull(pendingPresent.k))} présent ?</span>${statLine(pendingPresent.k.startsWith("p:") ? +pendingPresent.k.slice(2) : pendingPresent.k)}<div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
+      </div>${pendingDenied && pendingDenied.date===date ? `<div class="confirm pinfo"><strong class="pname">${esc(kFull(pendingDenied.k))}${isGoalie(pendingDenied.k) ? " (G)" : ""}</strong>${isAbsK(date, pendingDenied.k) ? `<div class="pabs">Absent ce match${reasonK(date, pendingDenied.k) ? ` · Raison : ${esc(reasonK(date, pendingDenied.k))}` : ""}</div>` : ""}${statLine(pendingDenied.k.startsWith("p:") ? +pendingDenied.k.slice(2) : pendingDenied.k)}<div class="pnote">${pausedOn(pendingDenied.k, date) ? `${esc(kFull(pendingDenied.k))} est en pause${pauseOf(pendingDenied.k).to ? ` jusqu’au ${esc(dayMonth(toDate(pauseOf(pendingDenied.k).to)))}` : ""}. Seul l’administrateur peut changer la pause, dans l’onglet Joueurs.` : `Seul ${esc(kFull(pendingDenied.k))} ou l’administrateur peut changer sa présence.`}</div><div class="cbtns"><button class="cbtn" data-date="${date}" data-act="deny-ok">OK</button></div></div>` : ""}${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${esc(kFull(pendingAbsent.k))}</span>${statLine(pendingAbsent.k.startsWith("p:") ? +pendingAbsent.k.slice(2) : pendingAbsent.k)}<div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonK(date,pendingPresent.k) ? `Raison : ${esc(reasonK(date,pendingPresent.k))}<br>` : ""}Remettre ${esc(kFull(pendingPresent.k))} présent ?</span>${statLine(pendingPresent.k.startsWith("p:") ? +pendingPresent.k.slice(2) : pendingPresent.k)}<div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
       <div class="subs">
         <div class="subhead"><span class="sht">${subs.length > 1 ? "Remplaçants confirmés" : subs.length === 1 ? "Remplaçant confirmé" : "Remplaçants"}</span>${subs.length && effD(date) >= t && !isCancelled(date) ? `<button class="invbtn" data-share="${date}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg>Partager au remplaçant</button>` : ""}</div>
         ${subs.length ? `<div class="chips">${subs.map((n,k)=>{ const at = placedAt(date, "n:" + n);
@@ -2163,7 +2343,7 @@ function renderFoot(force){
 }
 
 function render(){
-  try { syncGames(); syncPrices(); renderPay(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); document.getElementById("contactWrap").hidden = isAdmin(); document.getElementById("changeWho").hidden = !adminCode(); document.getElementById("contactTopW").hidden = isAdmin(); pingSeen(); pollMsgs(); renderInstall(); }
+  try { syncGames(); syncRoster(); syncPrices(); renderPay(); renderPlayers(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); document.getElementById("contactWrap").hidden = isAdmin(); document.getElementById("changeWho").hidden = !adminCode(); document.getElementById("contactTopW").hidden = isAdmin(); pingSeen(); pollMsgs(); renderInstall(); }
   catch(err){ showErr(err); }
 }
 let flash = null;
@@ -2186,8 +2366,9 @@ window.addEventListener("error", e => showErr(e.error || e.message));
 /* ---------- Synchronisation ---------- */
 function setData(d){
   if(!d || !d.players) return;
-  D = d;
+  D = d; syncRoster();
   ls.set(K.cache, JSON.stringify(D));
+  if(document.getElementById("app") && !document.getElementById("app").hidden && !isAdmin() && who()) kickIfRemoved();
 }
 function busyTyping(){
   const a = document.activeElement;
@@ -2341,7 +2522,7 @@ function calClick(e){
   if(b.dataset.act === "team"){
     const team = NEXT_TEAM[b.dataset.team || ""];
     const isSub = b.dataset.sname !== undefined;
-    const name = isSub ? b.dataset.sname : PLAYERS[+b.dataset.i];
+    const name = isSub ? b.dataset.sname : kFull("p:" + b.dataset.i);
     const op = isSub ? {type:"team", date, name, team} : {type:"team", date, i:+b.dataset.i, team};
     send(op, team ? `${name} dans l’équipe ${TEAM_NAME[team]} le ${fmtDate(date)}` : `${name} retiré des équipes le ${fmtDate(date)}`);
     return;
@@ -2352,6 +2533,7 @@ function calClick(e){
     send({type:"confirm", date, val}, `Partie en option du ${fmtDate(date)} ${val ? "confirmée" : "remise à non confirmée"}`);
   } else if(b.dataset.k !== undefined && b.classList.contains("chip") && !b.dataset.act){
     const k = b.dataset.k;
+    if(pausedOn(k, date)){ pendingDenied = {date, k}; pendingAbsent = null; pendingPresent = null; render(); return; }
     if(!isAdmin() && bankKey(kFull(k)) !== bankKey(who())){ pendingDenied = {date, k}; pendingAbsent = null; pendingPresent = null; render(); return; }
     pendingDenied = null;
     if(isAbsK(date, k)){ pendingPresent = {date, k}; pendingAbsent = null; }
@@ -2515,7 +2697,7 @@ document.getElementById("log").addEventListener("change", e => {
 });
 
 /* ---------- Onglets ---------- */
-const TABS = ["calendrier","paiements","archives","remplacants","messages","log"];
+const TABS = ["calendrier","paiements","archives","joueurs","remplacants","messages","log"];
 function showTab(name){
   if((name === "log" || name === "paiements" || name === "messages") && !isAdmin()) name = "calendrier";
   TABS.forEach(n => {
@@ -2770,6 +2952,277 @@ function tipSub(n){
   return `<span class="tip" aria-hidden="true"><span class="tn">${esc(n.replace(/\s*\(G\)\s*$/, ""))}${isGoalie("n:" + n) ? " (G)" : ""}</span><br>Remplaçant${by ? `<br>Invité par ${esc(by)}` : ""}<br>Parties jouées : ${s.played}</span>`;
 }
 let bankEdit = null, bankDelAsk = null;
+// ---------- Onglet Joueurs : la liste des core players ----------
+// Coordonnées (téléphone, courriel) : gardées dans une feuille à part, lues et modifiées par l’admin seulement
+let pinfo = null, pinfoLoading = false;
+function loadPinfo(force){
+  if(!isAdmin() || pinfoLoading || (pinfo && !force) || !syncUrl()) return;
+  pinfoLoading = true;
+  fetch(syncUrl() + "?action=pinfo&code=" + encodeURIComponent(adminCode() || "") + "&t=" + Date.now()).then(r => r.json())
+    .then(j => { if(j.ok){ pinfo = j.pinfo || {}; renderPlayers(); } }).catch(() => {}).finally(() => { pinfoLoading = false; });
+}
+const pinfoOf = k => Object.assign({tel:"", email:"", iceName:"", iceTel:"", iceRel:""}, (pinfo && pinfo[k]) || {});
+const okEmail = v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+function savePinfo(k, f){
+  const cur = pinfoOf(k), nf = {};
+  Object.keys(f).forEach(x => { const v = String(f[x] || "").trim().slice(0, x === "email" ? 80 : 40); if(v !== (cur[x] || "")) nf[x] = v; });
+  if(!Object.keys(nf).length) return;
+  pinfo = Object.assign({}, pinfo || {}, {[k]: Object.assign({}, cur, nf)});
+  if(nf.iceName !== undefined || nf.iceTel !== undefined || nf.iceRel !== undefined){ const p0 = pinfo[k]; iceAll = Object.assign({}, iceAll || {}, {[k]: {iceName: p0.iceName, iceRel: p0.iceRel, iceTel: p0.iceTel}}); }
+  fetch(syncUrl(), {method:"POST", body: JSON.stringify(Object.assign({action:"pinfoSet", code: adminCode() || "", who: who(), k, name: kFull(k)}, nf))})
+    .then(r => r.json()).then(j => { if(j.ok && j.pinfo) pinfo = j.pinfo; else if(!j.ok) renderSync(j.error || "Coordonnées non enregistrées.", true); renderPlayers(); })
+    .catch(() => renderSync("Coordonnées non enregistrées (pas de connexion).", true));
+}
+// Statistiques : parties jouées par un joueur (passées, pas annulées, option confirmée, pas absent)
+function playedGames(k){
+  const t = todayStr(), c = cal();
+  return sortedGames().filter(g => { const d = g[0]; return effD(d) <= t && !isCancelled(d) && (g[1] !== 1 || c.confirmed[d]) && activeOn(k, effD(d)) && !isAbsK(d, k); }).map(g => g[0]).reverse();
+}
+const statsOf = k => ((D.stats || {})[k]) || {};
+function statTot(k){ let g = 0, a = 0; Object.values(statsOf(k)).forEach(x => { g += x.g || 0; a += x.a || 0; }); return {g, a, p: g + a}; }
+const isMe = k => !!who() && (bankKey(kFull(k)) === bankKey(who()));
+// Contact d’urgence : le joueur peut entrer le sien (copie gardée sur son appareil), l’admin les voit tous
+const iceLocal = () => { try{ return JSON.parse(ls.get("hockey-ice") || "null"); }catch(e){ return null; } };
+// Contacts d’urgence : visibles par tous les joueurs de la liste (en cas d’accident pendant un match)
+let iceAll = null, iceLoading = false, iceAt = 0;
+function loadIce(force){
+  if(iceLoading || !syncUrl() || !who() || (!force && iceAll && Date.now() - iceAt < 5 * 60000)) return;
+  iceLoading = true;
+  fetch(syncUrl() + "?action=ice&who=" + encodeURIComponent(who()) + "&t=" + Date.now()).then(r => r.json())
+    .then(j => { if(j.ok){ iceAll = j.ice || {}; iceAt = Date.now(); renderPlayers(); } }).catch(() => {}).finally(() => { iceLoading = false; });
+}
+const iceOf = k => { const a = isAdmin() && pinfo && pinfo[k] ? pinfo[k] : (iceAll && iceAll[k]) || {}; return {iceName: a.iceName || "", iceRel: a.iceRel || "", iceTel: a.iceTel || ""}; };
+let plStats = null, plIce = null, plIceMsg = "", plSort = "nom";
+// Tous les téléphones : toujours au format (418) 555-0123
+function fmtPhone(v){
+  let d = String(v || "").replace(/\D/g, "").replace(/^1/, "").slice(0, 10);   // indicatif 1 retiré (aucun indicatif régional ne commence par 1)
+  if(!d) return ""; if(d.length < 4) return "(" + d; if(d.length < 7) return `(${d.slice(0,3)}) ${d.slice(3)}`;
+  return `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`;
+}
+const okPhone = v => /^\(\d{3}\) \d{3}-\d{4}$/.test(v);
+const telHref = t => "tel:" + String(t).replace(/[^0-9+]/g, "");
+let plJustAdded = null, plAddOpen = false, plAddErr = "", plAddG = false, plOffAsk = null, plOldOpen = false, plEdit = null, plEditErr = "", plPauseAsk = null;
+const dmy = d => d ? `${dayMonth(toDate(d))} ${d.slice(0,4)}` : "";
+function pauseTxt(k){
+  const p = pauseOf(k); if(!p) return "";
+  const t = todayStr(), fut = p.from > t;
+  return `⏸ ${fut ? `Pause à partir du ${dmy(p.from)}` : "En pause"}${p.to ? ` jusqu’au ${dmy(p.to)}` : ""}${p.reason ? ` · ${p.reason}` : ""}`;
+}
+function plStatsForm(k){
+  const games = playedGames(k), st = statsOf(k), me = isMe(k);
+  return `<div class="pedit plstats" data-k="${esc(k)}">
+    <span class="pe-infoh">${me ? "Mes statistiques" : `Statistiques de ${esc(kFull(k))}`} · buts et passes par match joué (facultatif)</span>
+    ${games.length ? `<div class="stgrid"><span></span><span>Buts</span><span>Passes</span><span>Points</span>${games.map(d => { const x = st[d] || {}; return `<span class="std">${esc(fmtDate(effD(d)))}</span><input type="number" class="st-in" data-d="${d}" data-f="g" min="0" max="20" step="1" inputmode="numeric" value="${x.g || 0}" aria-label="Buts le ${esc(fmtDate(effD(d)))}"><input type="number" class="st-in" data-d="${d}" data-f="a" min="0" max="20" step="1" inputmode="numeric" value="${x.a || 0}" aria-label="Passes le ${esc(fmtDate(effD(d)))}"><output class="st-pts" data-d="${d}">${(x.g || 0) + (x.a || 0)}</output>`; }).join("")}
+        <span class="std sttot">Total de la saison</span><output class="st-tot" data-f="g"></output><output class="st-tot" data-f="a"></output><output class="st-tot" data-f="p"></output></div>
+      <p class="pe-hint" style="margin:0">Points = buts + passes (calculés automatiquement).</p>` : `<p class="hint" style="margin:0">Aucun match joué pour l’instant.</p>`}
+    <p class="pe-err" id="stErr" aria-live="polite"></p>
+    <div class="cbtns">${games.length ? `<button class="cbtn yes" data-pl="ssave" data-k="${esc(k)}">Enregistrer</button>` : ""}<button class="cbtn" data-pl="scancel">${games.length ? "Annuler" : "Fermer"}</button></div></div>`;
+}
+function plIceForm(k){
+  const l = iceLocal(), x = iceOf(k).iceName ? iceOf(k) : (l && l.k === k ? l : {});
+  return `<div class="pedit plicef" data-k="${esc(k)}">
+    <span class="pe-infoh">Mon contact d’urgence · visible par les joueurs de la liste, en cas d’urgence</span>
+    <div class="pe-row"><label for="icN">Nom</label><input type="text" id="icN" maxlength="40" placeholder="ex. Julie Tremblay" value="${esc(x.iceName || "")}"></div>
+    <div class="pe-row"><label for="icR">Lien avec toi</label><input type="text" id="icR" maxlength="40" placeholder="ex. conjointe, père…" value="${esc(x.iceRel || "")}"></div>
+    <div class="pe-row"><label for="icT">Téléphone</label><input type="tel" id="icT" maxlength="14" placeholder="(418) 555-0123" inputmode="tel" autocomplete="tel-national" value="${esc(fmtPhone(x.iceTel || ""))}"></div>
+
+    <p class="pe-err" id="icErr" aria-live="polite">${esc(plIceMsg)}</p>
+    <div class="cbtns"><button class="cbtn yes" data-pl="isave" data-k="${esc(k)}">Enregistrer</button><button class="cbtn" data-pl="icancel">Annuler</button></div></div>`;
+}
+function plStatsSave(k){
+  const rows = {}, st = statsOf(k); let bad = false;
+  document.querySelectorAll(`#joueurs .plstats .st-in`).forEach(i => {
+    const v = i.value.trim() === "" ? 0 : Number(i.value); if(!Number.isInteger(v) || v < 0 || v > 20){ bad = true; return; }
+    (rows[i.dataset.d] = rows[i.dataset.d] || {g:0, a:0})[i.dataset.f] = v;
+  });
+  if(bad){ document.getElementById("stErr").textContent = "Entre des nombres entre 0 et 20."; return; }
+  Object.keys(rows).forEach(d => { const o = st[d] || {}; if((o.g || 0) === rows[d].g && (o.a || 0) === rows[d].a) delete rows[d]; });
+  const x = document.activeElement; if(x && x.blur) x.blur();
+  plStats = null;
+  if(!Object.keys(rows).length){ render(); return; }
+  send({type:"stats", k, rows}, `Statistiques de ${kFull(k)} mises à jour`);
+}
+function plIceSave(k){
+  const f = {iceName: document.getElementById("icN").value.trim(), iceRel: document.getElementById("icR").value.trim(), iceTel: document.getElementById("icT").value.trim()};
+  f.iceTel = fmtPhone(f.iceTel);
+  if(!f.iceName || !f.iceTel){ plIceMsg = "Entre au moins le nom et le téléphone."; document.getElementById("icErr").textContent = plIceMsg; return; }
+  if(!okPhone(f.iceTel)){ plIceMsg = "Le téléphone doit avoir 10 chiffres : (418) 555-0123."; document.getElementById("icErr").textContent = plIceMsg; return; }
+  const x = document.activeElement; if(x && x.blur) x.blur();
+  plIceMsg = "";
+  fetch(syncUrl(), {method:"POST", body: JSON.stringify(Object.assign({action:"pinfoSet", code: "", who: who(), k, name: kFull(k)}, f))}).then(r => r.json()).then(j => {
+    if(j.ok){ ls.set("hockey-ice", JSON.stringify(Object.assign({k, date: todayStr()}, f))); iceAll = Object.assign({}, iceAll || {}, {[k]: f}); plIce = null; renderSync("✓ Contact d’urgence enregistré."); }
+    else { plIceMsg = j.error || "Enregistrement impossible."; }
+    render();
+  }).catch(() => { plIceMsg = "Pas de connexion. Réessaie plus tard."; render(); });
+}
+function plEditForm(k){
+  const name = kFull(k), g = isGoalie(k), sn = sinceOf(k) || "", p = pauseOf(k), st = isOff(k) ? "off" : p ? "pause" : "active", t = todayStr();
+  return `<div class="pedit pledit" data-k="${esc(k)}">
+    <div class="pe-row"><label for="peName">Prénom et nom</label><input type="text" id="peName" maxlength="40" value="${esc(name)}"${k === "p:4" ? " disabled" : ""}></div>
+    <div class="pe-row"><label>Position</label><button class="gtoggle" id="peG" data-pl="peg" aria-pressed="${g}">${g ? "✓ " : ""}Gardien</button></div>
+    <div class="pe-row"><label for="peSince">Membre depuis</label><input type="date" id="peSince" value="${esc(sn)}"><span class="pe-hint">facultatif</span></div>
+    <div class="pe-row"><label for="peSt">Statut</label><select id="peSt" class="bksel pesel">
+      <option value="active"${st === "active" ? " selected" : ""}>Actif</option>
+      <option value="pause"${st === "pause" ? " selected" : ""}>En pause (garde l’accès au site)</option>
+      ${k === "p:4" ? "" : `<option value="off"${st === "off" ? " selected" : ""}>Retiré (n’a plus accès au site)</option>`}</select></div>
+    <div class="pe-pause" id="pePause"${st === "pause" ? "" : " hidden"}>
+      <div class="pe-row"><label for="peFrom">Pause du</label><input type="date" id="peFrom" value="${esc(p ? p.from : t)}"></div>
+      <div class="pe-row"><label for="peTo">Jusqu’au</label><input type="date" id="peTo" value="${esc(p && p.to ? p.to : "")}"><span class="pe-hint">vide = jusqu’à nouvel ordre</span></div>
+      <div class="pe-row"><label for="peWhy">Raison</label><input type="text" id="peWhy" maxlength="60" placeholder="ex. Blessé, voyage…" value="${esc(p ? p.reason : "")}"></div>
+    </div>
+    <div class="pe-info"><span class="pe-infoh">Info · visible par l’administrateur seulement</span>
+      <div class="pe-row"><label for="peTel">Téléphone</label><input type="tel" id="peTel" maxlength="14" inputmode="tel" autocomplete="tel-national" placeholder="(418) 555-0123" value="${esc(fmtPhone(pinfoOf(k).tel))}"></div>
+      <div class="pe-row"><label for="peMail">Courriel</label><input type="email" id="peMail" maxlength="80" placeholder="ex. nom@exemple.com" value="${esc(pinfoOf(k).email)}"></div>
+      <span class="pe-infoh">Contact d’urgence · visible par tous les joueurs de la liste</span>
+      <div class="pe-row"><label for="peIceN">Nom</label><input type="text" id="peIceN" maxlength="40" placeholder="ex. Julie Tremblay" value="${esc(pinfoOf(k).iceName)}"></div>
+      <div class="pe-row"><label for="peIceR">Lien</label><input type="text" id="peIceR" maxlength="40" placeholder="ex. conjointe, père…" value="${esc(pinfoOf(k).iceRel)}"></div>
+      <div class="pe-row"><label for="peIceT">Téléphone</label><input type="tel" id="peIceT" maxlength="14" placeholder="(418) 555-0123" inputmode="tel" autocomplete="tel-national" value="${esc(fmtPhone(pinfoOf(k).iceTel))}"></div>
+    </div>
+    <p class="pe-hint" style="margin:0">Forfait et paiement : <button class="linkbtn" data-pl="topay" data-k="${esc(k)}">modifier dans Paiements →</button></p>
+    <p class="pe-err" id="peErr" aria-live="polite">${esc(plEditErr)}</p>
+    <div class="cbtns"><button class="cbtn yes" data-pl="esave" data-k="${esc(k)}">Enregistrer</button><button class="cbtn" data-pl="ecancel">Annuler</button></div></div>`;
+}
+function renderPlayers(){
+  const list = document.getElementById("plList"); if(!list) return;
+  const admin = isAdmin(), old = EVERK.filter(isOff), t = todayStr();
+  if(document.getElementById("board").dataset.tab === "joueurs") loadIce();
+  if(!admin){ plAddOpen = false; plOffAsk = null; plEdit = null; plPauseAsk = null; pinfo = null; if(plStats && !isMe(plStats)) plStats = null; }
+  else loadPinfo();
+  const ae = document.activeElement;
+  if(ae && (ae.tagName === "INPUT" || ae.tagName === "SELECT") && ae.closest && ae.closest("#joueurs .pedit")) return;   // ne pas effacer un formulaire en cours
+  const nG = ALLK.filter(isGoalie).length, nP = ALLK.filter(k => pausedOn(k, t)).length;
+  document.getElementById("plCount").textContent = `· ${ALLK.length} joueurs${nG ? ` · ${nG} gardien${nG > 1 ? "s" : ""}` : ""}${nP ? ` · ${nP} en pause` : ""}`;
+  document.getElementById("plAdd").innerHTML = !admin ? "" : `<button class="peditbtn gpbtn pladdbtn" data-pl="add" aria-expanded="${plAddOpen}">＋ Ajouter un joueur</button>
+      ${plAddOpen ? `<div class="pedit pladd">
+        <div class="pe-row"><label for="plName">Prénom et nom</label><input type="text" id="plName" maxlength="40" placeholder="ex. Jean Tremblay" autocomplete="off"></div>
+        <div class="pe-row"><label>Position</label><button class="gtoggle" id="plG" data-pl="g" aria-pressed="${plAddG}">${plAddG ? "✓ " : ""}Gardien</button></div>
+        <div class="pe-row"><label for="plTel">Téléphone</label><input type="tel" id="plTel" maxlength="14" inputmode="tel" autocomplete="tel-national" placeholder="(418) 555-0123 · facultatif"></div>
+        <div class="pe-row"><label for="plMail">Courriel</label><input type="email" id="plMail" maxlength="80" placeholder="facultatif"></div>
+        <p class="pe-hint" style="margin:0">Le joueur apparaît tout de suite dans la connexion, le calendrier, les alignements et les paiements (sans forfait : tu pourras l’inscrire avec ✏️ dans Paiements).</p>
+        <p class="pe-err" id="plErr" aria-live="polite">${esc(plAddErr)}</p>
+        <div class="cbtns"><button class="cbtn yes" data-pl="save">Ajouter</button><button class="cbtn" data-pl="cancel">Annuler</button></div></div>` : ""}`;
+  const anyStats = ALLK.some(k => statTot(k).p > 0);
+  const order = plSort === "pts" ? ALLK.slice().sort((a, b) => statTot(b).p - statTot(a).p || statTot(b).g - statTot(a).g || byKName(a, b)) : ALLK;
+  document.getElementById("plSortBar").innerHTML = anyStats ? `<span>Trier par :</span><button class="sortchip" data-pl="sort" data-v="nom" aria-pressed="${plSort === "nom"}">Nom</button><button class="sortchip" data-pl="sort" data-v="pts" aria-pressed="${plSort === "pts"}">Points</button>` : "";
+  list.innerHTML = order.map((k, idx) => {
+    const name = kFull(k), g = isGoalie(k), s = stats(k), sn = sinceOf(k), pz = pauseOf(k), st = statTot(k), me = isMe(k), pi = pinfoOf(k);
+    const info = [`Parties jouées : ${s.played}`, `absences : ${s.absences}`, sn ? `depuis le ${dmy(sn)}` : ""].filter(Boolean).join(" · ");
+    const statLn = st.p ? `<span class="plst">${plSort === "pts" ? `<b>${idx + 1}.</b> ` : ""}🏒 ${st.g} but${st.g > 1 ? "s" : ""} · ${st.a} passe${st.a > 1 ? "s" : ""} · <b>${st.p} point${st.p > 1 ? "s" : ""}</b></span>` : "";
+    const ic = iceOf(k);
+    const iceLn = ic.iceName ? `<span class="plinfo ice">🆘 Urgence : ${esc(ic.iceName)}${ic.iceRel ? ` (${esc(ic.iceRel)})` : ""}${ic.iceTel ? ` · <a href="${esc(telHref(ic.iceTel))}">${esc(fmtPhone(ic.iceTel))}</a>` : ""}</span>`
+      : me ? `<span class="plice">🆘 Contact d’urgence : pas encore entré</span>` : "";
+    const mineBtns = `<button class="bkbtn" data-pl="stats" data-k="${esc(k)}" aria-expanded="${plStats === k}"${admin ? ` aria-label="Statistiques de ${esc(name)}" title="Statistiques"` : ""}>${admin ? "📊" : "📊 Mes stats"}</button>${!admin ? `<button class="bkbtn" data-pl="ice" data-k="${esc(k)}" aria-expanded="${plIce === k}">🆘 Urgence</button>` : ""}`;
+    const acts = !admin ? (me ? `<div class="bkact">${mineBtns}</div>` : "") : `<div class="bkact">${mineBtns}
+        <button class="bkbtn" data-pl="edit" data-k="${esc(k)}" aria-expanded="${plEdit === k}" aria-label="Modifier ${esc(name)}">✏️</button>
+        ${pz ? `<button class="bkbtn" data-pl="resume" data-k="${esc(k)}">▶ Reprendre</button>` : `<button class="bkbtn" data-pl="pause" data-k="${esc(k)}" aria-expanded="${plPauseAsk === k}">⏸ Pause</button>`}
+        ${k === "p:4" ? "" : `<button class="bkbtn danger" data-pl="off" data-k="${esc(k)}">Retirer</button>`}</div>`;
+    const ask = !admin ? "" : plOffAsk === k ? `<div class="confirm bkconfirm"><span>Retirer ${esc(name)} ? Il n’aura plus accès au site et n’apparaîtra plus dans le calendrier ni les alignements. Son historique et ses paiements sont conservés, et tu pourras le réactiver.</span><div class="cbtns"><button class="cbtn yes" data-pl="offyes" data-k="${esc(k)}">Oui, retirer</button><button class="cbtn" data-pl="offno">Annuler</button></div></div>`
+      : plPauseAsk === k ? `<div class="pedit plpause" data-k="${esc(k)}"><div class="pe-row"><label for="pqWhy">Raison</label><input type="text" id="pqWhy" maxlength="60" placeholder="ex. Blessé, voyage… (facultatif)"></div>
+          <div class="pe-row"><label for="pqTo">Jusqu’au</label><input type="date" id="pqTo" min="${t}"><span class="pe-hint">vide = jusqu’à nouvel ordre</span></div>
+          <p class="pe-hint" style="margin:0">En pause, ${esc(name)} garde l’accès au site, mais il est noté absent automatiquement et n’est pas proposé dans les alignements.</p>
+          <div class="cbtns"><button class="cbtn yes" data-pl="pyes" data-k="${esc(k)}">Mettre en pause</button><button class="cbtn" data-pl="pno">Annuler</button></div></div>`
+      : plEdit === k ? plEditForm(k) : "";
+    const panel = plStats === k && (admin || me) ? plStatsForm(k) : plIce === k && me && !admin ? plIceForm(k) : "";
+    return `<div class="bkrow${pz ? " paused" : ""}${plJustAdded === k ? " pnew" : ""}"><div class="bkname"><b>${esc(name)}${g ? " (G)" : ""}${who() === name ? ' <span class="me">(moi)</span>' : ""}</b>${pz ? `<span class="pzline">${esc(pauseTxt(k))}</span>` : ""}<span>${esc(info)}</span>${statLn}${iceLn}${admin && (pinfoOf(k).tel || pinfoOf(k).email) ? `<span class="plinfo">${pinfoOf(k).tel ? `<a href="${esc(telHref(pinfoOf(k).tel))}">📞 ${esc(fmtPhone(pinfoOf(k).tel))}</a>` : ""}${pinfoOf(k).email ? `<a href="mailto:${esc(pinfoOf(k).email)}">✉️ ${esc(pinfoOf(k).email)}</a>` : ""}</span>` : ""}</div>${acts}${ask}${panel}</div>`;
+  }).join("");
+  stRecalc();
+  if(plJustAdded){ const nr = list.querySelector(".pnew"); if(nr){ nr.scrollIntoView({block:"center", behavior:"smooth"}); } setTimeout(() => { plJustAdded = null; const x = document.querySelector("#plList .pnew"); if(x) x.classList.remove("pnew"); }, 2500); }
+  document.getElementById("plOld").innerHTML = !admin || !old.length ? "" : `<button class="sphead plold" data-pl="old" aria-expanded="${plOldOpen}"><span class="spd">Joueurs retirés</span><span class="spsum">${old.length} joueur${old.length > 1 ? "s" : ""} · plus d’accès au site<span class="chev" aria-hidden="true">${plOldOpen ? "▾" : "▸"}</span></span></button>
+    ${plOldOpen ? `<div class="ploldl">${old.map(k => `<div class="bkrow off"><div class="bkname"><b>${esc(kFull(k))}</b><span>Retiré le ${esc(dmy(ros().off[k]))}</span></div><div class="bkact"><button class="bkbtn" data-pl="on" data-k="${esc(k)}">Réactiver</button></div></div>`).join("")}</div>` : ""}`;
+}
+// Statistiques : points et totaux mis à jour pendant qu’on tape
+function stRecalc(){
+  const f = document.querySelector("#joueurs .plstats"); if(!f) return;
+  const v = i => { const n = Number(i.value); return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0; };
+  let tg = 0, ta = 0;
+  f.querySelectorAll(".st-pts").forEach(o => {
+    const g = v(f.querySelector(`.st-in[data-d="${o.dataset.d}"][data-f="g"]`)), a = v(f.querySelector(`.st-in[data-d="${o.dataset.d}"][data-f="a"]`));
+    o.textContent = g + a; tg += g; ta += a;
+  });
+  const t = x => f.querySelector(`.st-tot[data-f="${x}"]`);
+  if(t("g")){ t("g").textContent = tg; t("a").textContent = ta; t("p").textContent = tg + ta; }
+}
+document.getElementById("joueurs").addEventListener("input", e => {
+  if(e.target.classList.contains("st-in")) stRecalc();
+  if(e.target.type === "tel"){ const f = fmtPhone(e.target.value); if(f !== e.target.value) e.target.value = f; }
+});
+document.getElementById("joueurs").addEventListener("change", e => { if(e.target.id === "peSt") document.getElementById("pePause").hidden = e.target.value !== "pause"; });
+document.getElementById("joueurs").addEventListener("click", e => {
+  const b = e.target.closest("[data-pl]"); if(!b) return;
+  const a = b.dataset.pl, k = b.dataset.k, blur = () => { const x = document.activeElement; if(x && x.blur) x.blur(); };
+  // Actions permises à un joueur sur sa propre fiche (et à l’admin)
+  if(a === "sort"){ plSort = b.dataset.v; render(); return; }
+  if(a === "stats" && (isAdmin() || isMe(k))){ plStats = plStats === k ? null : k; plIce = null; plEdit = null; plPauseAsk = null; plOffAsk = null; render(); return; }
+  if(a === "scancel"){ blur(); plStats = null; render(); return; }
+  if(a === "ssave" && (isAdmin() || isMe(k))){ plStatsSave(k); return; }
+  if(a === "ice" && isMe(k)){ plIce = plIce === k ? null : k; plStats = null; plIceMsg = ""; render(); setTimeout(() => { const i = document.getElementById("icN"); if(i) i.focus(); }, 30); return; }
+  if(a === "icancel"){ blur(); plIce = null; plIceMsg = ""; render(); return; }
+  if(a === "isave" && isMe(k)){ plIceSave(k); return; }
+  if(!isAdmin()) return;
+  if(a === "add"){ plAddOpen = !plAddOpen; plAddErr = ""; plAddG = false; render(); if(plAddOpen) setTimeout(() => { const i = document.getElementById("plName"); if(i) i.focus(); }, 30); return; }
+  if(a === "cancel"){ blur(); plAddOpen = false; plAddErr = ""; render(); return; }
+  if(a === "g"){ plAddG = !plAddG; b.setAttribute("aria-pressed", plAddG); b.textContent = (plAddG ? "✓ " : "") + "Gardien"; return; }
+  if(a === "peg"){ const v = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", v); b.textContent = (v ? "✓ " : "") + "Gardien"; return; }
+  if(a === "save"){ plSave(); return; }
+  if(a === "old"){ plOldOpen = !plOldOpen; render(); return; }
+  if(a === "edit"){ plStats = null; plEdit = plEdit === k ? null : k; plEditErr = ""; plOffAsk = null; plPauseAsk = null; render(); return; }
+  if(a === "ecancel"){ blur(); plEdit = null; plEditErr = ""; render(); return; }
+  if(a === "esave"){ plEditSave(k); return; }
+  if(a === "topay"){ blur(); plEdit = null; showTab("paiements"); pendingPEdit = k; render(); setTimeout(() => { const el = document.querySelector(`#paiements [data-k="${CSS.escape(k)}"]`); if(el) el.scrollIntoView({block:"center"}); }, 60); return; }
+  if(a === "pause"){ plPauseAsk = plPauseAsk === k ? null : k; plOffAsk = null; plEdit = null; render(); setTimeout(() => { const i = document.getElementById("pqWhy"); if(i) i.focus(); }, 30); return; }
+  if(a === "pno"){ blur(); plPauseAsk = null; render(); return; }
+  if(a === "pyes"){
+    const why = document.getElementById("pqWhy").value.trim(), to = document.getElementById("pqTo").value || null, from = todayStr();
+    if(to && to < from) return;
+    blur(); plPauseAsk = null;
+    send({type:"rosterEdit", k, status:"pause", pause:{from, to, reason: why}}, `${kFull(k)} en pause${to ? " jusqu’au " + dmy(to) : ""}${why ? " (" + why + ")" : ""}`); return;
+  }
+  if(a === "resume"){ send({type:"rosterEdit", k, status:"active"}, `${kFull(k)} n’est plus en pause`); return; }
+  if(a === "off"){ plOffAsk = plOffAsk === k ? null : k; plEdit = null; plPauseAsk = null; render(); return; }
+  if(a === "offno"){ plOffAsk = null; render(); return; }
+  if(a === "offyes"){ plOffAsk = null; send({type:"rosterEdit", k, status:"off", date: todayStr()}, `Joueur retiré : ${kFull(k)}`); return; }
+  if(a === "on"){ send({type:"rosterEdit", k, status:"active"}, `Joueur réactivé : ${kFull(k)}`); return; }
+});
+document.getElementById("joueurs").addEventListener("keydown", e => {
+  if(e.key !== "Enter" || e.target.tagName !== "INPUT") return;
+  if(e.target.closest(".pladd")){ e.preventDefault(); plSave(); }
+  const ed = e.target.closest(".pledit"); if(ed){ e.preventDefault(); plEditSave(ed.dataset.k); }
+  const sf = e.target.closest(".plstats"); if(sf){ e.preventDefault(); plStatsSave(sf.dataset.k); }
+  const icf = e.target.closest(".plicef"); if(icf){ e.preventDefault(); plIceSave(icf.dataset.k); }
+});
+function plEditSave(k){
+  const name = document.getElementById("peName").value, g = document.getElementById("peG").getAttribute("aria-pressed") === "true";
+  const since = document.getElementById("peSince").value || null, st = document.getElementById("peSt").value;
+  const op = {type:"rosterEdit", k, name, g, since};
+  const was = isOff(k) ? "off" : pauseOf(k) ? "pause" : "active";
+  if(st === "pause") op.status = "pause", op.pause = {from: document.getElementById("peFrom").value, to: document.getElementById("peTo").value || null, reason: document.getElementById("peWhy").value};
+  else if(st !== was){ op.status = st; if(st === "off") op.date = todayStr(); }
+  const tel = fmtPhone(document.getElementById("peTel").value), mail = document.getElementById("peMail").value.trim();
+  if(tel && !okPhone(tel)){ plEditErr = "Le téléphone doit avoir 10 chiffres : (418) 555-0123."; document.getElementById("peErr").textContent = plEditErr; return; }
+  if(!okEmail(mail)){ plEditErr = "Le courriel ne semble pas valide."; document.getElementById("peErr").textContent = plEditErr; return; }
+  const iceT = fmtPhone(document.getElementById("peIceT").value); document.getElementById("peIceT").value = iceT;
+  if(iceT && !okPhone(iceT)){ plEditErr = "Le téléphone d’urgence doit avoir 10 chiffres : (418) 555-0123."; document.getElementById("peErr").textContent = plEditErr; return; }
+  const err = applyOp(JSON.parse(JSON.stringify(D)), JSON.parse(JSON.stringify(op)), true, who());
+  if(err){ plEditErr = err; document.getElementById("peErr").textContent = err; return; }
+  const x = document.activeElement; if(x && x.blur) x.blur();
+  plEdit = null; plEditErr = "";
+  savePinfo(k, {tel, email: mail, iceName: document.getElementById("peIceN").value, iceTel: document.getElementById("peIceT").value, iceRel: document.getElementById("peIceR").value});
+  send(op, `Fiche de ${kFull(k)} modifiée`);
+}
+function plSave(){
+  const inp = document.getElementById("plName"); if(!inp) return;
+  const name = inp.value.replace(/\s*\(G\)\s*$/, "").replace(/\s+/g, " ").trim();
+  const op = {type:"rosterAdd", name, g: plAddG, date: todayStr()};
+  const tel = fmtPhone(document.getElementById("plTel").value), mail = document.getElementById("plMail").value.trim();
+  if(tel && !okPhone(tel)){ plAddErr = "Le téléphone doit avoir 10 chiffres : (418) 555-0123."; document.getElementById("plErr").textContent = plAddErr; return; }
+  if(!okEmail(mail)){ plAddErr = "Le courriel ne semble pas valide."; document.getElementById("plErr").textContent = plAddErr; return; }
+  const err = applyOp(JSON.parse(JSON.stringify(D)), JSON.parse(JSON.stringify(op)), true, who());
+  if(err){ plAddErr = err; document.getElementById("plErr").textContent = err; inp.focus(); return; }
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();   // sinon l’affichage reste figé sur le formulaire (on n’efface pas un formulaire en cours)
+  plAddOpen = false; plAddErr = ""; plAddG = false; plJustAdded = "n:" + name;
+  send(op, `Joueur ajouté : ${name}${op.g ? " (G)" : ""}`);
+  if(tel.trim() || mail) savePinfo("n:" + name, {tel, email: mail});
+}
 function renderBank(){
   const el = document.getElementById("bkList"); if(!el) return;
   const admin = isAdmin();
@@ -3364,7 +3817,9 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && !document.g
 function start(){
   if(!syncUrl()){ showOnly("setup"); return; }
   // Orthographe corrigée d’un nom (ex. accent retiré) : mettre à jour le nom enregistré sur l’appareil
-  if(who()){ const canon = ALLK.map(kFull).find(n => n !== who() && bankKey(n) === bankKey(who())); if(canon) ls.set(K.who, canon); }
+  // Nom corrigé par l’admin (ou accent retiré) : mettre à jour le nom enregistré sur l’appareil
+  if(who()){ const wk = keyOfName(who()); if(wk && !isOff(wk) && kFull(wk) !== who()){ ls.set(K.who, kFull(wk)); if(ls.get(K.verified)) ls.set(K.verified, kFull(wk)); } }
+  if(who() && keyOfName(who()) && isOff(keyOfName(who())) && keyOfName(who()) !== "p:4"){ ls.del(K.who); ls.del(K.code); ls.del(K.verified); try{ sessionStorage.setItem("hockey-removed", "1"); }catch(e){} }
   // Accès réservé aux joueurs de la liste : un nom tapé à la main (ancienne version) doit rechoisir
   if(who() && !ALLK.some(k => kFull(k) === who())){ ls.del(K.who); ls.del(K.code); ls.del(K.verified); }
   // Un nom d'administrateur n'est accepté que si le code a été validé sur cet appareil
@@ -3377,7 +3832,16 @@ function start(){
     const prev = ls.get(K.prevWho), wb = document.getElementById("whoBack");
     wb.hidden = !prev; if(prev) wb.textContent = `← Annuler et rester ${prev}`;
     document.getElementById("whoList").innerHTML = ALLK.map(k => `<button class="btn" data-who="${esc(kFull(k))}">${esc(kFull(k))}${isGoalie(k) ? " (G)" : ""}</button>`).join("");
-    showOnly("whoami"); return;
+    showOnly("whoami");
+    let rm = false; try{ rm = sessionStorage.getItem("hockey-removed") === "1"; sessionStorage.removeItem("hockey-removed"); }catch(e){}
+    { let n = document.getElementById("whoRemoved"); if(!n){ n = document.createElement("p"); n.id = "whoRemoved"; n.className = "hint whorm"; const wl = document.getElementById("whoList"); wl.parentNode.insertBefore(n, wl); }
+      n.hidden = !rm; n.textContent = "Ton accès au site a été retiré par l’administrateur. Si c’est une erreur, contacte-le."; }
+    // Nouvel appareil : aller chercher la liste à jour (joueurs ajoutés par l’admin)
+    fetch(syncUrl() + "?action=get&t=" + Date.now()).then(r => r.json()).then(j => {
+      if(!j.ok || who()) return; setData(j.data);
+      document.getElementById("whoList").innerHTML = ALLK.map(k => `<button class="btn" data-who="${esc(kFull(k))}">${esc(kFull(k))}${isGoalie(k) ? " (G)" : ""}</button>`).join("");
+    }).catch(() => {});
+    return;
   }
   showOnly("app");
   render();
@@ -3451,7 +3915,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-25.28";
+const APP_VERSION = "2026-12-26.10";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
