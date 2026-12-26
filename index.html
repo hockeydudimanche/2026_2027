@@ -194,6 +194,9 @@ body.dragging .tip{display:none!important}
 .spn{display:flex;flex-direction:column;min-width:0}
 .spn span{font-size:.85rem;color:var(--muted)}
 .sprow.owing .spn span{color:var(--red)}
+.remindbtn{font:600 .9rem Barlow,sans-serif;border:1.5px solid #B07A00;color:#7A5A00;background:#FFF4D6;border-radius:8px;padding:6px 12px;min-height:38px;cursor:pointer}
+.rmtxt{display:block;margin-top:6px;font-weight:400;font-size:.9rem}
+.paydate.rmnote,.paydate.rmlast{color:var(--muted);font-weight:500}
 .spowe{font-size:.95rem;margin:-4px 0 12px}
 .spowe span{color:var(--red);font-weight:700}
 .spn{flex:1 1 170px}
@@ -1438,6 +1441,17 @@ function stats(i){
 }
 
 /* ---------- Affichage ---------- */
+// ---------- Rappel de paiement (forfait) ----------
+let pendingRemind = -1, remindNote = {};
+const remindText = (name, plan) => `Salut ${name.split(" ")[0]}, petit rappel : ton paiement de ${money(PRICES[plan])} pour ton forfait de ${plan} games est toujours en attente. Merci de le compléter dès que possible !`;
+function remindInfo(i, name){
+  let msgs = []; try{ msgs = msgData || []; }catch(e){}
+  const last = msgs.filter(m => sameK(m.who, name) && /^Rappel de paiement/i.test(m.subject || "")).map(m => m.answerDate || m.date).sort().pop();
+  const p = D.players[i];
+  if(pendingRemind === i) return `<div class="confirm"><span>Envoyer ce rappel à ${esc(name)} ?<br><em class="rmtxt">« ${esc(remindText(name, p.plan))} »</em></span><div class="cbtns"><button class="cbtn yes" data-i="${i}" data-act="remind-yes">Oui, envoyer</button><button class="cbtn" data-i="${i}" data-act="remind-no">Annuler</button></div></div>`;
+  if(remindNote[i]) return `<div class="paydate rmnote">${esc(remindNote[i])}</div>`;
+  return last ? `<div class="paydate rmlast">Dernier rappel envoyé : ${esc(shortWhen(last))}</div>` : "";
+}
 function renderPay(){
   const admin = isAdmin();
   const list = document.getElementById("list");
@@ -1471,7 +1485,8 @@ function renderPay(){
           <button data-i="${i}" data-plan="20" aria-pressed="${p.plan===20}" ${p.paid?'disabled':''}>20 games</button>
         </div>
         <button class="paybtn" data-i="${i}" data-act="pay" aria-pressed="${!!p.paid}" ${p.plan?'':'disabled'}>${p.paid ? "✓ Payé" : "Marquer payé"}</button>
-      </div>` : `<div class="planlbl">Forfait : <strong>${p.plan ? p.plan + " games" : "aucun"}</strong></div>`;
+        ${p.plan && !p.paid && name !== who() ? `<button class="remindbtn" data-i="${i}" data-act="remind">🔔 Rappel</button>` : ""}
+      </div>${p.plan && !p.paid ? remindInfo(i, name) : ""}` : `<div class="planlbl">Forfait : <strong>${p.plan ? p.plan + " games" : "aucun"}</strong></div>`;
     el.innerHTML = `
       <div class="top">
         <span class="name">${name}${who()===name ? '<span class="me">(moi)</span>' : ''}</span>
@@ -1776,6 +1791,15 @@ document.getElementById("list").addEventListener("click", e => {
     pendingUnpay = -1; send({type:"unpay", i}, `Paiement de ${name} annulé`);
   } else if(b.dataset.act === "unpay-no"){
     pendingUnpay = -1; render();
+  } else if(b.dataset.act === "remind"){
+    pendingRemind = i; delete remindNote[i]; render();
+  } else if(b.dataset.act === "remind-no"){
+    pendingRemind = -1; render();
+  } else if(b.dataset.act === "remind-yes"){
+    pendingRemind = -1; remindNote[i] = "Envoi du rappel…"; render();
+    annPost({action:"adminMsg", to: name, subject: "Rappel de paiement", message: remindText(name, p.plan)})
+      .then(j => { remindNote[i] = j.ok ? `✓ Rappel envoyé à ${name}. Il le verra en jaune en haut de sa page.` : (j.error || "Envoi impossible."); if(j.ok && j.messages){ msgData = j.messages; } render(); })
+      .catch(() => { remindNote[i] = "Envoi impossible. Vérifie ta connexion."; render(); });
   }
 });
 
@@ -2913,7 +2937,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.2";
+const APP_VERSION = "2026-12-26.3";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
