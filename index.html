@@ -218,6 +218,15 @@ body.dragging .tip{display:none!important}
 .rohscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px}
 .rohscroll svg{display:block;width:100%;min-width:760px;height:auto}
 .rohlink{white-space:nowrap;font-weight:600}
+.ovbox.verbox{max-width:460px}
+.verstat{margin:0 0 10px;font-size:.88rem;color:var(--muted);font-weight:600}
+.verstat.ok{color:var(--good)}.verstat.new{color:var(--blue)}
+.verlist{margin:0 0 6px;padding-left:20px}
+.verlist li{margin:4px 0;line-height:1.4}
+.verold{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.verold summary{cursor:pointer;font-weight:700;color:var(--blue)}
+.verv{margin:10px 0 2px;font:700 .82rem Barlow,sans-serif;color:var(--muted)}
+.verv.cur{margin-top:0;color:var(--ink);font-size:.9rem}
 .rohswipe{display:none;margin:0 0 6px;font-size:.82rem;color:var(--muted)}
 @media (max-width:800px){.rohswipe{display:block}}
 .bkname .urg{display:inline;font-size:inherit;color:var(--red);font-weight:700}
@@ -755,6 +764,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   </section>
 
   <section id="invite" hidden></section>
+  <div class="ov" id="verOv" hidden role="dialog" aria-modal="true" aria-labelledby="verTitle">
+    <div class="ovbox verbox">
+      <div class="ovhead"><span id="verTitle">Nouveautés</span><button class="ovx" data-ver="close" aria-label="Fermer">×</button></div>
+      <p class="verstat" id="verStat" aria-live="polite"></p>
+      <div id="verBody"></div>
+    </div>
+  </div>
   <div class="ov" id="rohOv" hidden role="dialog" aria-modal="true" aria-labelledby="rohTitle">
     <div class="ovbox rohbox">
       <div class="ovhead"><span id="rohTitle">Charte des creux (rayon d’aiguisage)</span><button class="ovx" data-roh="close" aria-label="Fermer">×</button></div>
@@ -922,7 +938,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   </div>
   <div class="contactwrap" id="contactWrap"><button class="btn ghost" id="contactBtn">Contacter l’administrateur</button></div>
   <p class="copyr">© 2026 Eric Marchand · Hockey du dimanche</p>
-  <p class="appver"><button type="button" id="appVer" title="Vérifier s’il y a une nouvelle version">Version <span id="appVerN"></span></button> <span id="appVerMsg" aria-live="polite"></span></p>
+  <p class="appver"><button type="button" id="appVer" title="Voir les nouveautés et vérifier les mises à jour">Version <span id="appVerN"></span></button> <span id="appVerMsg" aria-live="polite"></span></p>
 </main>
 
 <script>
@@ -4077,7 +4093,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.32";
+const APP_VERSION = "2026-12-26.33";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4113,15 +4129,41 @@ async function checkUpdate(force, manual){
   updChecking = false;
   return res;
 }
-// Numéro de version au bas de la page : un toucher vérifie s’il y a plus récent
+// Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
+const CHANGELOG = [
+  ["2026-12-26.33", ["Touche le numéro de version (en bas de la page) pour voir les nouveautés."]],
+  ["2026-12-26.32", ["Connexion admin : le curseur se place directement dans le champ du code."]],
+  ["2026-12-26.31", ["Matchs archivés : touche un nom pour voir le nom complet du joueur et, pour un remplaçant, qui l’a invité."]],
+  ["2026-12-26.30", ["Aiguisage : option « Non précisé » et lien « Voir la charte » des creux, avec ton choix encadré."]],
+  ["2026-12-26.27", ["Joueurs : « Urgence » s’affiche en rouge."]],
+  ["2026-12-26.26", ["Joueurs : ta propre fiche apparaît toujours en premier."]],
+  ["2026-12-26.25", ["Joueurs : date du dernier aiguisage de patins et creux (rayon), dans ✏️ Mes infos."]],
+  ["2026-12-26.24", ["Le numéro de version s’affiche au bas de la page."]],
+  ["2026-12-26.23", ["Après une mise à jour automatique, l’app reste sur le même onglet."]],
+  ["2026-12-26.22", ["Joueurs : les infos (cellulaire, courriel, urgence) s’affichent tout de suite."]],
+  ["2026-12-26.21", ["Matchs archivés : seul l’admin peut encore les modifier."]],
+  ["2026-12-26.19", ["Joueurs : cellulaire et courriel visibles par les joueurs, chacun entre les siens dans ✏️ Mes infos (facultatif)."]],
+  ["2026-12-26.17", ["Joueurs : nouvelle présentation des fiches et recherche « Chercher un joueur »."]],
+  ["2026-12-26.11", ["Ordre des onglets : Remplaçants · Joueurs · Archives."]],
+  ["2026-12-26.10", ["Nouvel onglet Joueurs : liste des joueurs, stats (buts, passes, points) et contact d’urgence."]]
+];
+function renderVer(){
+  const cur = CHANGELOG.find(c => c[0] === APP_VERSION) || CHANGELOG[0], older = CHANGELOG.filter(c => c !== cur && c[0] < cur[0]);
+  const list = items => `<ul class="verlist">${items.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
+  document.getElementById("verTitle").textContent = "Nouveautés";
+  document.getElementById("verBody").innerHTML = `<p class="verv cur">Version ${esc(APP_VERSION)} (installée)</p>` + list(cur[1]) + (older.length ? `<details class="verold"><summary>Versions précédentes</summary>${older.map(c => `<p class="verv">${esc(c[0])}</p>${list(c[1])}`).join("")}</details>` : "");
+}
 document.getElementById("appVerN").textContent = APP_VERSION;
 document.getElementById("appVer").addEventListener("click", async () => {
-  const msg = document.getElementById("appVerMsg");
-  msg.textContent = "Vérification…";
+  renderVer(); document.getElementById("verOv").hidden = false;
+  const st = document.getElementById("verStat"); st.textContent = "Vérification des mises à jour…"; st.className = "verstat";
+  const b = document.querySelector("#verOv .ovx"); if(b) b.focus();
   const r = await checkUpdate(true, true);
-  msg.textContent = r === "new" ? "Nouvelle version trouvée : mise à jour…" : r === "ok" ? "✓ L’app est à jour" : r === "local" ? "(aperçu)" : "Vérification impossible (pas de connexion)";
-  if(r !== "new") setTimeout(() => { msg.textContent = ""; }, 4000);
+  st.textContent = r === "new" ? "Nouvelle version trouvée : mise à jour…" : r === "ok" ? "✓ L’app est à jour" : r === "local" ? "Aperçu (pas de vérification)" : "Vérification impossible (pas de connexion)";
+  st.className = "verstat" + (r === "ok" ? " ok" : r === "new" ? " new" : "");
 });
+document.getElementById("verOv").addEventListener("click", e => { if(e.target.id === "verOv" || e.target.closest("[data-ver=close]")) document.getElementById("verOv").hidden = true; });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !document.getElementById("verOv").hidden) document.getElementById("verOv").hidden = true; });
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") checkUpdate(); });
 document.addEventListener("focusout", () => { if(updPending) setTimeout(() => { if(updPending && !busyTyping()){ updPending = false; applyUpdate(); } }, 1500); });
 setInterval(() => { if(document.visibilityState === "visible") checkUpdate(true); }, 15 * 60000);
