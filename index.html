@@ -180,6 +180,20 @@ body.dragging .tip{display:none!important}
 .subs .chips{margin-bottom:8px}
 .chip.sub{border-color:var(--blue);color:var(--blue)}
 .subadd{display:flex;gap:8px}
+.sph{font:800 1.4rem/1.1 "Barlow Condensed",sans-serif;margin:26px 0 10px}
+.sph span{font:600 .95rem Barlow,sans-serif;color:var(--muted)}
+.spgame{background:var(--board);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.spd{font:700 1rem "Barlow Condensed",sans-serif;color:var(--muted);margin-bottom:4px}
+.sprow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
+.sprow:first-of-type{border-top:0}
+.spn{display:flex;flex-direction:column;min-width:0}
+.spn span{font-size:.85rem;color:var(--muted)}
+.sprow.owing .spn span{color:var(--red)}
+.spowe{font-size:.95rem;margin:-4px 0 12px}
+.spowe span{color:var(--red);font-weight:700}
+.spn{flex:1 1 170px}
+.invcost{margin:12px 0 4px;padding:12px 14px;border-radius:10px;background:#FFF4D6;border:1.5px solid #F5B800;color:#3a2a00;font-size:1rem;line-height:1.4}
+.spup{font-size:.9rem;color:var(--muted);margin-top:6px}
 .subsel{flex:1;min-width:0;font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--ice);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px}
 .subnew{margin-top:10px;padding:10px;border:1px dashed var(--line);border-radius:10px}
 .subnew .snl{font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:6px}
@@ -635,6 +649,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <div><b id="sPaid">0/5</b><span>Joueurs payés</span></div>
     </div>
     <div id="list"></div>
+    <div id="subPay"></div>
   </section>
 
   <section id="calendrier">
@@ -716,7 +731,7 @@ function applyOp(D, op, isAdmin, who){
   if(!D.players) D.players = blankData().players;
   if(!D.cal) D.cal = blankData().cal;
   var c = D.cal;
-  ["absent","reasons","subs","confirmed","teams","lineups","absentN","reasonsN","changes"].forEach(function(k){ if(!c[k]) c[k] = {}; });
+  ["absent","reasons","subs","confirmed","teams","lineups","absentN","reasonsN","changes","subPaid"].forEach(function(k){ if(!c[k]) c[k] = {}; });
   // Match passé (archivé) : à partir du lendemain du match, son alignement est conservé tel quel
   var luArchived = function(d){
     var eff = (c.changes[d] && c.changes[d].date) || d, n = new Date();
@@ -743,7 +758,7 @@ function applyOp(D, op, isAdmin, who){
     if(!c.bankBy || typeof c.bankBy !== "object") c.bankBy = {};
     var k = bankKey(n); if(k && !c.bankBy[k]) c.bankBy[k] = by;
   };
-  var adminOnly = {confirm:1, plan:1, pay:1, unpay:1, "import":1, gameEdit:1, settings:1, bankDel:1, bankEdit:1};
+  var adminOnly = {confirm:1, plan:1, pay:1, unpay:1, subPay:1, "import":1, gameEdit:1, settings:1, bankDel:1, bankEdit:1};
   if(adminOnly[op.type] && !isAdmin) return "Seul l’administrateur peut faire ce changement.";
   // Présence : un joueur ne peut changer que la sienne (l’administrateur peut tout changer)
   if((op.type === "absent" || op.type === "present") && !isAdmin){
@@ -908,6 +923,13 @@ function applyOp(D, op, isAdmin, who){
       if(!D.players[op.i].plan) return "Choisis d’abord un forfait.";
       D.players[op.i].paid = true; D.players[op.i].paidDate = op.day;
       return null;
+    case "subPay":
+      // Remplaçant qui a joué : 15 $ par match, payé ou non
+      var spn = String(op.name || "").trim().slice(0,40);
+      if(!okDate(op.date) || !spn) return "Données invalides.";
+      if(op.paid){ if(!okDate(op.day)) return "Données invalides."; c.subPaid[op.date] = c.subPaid[op.date] || {}; c.subPaid[op.date][spn] = op.day; }
+      else if(c.subPaid[op.date]){ delete c.subPaid[op.date][spn]; if(!Object.keys(c.subPaid[op.date]).length) delete c.subPaid[op.date]; }
+      return null;
     case "unpay":
       if(!okI(op.i)) return "Données invalides.";
       D.players[op.i].paid = false; D.players[op.i].paidDate = null;
@@ -916,7 +938,7 @@ function applyOp(D, op, isAdmin, who){
       var src = op.data || {};
       if(!src.players || src.players.length !== NB_JOUEURS || !src.cal) return "Données invalides.";
       D.players = src.players.map(function(p){ return {plan:[10,20].indexOf(p.plan)>=0 ? p.plan : 0, paid:!!p.paid, paidDate:okDate(p.paidDate) ? p.paidDate : null}; });
-      D.cal = {absent:src.cal.absent || {}, reasons:src.cal.reasons || {}, subs:src.cal.subs || {}, confirmed:src.cal.confirmed || {}, teams:src.cal.teams || {}, lineups:src.cal.lineups || {}, absentN:src.cal.absentN || {}, reasonsN:src.cal.reasonsN || {}};
+      D.cal = {absent:src.cal.absent || {}, reasons:src.cal.reasons || {}, subs:src.cal.subs || {}, confirmed:src.cal.confirmed || {}, teams:src.cal.teams || {}, lineups:src.cal.lineups || {}, absentN:src.cal.absentN || {}, reasonsN:src.cal.reasonsN || {}, subPaid:src.cal.subPaid || {}};
       return null;
   }
   return "Action inconnue.";
@@ -1453,9 +1475,54 @@ function renderPay(){
   document.getElementById("sIn").textContent = money(inc);
   document.getElementById("sDue").textContent = money(due);
   document.getElementById("sPaid").textContent = `${paidCount}/${PLAYERS.length}`;
-  const owing = admin ? PLAYERS.filter((x, i) => { const pp = D.players[i] || {}; return pp.plan && !pp.paid; }).length : 0;
-  setBadge("t-paiements", owing, owing > 1 ? "joueurs n’ont pas payé" : "joueur n’a pas payé");
+  const subOwing = renderSubPay();
+  const owing = admin ? PLAYERS.filter((x, i) => { const pp = D.players[i] || {}; return pp.plan && !pp.paid; }).length + subOwing : 0;
+  setBadge("t-paiements", owing, owing > 1 ? "paiements en attente" : "paiement en attente");
 }
+
+// ---------- Remplaçants : 15 $ par match joué ----------
+const SUB_PRICE = 15;
+let pendingSubUnpay = null;
+function renderSubPay(){
+  const box = document.getElementById("subPay"); if(!box) return 0;
+  const c = cal(), t = todayStr(), admin = isAdmin();
+  const paidMap = c.subPaid || {}, by = c.bankBy || {};
+  const played = [], upcoming = [];
+  sortedGames().forEach(g => {
+    const d = g[0], subs = c.subs[d] || [];
+    if(!subs.length || isCancelled(d)) return;
+    (effD(d) <= t ? played : upcoming).push([d, subs]);
+  });
+  played.reverse();
+  let inc = 0, due = 0, nDue = 0;
+  const perSub = {};
+  played.forEach(([d, subs]) => subs.forEach(n => { if((paidMap[d] || {})[n]) inc += SUB_PRICE; else { due += SUB_PRICE; nDue++; perSub[n] = (perSub[n] || 0) + SUB_PRICE; } }));
+  const owers = Object.keys(perSub).sort((a, b) => perSub[b] - perSub[a] || a.localeCompare(b, "fr-CA"));
+  const row = (d, n) => {
+    const pd = (paidMap[d] || {})[n], inv = by[bankKey(n)];
+    const key = d + "|" + n;
+    const btn = !admin ? (pd ? `<span class="status ok">Payé</span>` : `<span class="status no">Doit ${money(SUB_PRICE)}</span>`)
+      : pd ? `<button class="paybtn" data-sp="unpay" data-date="${d}" data-name="${esc(n)}" aria-pressed="true">✓ Payé</button>`
+           : `<button class="paybtn" data-sp="pay" data-date="${d}" data-name="${esc(n)}" aria-pressed="false">Marquer payé</button>`;
+    return `<div class="sprow ${pd ? "paid" : "owing"}"><div class="spn"><b>${esc(n)}</b><span>${inv ? `Invité par ${esc(inv)} · ` : ""}${pd ? `payé le ${esc(dayMonth(toDate(pd)))}` : `doit ${money(SUB_PRICE)}`}</span></div>${btn}
+      ${pendingSubUnpay === key ? `<div class="confirm" style="flex-basis:100%"><span>Annuler le paiement de ${esc(n)} pour le ${fmtDate(effD(d))} ?</span><div class="cbtns"><button class="cbtn yes" data-sp="unpay-yes" data-date="${d}" data-name="${esc(n)}">Oui, annuler</button><button class="cbtn" data-sp="unpay-no">Non</button></div></div>` : ""}</div>`;
+  };
+  box.innerHTML = `<h2 class="sph">Remplaçants <span>· ${money(SUB_PRICE)} par match joué</span></h2>
+    <div class="score spscore"><div class="in"><b>${money(inc)}</b><span>Encaissé</span></div><div class="due"><b>${money(due)}</b><span>À recevoir</span></div><div><b>${nDue}</b><span>Paiement${nDue > 1 ? "s" : ""} en attente</span></div></div>
+    ${owers.length ? `<div class="spowe"><b>Qui doit quoi :</b> ${owers.map(n => `${esc(n)} <span>${money(perSub[n])}</span>`).join(" · ")}</div>` : ""}
+    ${played.length ? played.map(([d, subs]) => `<div class="spgame"><div class="spd">${fmtDate(effD(d))} ${effD(d).slice(0,4)}</div>${subs.map(n => row(d, n)).join("")}</div>`).join("")
+      : `<p class="hint">Aucun remplaçant n’a encore joué cette saison.</p>`}
+    ${upcoming.length ? `<div class="spup"><b>À venir</b> (payable le soir du match) : ${upcoming.map(([d, subs]) => `${esc(subs.join(", "))} – ${esc(fmtDate(effD(d)))}`).join(" · ")}</div>` : ""}`;
+  return admin ? nDue : 0;
+}
+document.getElementById("subPay").addEventListener("click", e => {
+  const b = e.target.closest("[data-sp]"); if(!b) return;
+  const a = b.dataset.sp, date = b.dataset.date, name = b.dataset.name;
+  if(a === "pay"){ pendingSubUnpay = null; send({type:"subPay", date, name, paid:true, day: todayStr()}, `Remplaçant ${name} a payé ${money(SUB_PRICE)} (match du ${fmtDate(date)})`); }
+  else if(a === "unpay"){ pendingSubUnpay = date + "|" + name; render(); }
+  else if(a === "unpay-yes"){ pendingSubUnpay = null; send({type:"subPay", date, name, paid:false}, `Paiement de ${name} (match du ${fmtDate(date)}) annulé`); }
+  else if(a === "unpay-no"){ pendingSubUnpay = null; render(); }
+});
 
 function renderCal(){
   const admin = isAdmin();
@@ -2017,11 +2084,15 @@ function addrLines(ad){
   const lines = [parts[0], parts.slice(1).filter(Boolean).join(", "), pc].filter(Boolean);
   return lines;
 }
+// Coût pour un remplaçant (affiché dans le message partagé et sur sa page d’invitation)
+const SUB_COST_NOTE = "Coût : 15 $ pour le match, payable comptant ou par virement Interac à Marc Tardif.";
 function inviteMsg(date){
   const p = invitePayload(date);
   return [`Hockey ${fmtDate(p.d).replace(" - ", " ").replace(/^./, c => c.toLowerCase())}, ${timeLbl(p.t)}`,
     "",
     ...[p.a, ...addrLines(p.ad)].filter(Boolean),
+    "",
+    SUB_COST_NOTE,
     "",
     "Détails, itinéraire et calendrier :", inviteUrl(date)].filter(x => x !== null && x !== undefined).join("\n").replace(/\n{3,}/g, "\n\n");
 }
@@ -2100,6 +2171,7 @@ function renderInvite(p, fromApp){
     <div class="invcard"><div class="d">${esc(fmtDate(p.d).replace(" - ", " "))} ${yr}</div>
       <div>${esc(timeLbl(p.t))} à ${esc(timeLbl(p2(e.getHours()) + ":" + p2(e.getMinutes())))}</div>
       ${place ? `<div class="w"><strong>${esc(p.a || "Aréna")}</strong>${addrLines(p.ad).map(l => `<br>${esc(l)}`).join("")}</div>` : ""}</div>
+    <div class="invcost"><strong>Coût : 15 $</strong> pour le match, payable <strong>comptant</strong> ou par <strong>virement Interac à Marc Tardif</strong>.</div>
     ${place ? `<div class="invsec">Itinéraire</div><div class="invgrid">
       <a class="shbtn" href="https://www.google.com/maps/dir/?api=1&destination=${qp}" target="_blank" rel="noopener">Google Maps</a>
       <a class="shbtn" href="https://maps.apple.com/?daddr=${qp}" target="_blank" rel="noopener">Apple Plans</a>
@@ -2832,7 +2904,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-25.6";
+const APP_VERSION = "2026-12-26.1";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
