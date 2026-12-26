@@ -2965,7 +2965,7 @@ function tipSub(n){
 }
 let bankEdit = null, bankDelAsk = null;
 // ---------- Onglet Joueurs : la liste des core players ----------
-// Coordonnées (téléphone, courriel) : gardées dans une feuille à part, lues et modifiées par l’admin seulement
+// Coordonnées (cellulaire, courriel) : gardées dans une feuille à part (feuille Coordonnees) ; l’admin les charge toutes ici
 let pinfo = null, pinfoLoading = false;
 function loadPinfo(force){
   if(!isAdmin() || pinfoLoading || (pinfo && !force) || !syncUrl()) return;
@@ -2980,7 +2980,7 @@ function savePinfo(k, f){
   Object.keys(f).forEach(x => { const v = String(f[x] || "").trim().slice(0, x === "email" ? 80 : 40); if(v !== (cur[x] || "")) nf[x] = v; });
   if(!Object.keys(nf).length) return;
   pinfo = Object.assign({}, pinfo || {}, {[k]: Object.assign({}, cur, nf)});
-  if(nf.iceName !== undefined || nf.iceTel !== undefined || nf.iceRel !== undefined){ const p0 = pinfo[k]; iceAll = Object.assign({}, iceAll || {}, {[k]: {iceName: p0.iceName, iceRel: p0.iceRel, iceTel: p0.iceTel}}); }
+  { const p0 = pinfo[k], o = {}; CF_.forEach(c => o[c] = p0[c] || ""); iceAll = Object.assign({}, iceAll || {}, {[k]: o}); }
   fetch(syncUrl(), {method:"POST", body: JSON.stringify(Object.assign({action:"pinfoSet", code: adminCode() || "", who: who(), k, name: kFull(k)}, nf))})
     .then(r => r.json()).then(j => { if(j.ok && j.pinfo) pinfo = j.pinfo; else if(!j.ok) renderSync(j.error || "Coordonnées non enregistrées.", true); renderPlayers(); })
     .catch(() => renderSync("Coordonnées non enregistrées (pas de connexion).", true));
@@ -3003,7 +3003,9 @@ function loadIce(force){
   fetch(syncUrl() + "?action=ice&who=" + encodeURIComponent(who()) + "&t=" + Date.now()).then(r => r.json())
     .then(j => { if(j.ok){ iceAll = j.ice || {}; iceAt = Date.now(); renderPlayers(); } }).catch(() => {}).finally(() => { iceLoading = false; });
 }
-const iceOf = k => { const a = isAdmin() && pinfo && pinfo[k] ? pinfo[k] : (iceAll && iceAll[k]) || {}; return {iceName: a.iceName || "", iceRel: a.iceRel || "", iceTel: a.iceTel || ""}; };
+const CF_ = ["tel","email","iceName","iceRel","iceTel"];
+// Coordonnées et contact d’urgence : visibles par tous les joueurs de la liste (chacun choisit d’entrer les siennes)
+const iceOf = k => { const a = isAdmin() && pinfo && pinfo[k] ? pinfo[k] : (iceAll && iceAll[k]) || {}; const o = {}; CF_.forEach(c => o[c] = a[c] || ""); return o; };
 let plStats = null, plIce = null, plIceMsg = "";
 // Tous les téléphones : toujours au format (418) 555-0123
 function fmtPhone(v){
@@ -3033,13 +3035,17 @@ function plStatsForm(k){
     <div class="cbtns">${games.length ? `<button class="cbtn yes" data-pl="ssave" data-k="${esc(k)}">Enregistrer</button>` : ""}<button class="cbtn" data-pl="scancel">${games.length ? "Annuler" : "Fermer"}</button></div></div>`;
 }
 function plIceForm(k){
-  const l = iceLocal(), x = iceOf(k).iceName ? iceOf(k) : (l && l.k === k ? l : {});
+  const l = iceLocal(), cur = iceOf(k), x = CF_.some(c => cur[c]) ? cur : (l && l.k === k ? l : {});
+  const v = c => esc(c === "tel" || c === "iceTel" ? fmtPhone(x[c] || "") : (x[c] || ""));
   return `<div class="pedit plicef" data-k="${esc(k)}">
-    <span class="pe-infoh">Mon contact d’urgence · visible par les joueurs de la liste, en cas d’urgence</span>
-    <div class="pe-row"><label for="icN">Nom</label><input type="text" id="icN" maxlength="40" placeholder="ex. Julie Tremblay" value="${esc(x.iceName || "")}"></div>
-    <div class="pe-row"><label for="icR">Lien avec toi</label><input type="text" id="icR" maxlength="40" placeholder="ex. conjointe, père…" value="${esc(x.iceRel || "")}"></div>
-    <div class="pe-row"><label for="icT">Téléphone</label><input type="tel" id="icT" maxlength="14" placeholder="(418) 555-0123" inputmode="tel" autocomplete="tel-national" value="${esc(fmtPhone(x.iceTel || ""))}"></div>
-
+    <span class="pe-infoh">Mes infos · facultatif · visibles par les joueurs de la liste</span>
+    <div class="pe-row"><label for="myTel">Cellulaire</label><input type="tel" id="myTel" maxlength="14" placeholder="(418) 555-0123" inputmode="tel" autocomplete="tel-national" value="${v("tel")}"></div>
+    <div class="pe-row"><label for="myMail">Courriel</label><input type="email" id="myMail" maxlength="80" placeholder="ex. nom@exemple.com" autocomplete="email" value="${v("email")}"></div>
+    <span class="pe-infoh">Contact d’urgence</span>
+    <div class="pe-row"><label for="icN">Nom</label><input type="text" id="icN" maxlength="40" placeholder="ex. Julie Tremblay" value="${v("iceName")}"></div>
+    <div class="pe-row"><label for="icR">Lien avec toi</label><input type="text" id="icR" maxlength="40" placeholder="ex. conjointe, père…" value="${v("iceRel")}"></div>
+    <div class="pe-row"><label for="icT">Téléphone</label><input type="tel" id="icT" maxlength="14" placeholder="(418) 555-0123" inputmode="tel" autocomplete="off" value="${v("iceTel")}"></div>
+    <p class="pe-hint" style="margin:0">Laisse une case vide pour ne pas partager cette info. Tu peux tout effacer plus tard.</p>
     <p class="pe-err" id="icErr" aria-live="polite">${esc(plIceMsg)}</p>
     <div class="cbtns"><button class="cbtn yes" data-pl="isave" data-k="${esc(k)}">Enregistrer</button><button class="cbtn" data-pl="icancel">Annuler</button></div></div>`;
 }
@@ -3057,14 +3063,17 @@ function plStatsSave(k){
   send({type:"stats", k, rows}, `Statistiques de ${kFull(k)} mises à jour`);
 }
 function plIceSave(k){
-  const f = {iceName: document.getElementById("icN").value.trim(), iceRel: document.getElementById("icR").value.trim(), iceTel: document.getElementById("icT").value.trim()};
-  f.iceTel = fmtPhone(f.iceTel);
-  if(!f.iceName || !f.iceTel){ plIceMsg = "Entre au moins le nom et le téléphone."; document.getElementById("icErr").textContent = plIceMsg; return; }
-  if(!okPhone(f.iceTel)){ plIceMsg = "Le téléphone doit avoir 10 chiffres : (418) 555-0123."; document.getElementById("icErr").textContent = plIceMsg; return; }
+  const g = id => document.getElementById(id).value.trim();
+  const f = {tel: fmtPhone(g("myTel")), email: g("myMail"), iceName: g("icN"), iceRel: g("icR"), iceTel: fmtPhone(g("icT"))};
+  const err = m => { plIceMsg = m; document.getElementById("icErr").textContent = m; };
+  if(f.tel && !okPhone(f.tel)) return err("Le cellulaire doit avoir 10 chiffres : (418) 555-0123.");
+  if(!okEmail(f.email)) return err("Le courriel ne semble pas valide.");
+  if((f.iceName || f.iceRel || f.iceTel) && (!f.iceName || !f.iceTel)) return err("Pour le contact d’urgence, entre au moins le nom et le téléphone.");
+  if(f.iceTel && !okPhone(f.iceTel)) return err("Le téléphone d’urgence doit avoir 10 chiffres : (418) 555-0123.");
   const x = document.activeElement; if(x && x.blur) x.blur();
   plIceMsg = "";
   fetch(syncUrl(), {method:"POST", body: JSON.stringify(Object.assign({action:"pinfoSet", code: "", who: who(), k, name: kFull(k)}, f))}).then(r => r.json()).then(j => {
-    if(j.ok){ ls.set("hockey-ice", JSON.stringify(Object.assign({k, date: todayStr()}, f))); iceAll = Object.assign({}, iceAll || {}, {[k]: f}); plIce = null; renderSync("✓ Contact d’urgence enregistré."); }
+    if(j.ok){ ls.set("hockey-ice", JSON.stringify(Object.assign({k, date: todayStr()}, f))); iceAll = Object.assign({}, iceAll || {}, {[k]: f}); plIce = null; renderSync("✓ Infos enregistrées."); }
     else { plIceMsg = j.error || "Enregistrement impossible."; }
     render();
   }).catch(() => { plIceMsg = "Pas de connexion. Réessaie plus tard."; render(); });
@@ -3084,8 +3093,8 @@ function plEditForm(k){
       <div class="pe-row"><label for="peTo">Jusqu’au</label><input type="date" id="peTo" value="${esc(p && p.to ? p.to : "")}"><span class="pe-hint">vide = jusqu’à nouvel ordre</span></div>
       <div class="pe-row"><label for="peWhy">Raison</label><input type="text" id="peWhy" maxlength="60" placeholder="ex. Blessé, voyage…" value="${esc(p ? p.reason : "")}"></div>
     </div>
-    <div class="pe-info"><span class="pe-infoh">Info · visible par l’administrateur seulement</span>
-      <div class="pe-row"><label for="peTel">Téléphone</label><input type="tel" id="peTel" maxlength="14" inputmode="tel" autocomplete="tel-national" placeholder="(418) 555-0123" value="${esc(fmtPhone(pinfoOf(k).tel))}"></div>
+    <div class="pe-info"><span class="pe-infoh">Info · visible par les joueurs de la liste</span>
+      <div class="pe-row"><label for="peTel">Cellulaire</label><input type="tel" id="peTel" maxlength="14" inputmode="tel" autocomplete="tel-national" placeholder="(418) 555-0123" value="${esc(fmtPhone(pinfoOf(k).tel))}"></div>
       <div class="pe-row"><label for="peMail">Courriel</label><input type="email" id="peMail" maxlength="80" placeholder="ex. nom@exemple.com" value="${esc(pinfoOf(k).email)}"></div>
       <span class="pe-infoh">Contact d’urgence · visible par tous les joueurs de la liste</span>
       <div class="pe-row"><label for="peIceN">Nom</label><input type="text" id="peIceN" maxlength="40" placeholder="ex. Julie Tremblay" value="${esc(pinfoOf(k).iceName)}"></div>
@@ -3119,14 +3128,16 @@ function renderPlayers(){
   const order = q ? ALLK.filter(k => kFull(k).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(q)) : ALLK;
   list.innerHTML = (order.map((k, idx) => {
     const name = kFull(k), g = isGoalie(k), s = stats(k), sn = sinceOf(k), pz = pauseOf(k), st = statTot(k), me = isMe(k), pi = pinfoOf(k);
-    const contactLn = admin && (pi.tel || pi.email) ? `<span class="plinfo">${pi.tel ? `<a href="${esc(telHref(pi.tel))}">${ICO_CELL}${esc(fmtPhone(pi.tel))}</a>` : ""}${pi.email ? `<a href="mailto:${esc(pi.email)}">${ICO_MAIL}${esc(pi.email)}</a>` : ""}</span>` : "";
+    const co = iceOf(k);
+    const contactLn = co.tel || co.email ? `<span class="plinfo">${co.tel ? `<a href="${esc(telHref(co.tel))}">${ICO_CELL}${esc(fmtPhone(co.tel))}</a>` : ""}${co.email ? `<a href="mailto:${esc(co.email)}">${ICO_MAIL}${esc(co.email)}</a>` : ""}</span>`
+      : me && !admin ? `<span class="plln">Info : <span class="plnone">(Facultatif)</span></span>` : "";
     const playedLn = `<span class="plln">Parties jouées : <b>${s.played}</b>${sn ? ` <span class="plsince">· membre depuis le ${esc(dmy(sn))}</span>` : ""}</span>`;
     const absLn = `<span class="plln">Absences : <b>${s.absences}</b></span>`;
     const statLn = `<span class="plln plst">Stats : ${st.p ? `${st.g} but${st.g > 1 ? "s" : ""} · ${st.a} passe${st.a > 1 ? "s" : ""} · <b>${st.p} point${st.p > 1 ? "s" : ""}</b>` : `<span class="plnone">aucune entrée</span>`}</span>`;
     const ic = iceOf(k);
     const iceLn = ic.iceName ? `<span class="plln ice">Urgence : ${esc(ic.iceName)}${ic.iceRel ? ` (${esc(ic.iceRel)})` : ""}${ic.iceTel ? ` · <a href="${esc(telHref(ic.iceTel))}">${esc(fmtPhone(ic.iceTel))}</a>` : ""}</span>`
-      : `<span class="plln ${me ? "plice" : ""}">Urgence : <span class="plnone">${me ? "pas encore entré — clique 🆘 Urgence" : "non indiqué"}</span></span>`;
-    const mineBtns = `<button class="bkbtn" data-pl="stats" data-k="${esc(k)}" aria-expanded="${plStats === k}"${admin ? ` aria-label="Statistiques de ${esc(name)}" title="Statistiques"` : ""}>${admin ? "📊" : "📊 Mes stats"}</button>${!admin ? `<button class="bkbtn" data-pl="ice" data-k="${esc(k)}" aria-expanded="${plIce === k}">🆘 Urgence</button>` : ""}`;
+      : `<span class="plln ${me ? "plice" : ""}">Urgence : <span class="plnone">${me ? "pas encore entré" : "non indiqué"}</span></span>`;
+    const mineBtns = `<button class="bkbtn" data-pl="stats" data-k="${esc(k)}" aria-expanded="${plStats === k}"${admin ? ` aria-label="Statistiques de ${esc(name)}" title="Statistiques"` : ""}>${admin ? "📊" : "📊 Mes stats"}</button>${!admin ? `<button class="bkbtn" data-pl="ice" data-k="${esc(k)}" aria-expanded="${plIce === k}">✏️ Mes infos</button>` : ""}`;
     const acts = !admin ? (me ? `<div class="bkact">${mineBtns}</div>` : "") : `<div class="bkact">${mineBtns}
         <button class="bkbtn" data-pl="edit" data-k="${esc(k)}" aria-expanded="${plEdit === k}" aria-label="Modifier ${esc(name)}">✏️</button>
         ${pz ? `<button class="bkbtn" data-pl="resume" data-k="${esc(k)}">▶ Reprendre</button>` : `<button class="bkbtn" data-pl="pause" data-k="${esc(k)}" aria-expanded="${plPauseAsk === k}">⏸ Pause</button>`}
@@ -3170,7 +3181,7 @@ document.getElementById("joueurs").addEventListener("click", e => {
   if(a === "stats" && (isAdmin() || isMe(k))){ plStats = plStats === k ? null : k; plIce = null; plEdit = null; plPauseAsk = null; plOffAsk = null; render(); return; }
   if(a === "scancel"){ blur(); plStats = null; render(); return; }
   if(a === "ssave" && (isAdmin() || isMe(k))){ plStatsSave(k); return; }
-  if(a === "ice" && isMe(k)){ plIce = plIce === k ? null : k; plStats = null; plIceMsg = ""; render(); setTimeout(() => { const i = document.getElementById("icN"); if(i) i.focus(); }, 30); return; }
+  if(a === "ice" && isMe(k)){ plIce = plIce === k ? null : k; plStats = null; plIceMsg = ""; render(); setTimeout(() => { const i = document.getElementById("myTel"); if(i) i.focus(); }, 30); return; }
   if(a === "icancel"){ blur(); plIce = null; plIceMsg = ""; render(); return; }
   if(a === "isave" && isMe(k)){ plIceSave(k); return; }
   if(!isAdmin()) return;
@@ -3930,7 +3941,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.17";
+const APP_VERSION = "2026-12-26.19";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
