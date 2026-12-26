@@ -186,6 +186,7 @@ body.dragging .tip{display:none!important}
   .board[data-tab="paiements"]{grid-template-columns:minmax(0,1100px)}
   .board[data-tab="paiements"] .center{max-width:1100px}
   .paygrid{grid-template-columns:1fr 1fr;align-items:start}
+  .paygrid .pfull{grid-column:1/-1}
 }
 .spgame{background:var(--board);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px}
 .spd{font:700 1rem "Barlow Condensed",sans-serif;color:var(--muted);margin-bottom:4px}
@@ -215,10 +216,7 @@ body.dragging .tip{display:none!important}
 .remindbtn{font:600 .9rem Barlow,sans-serif;border:1.5px solid #B07A00;color:#7A5A00;background:#FFF4D6;border-radius:8px;padding:6px 12px;min-height:38px;cursor:pointer}
 .rmtxt{display:block;margin-top:6px;font-weight:400;font-size:.9rem}
 .paydate.rmnote,.paydate.rmlast{color:var(--muted);font-weight:500}
-.xcol{grid-column:1/-1}
 .xsub{font:700 1.1rem "Barlow Condensed",sans-serif;color:var(--muted);margin:16px 0 8px}
-.xgrid{display:grid;gap:10px}
-@media (min-width:1100px){.xgrid{grid-template-columns:1fr 1fr;align-items:start}.xgrid .spgame{margin-bottom:0}}
 .xhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:space-between}
 .xtools{display:inline-flex;gap:10px}
 .linkbtn{background:none;border:0;padding:2px 0;font:600 .9rem Barlow,sans-serif;color:var(--blue);text-decoration:underline;cursor:pointer}
@@ -227,9 +225,57 @@ body.dragging .tip{display:none!important}
 .xpl .tbd{color:#B07A00}
 .xform{margin:0 0 12px}
 .xform .pe-row > label:first-child{min-width:130px}
-.xf-pl{display:flex;flex-wrap:wrap;gap:6px 14px}
 .xform input[type=text]{font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--board);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:38px;flex:1;min-width:180px}
 .xprice{margin:6px 0}
+/* Tableau des paiements (22 joueurs) */
+.payfilters{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;margin:12px 0 10px}
+.pfchips{display:flex;gap:6px;flex-wrap:wrap}
+.pfchip{font:600 .92rem Barlow,sans-serif;border:1px solid var(--line);background:var(--board);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:36px;cursor:pointer}
+.pfchip b{margin-left:4px;opacity:.7}
+.pfchip[aria-pressed="true"]{background:var(--ink);color:var(--ice);border-color:var(--ink)}
+.pfchip.owe[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.pfsearch{font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--board);border:1px solid var(--line);border-radius:999px;padding:7px 14px;min-height:38px;min-width:220px;flex:0 1 280px}
+.ptable{border:1px solid var(--line);border-radius:12px;background:var(--board);overflow:hidden}
+.prow{display:grid;grid-template-columns:minmax(170px,1.7fr) .8fr 1.1fr .9fr .7fr minmax(150px,auto);gap:8px 12px;align-items:center;padding:8px 14px}
+.phead{font:700 .78rem Barlow,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--ice);padding-top:9px;padding-bottom:9px}
+.pact-h{text-align:right}
+.prowwrap{border-top:1px solid var(--line);border-left:4px solid transparent}
+.prowwrap.owing{border-left-color:var(--red)}
+.prowwrap.paid{border-left-color:var(--good)}
+.prowwrap > .pedit,.prowwrap > .confirm,.prowwrap > .pdetail,.prowwrap > .paydate{margin:0 14px 10px}
+.pnamebtn{background:none;border:0;padding:4px 0;font:700 1rem Barlow,sans-serif;color:var(--ink);cursor:pointer;text-align:left;display:inline-flex;align-items:center;gap:6px}
+.pnamebtn .chev{font-size:.8rem;color:var(--muted)}
+.psolde{font-weight:700}
+.psolde.due{color:var(--red)}
+.pgames .low{color:var(--red);font-weight:600}
+.pacts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.paybtn.sm,.remindbtn.sm,.peditbtn.sm{min-height:34px;padding:4px 10px;font-size:.88rem}
+.pdetail{font-size:.92rem;color:var(--muted)}
+.pdetail .bonus{margin-top:6px}
+@media (max-width:760px){
+  .phead{display:none}
+  .prow{grid-template-columns:1fr auto;grid-template-areas:"name stat" "games act";gap:2px 10px;padding:8px 12px}
+  .pplan{display:none}.psolde:not(.due){display:none}
+  .psolde.due{grid-area:auto;grid-column:1/-1;text-align:left;font-size:.9rem}.psolde.due::before{content:"Solde : "}
+  .pname{grid-area:name}.pstat{grid-area:stat;text-align:right}
+  .pgames{grid-area:games;color:var(--muted);font-size:.9rem}.pgames::before{content:"Joués : "}
+  .pact{grid-area:act}.pacts{justify-content:flex-end}
+  .pfsearch{flex:1 1 100%;min-width:0}
+}
+.xsum{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;margin-top:6px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--ice);color:var(--ink);font:500 .95rem Barlow,sans-serif;cursor:pointer;text-align:left}
+.xsum .okc{color:var(--good);font-weight:700}.xsum .noc{color:var(--red);font-weight:700}
+.xsum .chev{font-size:.85rem;color:var(--blue);white-space:nowrap}
+.xall{margin:8px 0 2px}
+.xf-plrow{margin-bottom:-4px}
+.xf-all{display:inline-flex;gap:12px}
+.xform .xf-pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 10px;max-height:260px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--board)}
+.tleft{justify-self:end}
+.gaddnav{font:700 1rem Barlow,sans-serif;background:var(--red);color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;white-space:nowrap}
+.gaddnav.sm{display:none}
+@media (max-width:1099px){.gaddnav.sm:not([hidden]){display:block;margin-right:8px;padding:0 14px;font-size:1.4rem;line-height:1}}
+.gaddh{font:800 1.2rem "Barlow Condensed",sans-serif;margin:0 0 8px}
+.gaddf{margin:0 0 14px}
+.gaddf select,.gaddf input{font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--board);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:38px}
 .spowe{font-size:.95rem;margin:-4px 0 12px}
 .spowe span{color:var(--red);font-weight:700}
 .spn{flex:1 1 170px}
@@ -450,6 +496,8 @@ body.invmode header,body.invmode .tabs{display:none}
 .optbtn{font:600 .85rem Barlow,sans-serif;border:1px solid var(--opt);color:var(--opt);background:transparent;border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer}
 .optbtn[aria-pressed="true"]{background:var(--opt);color:#fff}
 .game.extra{border-left:5px solid var(--warn)}
+/* Le prochain match garde son contour vert complet, même si c’est un extra ou une option */
+.game.isnext.extra,.game.isnext.opt{border:4px solid #1E8E3E}
 .extrarow{font-size:.9rem;color:var(--warn);font-weight:600;margin-bottom:10px}
 
 button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -668,8 +716,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   <div id="installBan" class="msgalert" hidden aria-live="polite"></div>
   <div id="msgAlert" class="msgalert" hidden aria-live="polite"></div>
   <nav class="tabs" role="tablist">
-    <span class="tleft"></span>
-    <div class="tmainw"><button role="tab" class="tmain" id="t-calendrier" data-tab="calendrier" aria-selected="true">Calendrier</button><button class="mcalbtn" id="mcalBtn" aria-label="Voir le calendrier de la saison" title="Voir le calendrier de la saison"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="7" y="13" width="3" height="3" rx=".6" fill="currentColor"/><rect x="14" y="13" width="3" height="3" rx=".6" fill="currentColor"/></svg></button></div>
+    <span class="tleft"><button class="gaddnav" id="gAddNav" hidden aria-label="Ajouter un match au calendrier">＋ Ajouter un match</button></span>
+    <div class="tmainw"><button class="gaddnav sm" id="gAddNavSm" hidden aria-label="Ajouter un match au calendrier" title="Ajouter un match">＋</button><button role="tab" class="tmain" id="t-calendrier" data-tab="calendrier" aria-selected="true">Calendrier</button><button class="mcalbtn" id="mcalBtn" aria-label="Voir le calendrier de la saison" title="Voir le calendrier de la saison"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="7" y="13" width="3" height="3" rx=".6" fill="currentColor"/><rect x="14" y="13" width="3" height="3" rx=".6" fill="currentColor"/></svg></button></div>
     <div class="tside">
       <button role="tab" id="t-remplacants" data-tab="remplacants" aria-selected="false">Remplaçants</button>
       <button role="tab" id="t-archives" data-tab="archives" aria-selected="false">Archives</button>
@@ -685,7 +733,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   <section id="paiements" hidden>
    <div class="paygrid">
-    <div class="paycol">
+    <div class="paycol pfull">
       <div class="payhead"><h2 class="bkh">Forfaits <span class="bksub" id="fPrices">· 10 games 120 $ ou 20 games 240 $</span></h2><button class="peditbtn gpbtn" id="gPriceBtn" hidden>⚙️ Modifier le prix</button></div>
       <div id="gPriceForm"></div>
       <div class="score" aria-label="Résumé des forfaits">
@@ -693,10 +741,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
         <div class="due"><b id="sDue">0 $</b><span>À recevoir</span></div>
         <div><b id="sPaid">0/5</b><span>Joueurs payés</span></div>
       </div>
+      <div class="payfilters" id="payFilters"></div>
       <div id="list"></div>
     </div>
     <div class="paycol" id="subPay"></div>
-    <div class="paycol xcol" id="xPay"></div>
+    <div class="paycol" id="xPay"></div>
    </div>
   </section>
 
@@ -704,6 +753,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     <div class="next" id="next"></div>
     <div id="luWrap"><button class="lutoggle" id="luToggle" aria-expanded="false"></button><div id="luPanels" hidden></div></div>
     <p class="hint">Touche le nom d’un joueur pour le marquer absent. Pour le remettre présent, touche-le de nouveau et confirme.</p>
+    <div id="gameAdd"></div>
     <div id="cal"></div>
   </section>
 
@@ -779,7 +829,22 @@ function applyOp(D, op, isAdmin, who){
   if(!D.players) D.players = blankData().players;
   if(!D.cal) D.cal = blankData().cal;
   var c = D.cal;
-  ["absent","reasons","subs","confirmed","teams","lineups","absentN","reasonsN","changes","subPaid","subPrice","xPrice","xPaid","xGames"].forEach(function(k){ if(!c[k]) c[k] = {}; });
+  ["absent","reasons","subs","confirmed","teams","lineups","absentN","reasonsN","changes","subPaid","subPrice","xPrice","xPaid","xGames","addedGames"].forEach(function(k){ if(!c[k]) c[k] = {}; });
+  if(!D.payN || typeof D.payN !== "object") D.payN = {};
+  // Paiement d’un joueur : "p:0".."p:4" = les 5 joueurs d’origine, "n:Nom" = les autres joueurs de la ligue
+  // (les joueurs de la ligue ont tous payé leur forfait de 20 games : c’est la valeur par défaut)
+  var payRef = function(o){
+    if(o.k !== undefined){
+      var m = /^p:([0-9]+)$/.exec(String(o.k));
+      if(m){ var pi = +m[1]; return okI(pi) ? D.players[pi] : null; }
+      var nm = /^n:(.{1,40})$/.exec(String(o.k)); if(!nm) return null;
+      if(!D.payN[nm[1]]) D.payN[nm[1]] = {plan:20, paid:true, paidDate:null, price:null};
+      return D.payN[nm[1]];
+    }
+    return okI(o.i) ? D.players[o.i] : null;
+  };
+  var payKey = function(o){ return o.k !== undefined ? String(o.k) : "p:" + o.i; };
+  var LEAGUE_NAMES_ = ["Olivier Désy","Marc Tardif","Jean-Daniel Larivière","Martin Blouin","Sylvain Tardif","Marc Tremblay", "Francois Allaire","Philippe Létourneau","Mathieu Bouvette","Marc-Antoine Fortier","Hugo Bertrand", "Kevin Pouliot","Dave Dupont","Nicolas Létourneau","Steve Beaumont","Yanick T-Blanchet","Zackary T-Blanchet"];
   // Match passé (archivé) : à partir du lendemain du match, son alignement est conservé tel quel
   var luArchived = function(d){
     var eff = (c.changes[d] && c.changes[d].date) || d, n = new Date();
@@ -806,7 +871,7 @@ function applyOp(D, op, isAdmin, who){
     if(!c.bankBy || typeof c.bankBy !== "object") c.bankBy = {};
     var k = bankKey(n); if(k && !c.bankBy[k]) c.bankBy[k] = by;
   };
-  var adminOnly = {confirm:1, plan:1, pay:1, unpay:1, subPay:1, payEdit:1, prices:1, xPrice:1, xPay:1, xAdd:1, xDel:1, "import":1, gameEdit:1, settings:1, bankDel:1, bankEdit:1};
+  var adminOnly = {confirm:1, plan:1, pay:1, unpay:1, subPay:1, payEdit:1, prices:1, xPrice:1, xPay:1, xAdd:1, xDel:1, gameAdd:1, gameDel:1, "import":1, gameEdit:1, settings:1, bankDel:1, bankEdit:1};
   if(adminOnly[op.type] && !isAdmin) return "Seul l’administrateur peut faire ce changement.";
   // Présence : un joueur ne peut changer que la sienne (l’administrateur peut tout changer)
   if((op.type === "absent" || op.type === "present") && !isAdmin){
@@ -940,6 +1005,18 @@ function applyOp(D, op, isAdmin, who){
       if(prevS.installBan === false) D.settings.installBan = false;
       if(prevS.prices) D.settings.prices = prevS.prices;
       return null;
+    case "gameAdd":
+      // Match ajouté au calendrier par l’admin : 2 = extra (payé à la game), 1 = partie en option
+      if(!okDate(op.date) || [1,2].indexOf(op.gtype) < 0) return "Données invalides.";
+      if(c.addedGames[op.date]) return "Il y a déjà un match ajouté à cette date.";
+      var gt = /^\d{1,2}:\d{2}$/.test(String(op.time || "")) ? String(op.time) : "21:30";
+      c.addedGames[op.date] = {type: op.gtype, time: gt};
+      return null;
+    case "gameDel":
+      if(!okDate(op.date) || !c.addedGames[op.date]) return "Ce match ne peut pas être supprimé.";
+      delete c.addedGames[op.date];
+      ["absent","reasons","subs","confirmed","teams","lineups","absentN","reasonsN","changes","subPaid","subPrice","xPrice","xPaid"].forEach(function(k){ if(c[k]) delete c[k][op.date]; });
+      return null;
     case "xPrice":
       // Prix par joueur d’une partie payée à la game (extra, option ou partie ajoutée)
       var xk = String(op.key || "");
@@ -951,15 +1028,22 @@ function applyOp(D, op, isAdmin, who){
       return null;
     case "xPay":
       var yk = String(op.key || "");
-      if(!/^(\d{4}-\d{2}-\d{2}|m:[\w-]{1,40})$/.test(yk) || !okI(op.i)) return "Données invalides.";
-      if(op.paid){ if(!okDate(op.day)) return "Données invalides."; c.xPaid[yk] = c.xPaid[yk] || {}; c.xPaid[yk][op.i] = op.day; }
-      else if(c.xPaid[yk]){ delete c.xPaid[yk][op.i]; if(!Object.keys(c.xPaid[yk]).length) delete c.xPaid[yk]; }
+      if(!/^(\d{4}-\d{2}-\d{2}|m:[\w-]{1,40})$/.test(yk)) return "Données invalides.";
+      // un ou plusieurs joueurs (clés "p:0" / "n:Nom") ; ancien format : op.i
+      var yks = (op.ks || (op.k !== undefined ? [op.k] : (okI(op.i) ? ["p:" + op.i] : []))).map(String).filter(function(x){ return /^(p:[0-9]+|n:.{1,40})$/.test(x); });
+      if(!yks.length) return "Données invalides.";
+      if(op.paid && !okDate(op.day)) return "Données invalides.";
+      yks.forEach(function(x){
+        if(op.paid){ c.xPaid[yk] = c.xPaid[yk] || {}; c.xPaid[yk][x] = op.day; }
+        else if(c.xPaid[yk]){ delete c.xPaid[yk][x]; if(x.indexOf("p:") === 0) delete c.xPaid[yk][x.slice(2)]; }
+      });
+      if(c.xPaid[yk] && !Object.keys(c.xPaid[yk]).length) delete c.xPaid[yk];
       return null;
     case "xAdd":
       // Partie ajoutée à la main (date, description, prix, joueurs qui ont joué)
       var xid = String(op.id || "");
       if(!/^[\w-]{1,40}$/.test(xid) || !okDate(op.date)) return "Données invalides.";
-      var xpl = (op.players || []).filter(function(n){ return okI(n); });
+      var xpl = (op.players || []).map(function(n){ return typeof n === "number" ? "p:" + n : String(n); }).filter(function(x){ return /^(p:[0-9]+|n:.{1,40})$/.test(x); });
       var xpr = op.price === null || op.price === "" || op.price === undefined ? null : Math.round(Number(op.price) * 100) / 100;
       if(xpr !== null && (!isFinite(xpr) || xpr < 0 || xpr > 1000)) return "Prix invalide.";
       c.xGames[xid] = {date: op.date, label: String(op.label || "").trim().slice(0,60), players: xpl};
@@ -978,6 +1062,8 @@ function applyOp(D, op, isAdmin, who){
       // Ce qui est déjà payé ou déjà joué garde l’ancien prix
       var old = (D.settings && D.settings.prices) || {}, o10 = typeof old.p10 === "number" ? old.p10 : 120, o20 = typeof old.p20 === "number" ? old.p20 : 240, osub = typeof old.sub === "number" ? old.sub : 15;
       D.players.forEach(function(pl){ if(pl.paid && pl.plan && (pl.price === null || pl.price === undefined)) pl.price = pl.plan === 10 ? o10 : o20; });
+      Object.keys(D.payN).forEach(function(n){ var pl = D.payN[n]; if(pl.paid && pl.plan && (pl.price === null || pl.price === undefined)) pl.price = pl.plan === 10 ? o10 : o20; });
+      LEAGUE_NAMES_.forEach(function(n){ if(!D.payN[n]) D.payN[n] = {plan:20, paid:true, paidDate:null, price:o20}; });
       var nw = new Date(), tdy = nw.getFullYear() + "-" + ("0" + (nw.getMonth() + 1)).slice(-2) + "-" + ("0" + nw.getDate()).slice(-2);
       Object.keys(c.subs).forEach(function(d){
         var eff = (c.changes[d] && c.changes[d].date) || d; if(eff > tdy) return;
@@ -1008,26 +1094,29 @@ function applyOp(D, op, isAdmin, who){
       c.confirmed[op.date] = !!op.val;
       return null;
     case "plan":
-      if(!okI(op.i) || [0,10,20].indexOf(op.plan) < 0) return "Données invalides.";
-      if(D.players[op.i].paid) return "Ce joueur a déjà payé. Annule le paiement avant de changer le forfait.";
-      D.players[op.i].plan = op.plan;
+      var pl0 = payRef(op);
+      if(!pl0 || [0,10,20].indexOf(op.plan) < 0) return "Données invalides.";
+      if(pl0.paid) return "Ce joueur a déjà payé. Annule le paiement avant de changer le forfait.";
+      pl0.plan = op.plan;
       return null;
     case "pay":
-      if(!okI(op.i) || !okDate(op.day)) return "Données invalides.";
-      if(!D.players[op.i].plan) return "Choisis d’abord un forfait.";
-      D.players[op.i].paid = true; D.players[op.i].paidDate = op.day;
+      var pl1 = payRef(op);
+      if(!pl1 || !okDate(op.day)) return "Données invalides.";
+      if(!pl1.plan) return "Choisis d’abord un forfait.";
+      pl1.paid = true; pl1.paidDate = op.day;
       return null;
     case "payEdit":
       // L’admin corrige le forfait, le prix et la date de paiement d’un joueur
-      if(!okI(op.i) || [0,10,20].indexOf(op.plan) < 0) return "Données invalides.";
+      var pl3 = payRef(op);
+      if(!pl3 || [0,10,20].indexOf(op.plan) < 0) return "Données invalides.";
       var pr = op.price === null || op.price === "" || op.price === undefined ? null : Math.round(Number(op.price) * 100) / 100;
       if(pr !== null && (!isFinite(pr) || pr < 0 || pr > 5000)) return "Prix invalide.";
       if(op.paid && !okDate(op.paidDate)) return "Date de paiement invalide.";
       if(op.paid && !op.plan) return "Choisis d’abord un forfait.";
-      D.players[op.i].plan = op.plan;
-      D.players[op.i].price = pr;
-      D.players[op.i].paid = !!op.paid;
-      D.players[op.i].paidDate = op.paid ? op.paidDate : null;
+      pl3.plan = op.plan;
+      pl3.price = pr;
+      pl3.paid = !!op.paid;
+      pl3.paidDate = op.paid ? op.paidDate : null;
       return null;
     case "subPay":
       // Remplaçant qui a joué : 15 $ par match, payé ou non
@@ -1037,13 +1126,15 @@ function applyOp(D, op, isAdmin, who){
       else if(c.subPaid[op.date]){ delete c.subPaid[op.date][spn]; if(!Object.keys(c.subPaid[op.date]).length) delete c.subPaid[op.date]; }
       return null;
     case "unpay":
-      if(!okI(op.i)) return "Données invalides.";
-      D.players[op.i].paid = false; D.players[op.i].paidDate = null;
+      var pl2 = payRef(op);
+      if(!pl2) return "Données invalides.";
+      pl2.paid = false; pl2.paidDate = null;
       return null;
     case "import":
       var src = op.data || {};
       if(!src.players || src.players.length !== NB_JOUEURS || !src.cal) return "Données invalides.";
       D.players = src.players.map(function(p){ return {plan:[10,20].indexOf(p.plan)>=0 ? p.plan : 0, paid:!!p.paid, paidDate:okDate(p.paidDate) ? p.paidDate : null, price:(typeof p.price === "number" && isFinite(p.price)) ? p.price : null}; });
+      D.payN = (src.payN && typeof src.payN === "object") ? src.payN : {};
       D.cal = {absent:src.cal.absent || {}, reasons:src.cal.reasons || {}, subs:src.cal.subs || {}, confirmed:src.cal.confirmed || {}, teams:src.cal.teams || {}, lineups:src.cal.lineups || {}, absentN:src.cal.absentN || {}, reasonsN:src.cal.reasonsN || {}, subPaid:src.cal.subPaid || {}, subPrice:src.cal.subPrice || {}, xPrice:src.cal.xPrice || {}, xPaid:src.cal.xPaid || {}, xGames:src.cal.xGames || {}};
       return null;
   }
@@ -1111,6 +1202,14 @@ const GAMES = [
 ];
 // 0 = match régulier, 1 = partie en option, 2 = extra match (hors forfait)
 const REG_TOTAL = GAMES.filter(g=>g[1]===0).length;
+const BASE_GAMES_N = GAMES.length;
+// Matchs ajoutés au calendrier par l’admin (extra ou option) : on les greffe à la liste des matchs
+function syncGames(){
+  GAMES.length = BASE_GAMES_N;
+  const ag = (D && D.cal && D.cal.addedGames) || {};
+  Object.keys(ag).sort().forEach(d => { if(!GAMES.some(g => g[0] === d)) GAMES.push([d, ag[d].type === 1 ? 1 : 2]); });
+}
+const isAddedGame = date => !!(((D && D.cal && D.cal.addedGames) || {})[date]);
 
 // Stockage local (réglages de cet appareil + copie des données)
 const K = {verified:"hockey-admin-verified", url:"hockey-sync-url", who:"hockey-who", code:"hockey-admin-code", cache:"hockey-cache", imported:"hockey-imported",
@@ -1164,7 +1263,7 @@ const absKeys = date => ALLK.filter(k => isAbsK(date, k));
 // Changements de date / heure / annulation faits par l'admin
 const chg = date => ((cal().changes || {})[date]) || {};
 const effD = date => chg(date).date || date;
-const effT = date => chg(date).time || "21:30";
+const effT = date => chg(date).time || ((((D && D.cal && D.cal.addedGames) || {})[date]) || {}).time || "21:30";
 const isCancelled = date => !!chg(date).cancelled;
 const isChanged = date => !!(chg(date).date || chg(date).time || chg(date).cancelled);
 const timeLbl = hm => { const [a,b] = hm.split(":"); return `${+a}\u00a0h\u00a0${b}`; };
@@ -1547,30 +1646,35 @@ function stats(i){
 }
 
 /* ---------- Affichage ---------- */
-// ---------- Modifier un paiement (admin) ----------
-let pendingPEdit = -1;
-function peditForm(i){
-  const p = D.players[i], plan = p.plan || 0;
+// ---------- Paiements des forfaits : les 22 joueurs (tableau compact) ----------
+// Clé de joueur : "p:0".."p:4" (joueurs d’origine) ou "n:Nom" (joueurs de la ligue)
+const PAY_DEFAULT = () => ({plan:20, paid:true, paidDate:null, price:null});
+function payOf(k){
+  if(k.startsWith("p:")) return D.players[+k.slice(2)] || {plan:0, paid:false, paidDate:null, price:null};
+  return (D.payN || {})[k.slice(2)] || PAY_DEFAULT();
+}
+function priceOfK(k){ const p = payOf(k); return (typeof p.price === "number" && isFinite(p.price)) ? p.price : (PRICES[p.plan] || 0); }
+let pendingPEdit = null, pendingUnpayK = null, pendingRemind = null, remindNote = {}, payOpen = new Set();
+let payFilter = "all", paySearch = "";
+function peditForm(k){
+  const p = payOf(k), plan = p.plan || 0;
   const price = (typeof p.price === "number") ? p.price : (PRICES[plan] || "");
-  return `<div class="pedit" data-i="${i}">
+  return `<div class="pedit" data-k="${esc(k)}">
     <div class="pe-row"><label>Forfait</label><select class="pe-plan">${[0,10,20].map(v => `<option value="${v}"${v === plan ? " selected" : ""}>${v ? v + " games" : "Aucun"}</option>`).join("")}</select></div>
     <div class="pe-row"><label>Prix</label><span class="pe-money"><input type="number" class="pe-price" min="0" max="5000" step="1" inputmode="decimal" value="${price}"> $</span><span class="pe-hint">Standard : 10 games ${money(PRICES[10])} · 20 games ${money(PRICES[20])}</span></div>
     <div class="pe-row"><label>Payé</label><label class="pe-chk"><input type="checkbox" class="pe-paid"${p.paid ? " checked" : ""}> Oui</label></div>
     <div class="pe-row pe-daterow"${p.paid ? "" : " hidden"}><label>Date de paiement</label><input type="date" class="pe-date" value="${p.paidDate || todayStr()}" max="${todayStr()}"></div>
     <p class="pe-err" aria-live="polite"></p>
-    <div class="cbtns"><button class="cbtn yes" data-i="${i}" data-act="pedit-save">Enregistrer</button><button class="cbtn" data-i="${i}" data-act="pedit-no">Annuler</button></div>
+    <div class="cbtns"><button class="cbtn yes" data-k="${esc(k)}" data-act="pedit-save">Enregistrer</button><button class="cbtn" data-k="${esc(k)}" data-act="pedit-no">Annuler</button></div>
   </div>`;
 }
-
-// ---------- Rappel de paiement (forfait) ----------
-let pendingRemind = -1, remindNote = {};
-const remindText = (name, plan) => `Salut ${name.split(" ")[0]}, petit rappel : ton paiement de ${money(playerPrice(PLAYERS.indexOf(name)))} pour ton forfait de ${plan} games est toujours en attente. Merci de le compléter dès que possible !`;
-function remindInfo(i, name){
+const remindText = k => { const p = payOf(k); return `Salut ${kFull(k).split(" ")[0]}, petit rappel : ton paiement de ${money(priceOfK(k))} pour ton forfait de ${p.plan} games est toujours en attente. Merci de le compléter dès que possible !`; };
+function remindInfo(k){
+  const name = kFull(k);
   let msgs = []; try{ msgs = msgData || []; }catch(e){}
   const last = msgs.filter(m => sameK(m.who, name) && /^Rappel de paiement/i.test(m.subject || "")).map(m => m.answerDate || m.date).sort().pop();
-  const p = D.players[i];
-  if(pendingRemind === i) return `<div class="confirm"><span>Envoyer ce rappel à ${esc(name)} ?<br><em class="rmtxt">« ${esc(remindText(name, p.plan))} »</em></span><div class="cbtns"><button class="cbtn yes" data-i="${i}" data-act="remind-yes">Oui, envoyer</button><button class="cbtn" data-i="${i}" data-act="remind-no">Annuler</button></div></div>`;
-  if(remindNote[i]) return `<div class="paydate rmnote">${esc(remindNote[i])}</div>`;
+  if(pendingRemind === k) return `<div class="confirm"><span>Envoyer ce rappel à ${esc(name)} ?<br><em class="rmtxt">« ${esc(remindText(k))} »</em></span><div class="cbtns"><button class="cbtn yes" data-k="${esc(k)}" data-act="remind-yes">Oui, envoyer</button><button class="cbtn" data-k="${esc(k)}" data-act="remind-no">Annuler</button></div></div>`;
+  if(remindNote[k]) return `<div class="paydate rmnote">${esc(remindNote[k])}</div>`;
   return last ? `<div class="paydate rmlast">Dernier rappel envoyé : ${esc(shortWhen(last))}</div>` : "";
 }
 let gPriceOpen = false;
@@ -1584,59 +1688,62 @@ function renderPay(){
     <p class="pe-hint" style="margin:0">Les nouveaux prix s’appliquent aux forfaits pas encore payés. Un joueur qui a déjà payé garde le montant payé.</p>
     <p class="pe-err" id="gpErr" aria-live="polite"></p>
     <div class="cbtns"><button class="cbtn yes" id="gpSave">Enregistrer</button><button class="cbtn" id="gpCancel">Annuler</button></div></div>` : "";
-  const list = document.getElementById("list");
-  list.innerHTML = "";
-  let inc = 0, due = 0, paidCount = 0;
-  ORDER.forEach(i => {
-    const p = D.players[i];
-    const name = PLAYERS[i];
-    const price = p.plan ? playerPrice(i) : 0;
-    if(p.plan){ if(p.paid){ inc += price; paidCount++; } else { due += price; } }
-    const el = document.createElement("article");
-    el.className = "player " + (p.plan ? (p.paid ? "paid" : "owing") : "");
-    let status;
-    if(!p.plan) status = '<span class="status none">Aucun forfait</span>';
-    else if(p.paid) status = `<span class="status ok">Payé ${money(price)}</span>`;
-    else status = `<span class="status no">Doit ${money(price)}</span>`;
-    const s = stats(i);
-    let gamesRow = "";
-    const paidRow = (p.plan && p.paid && p.paidDate) ? `<div class="paydate">Payé le ${dayMonth(toDate(p.paidDate))} ${toDate(p.paidDate).getFullYear()}</div>` : "";
-    if(p.plan){
-      const left = p.plan - s.played;
-      gamesRow = `<div class="games">Games joués : <strong>${s.played}/${p.plan}</strong>, ${left >= 0
-        ? `il en reste <strong class="${left<=2?'low':''}">${left}</strong>`
-        : `<strong class="low">${-left} de plus que son forfait</strong>`}. Absences : <strong>${s.absences}</strong></div>`;
-    }
-    const controls = admin ? `
-      <div class="row">
-        <div class="seg" role="group" aria-label="Forfait de ${name}">
-          <button data-i="${i}" data-plan="0" aria-pressed="${p.plan===0}" ${p.paid?'disabled':''}>Aucun</button>
-          <button data-i="${i}" data-plan="10" aria-pressed="${p.plan===10}" ${p.paid?'disabled':''}>10 games</button>
-          <button data-i="${i}" data-plan="20" aria-pressed="${p.plan===20}" ${p.paid?'disabled':''}>20 games</button>
-        </div>
-        <button class="paybtn" data-i="${i}" data-act="pay" aria-pressed="${!!p.paid}" ${p.plan?'':'disabled'}>${p.paid ? "✓ Payé" : "Marquer payé"}</button>
-        ${p.plan && !p.paid && name !== who() ? `<button class="remindbtn" data-i="${i}" data-act="remind">🔔 Rappel</button>` : ""}
-        <button class="peditbtn" data-i="${i}" data-act="pedit">✏️ Modifier</button>
-      </div>${pendingPEdit === i ? peditForm(i) : ""}${p.plan && !p.paid ? remindInfo(i, name) : ""}` : `<div class="planlbl">Forfait : <strong>${p.plan ? p.plan + " games" : "aucun"}</strong></div>`;
-    el.innerHTML = `
-      <div class="top">
-        <span class="name">${name}${who()===name ? '<span class="me">(moi)</span>' : ''}</span>
-        ${status}
-      </div>
-      ${controls}
-      ${paidRow}${admin && pendingUnpay===i ? `<div class="confirm"><span>Annuler le paiement de ${name} ?</span><div class="cbtns"><button class="cbtn yes" data-i="${i}" data-act="unpay-yes">Oui, annuler</button><button class="cbtn" data-i="${i}" data-act="unpay-no">Non</button></div></div>` : ""}${gamesRow}${bonusBlock(i)}`;
-    list.appendChild(el);
+  // Parties payées à la game : ce que chaque joueur doit encore (pour la colonne Solde)
+  const xOwe = xOwedByK();
+  const keys = ALLK.slice().sort((a, b) => kFull(a).localeCompare(kFull(b), "fr-CA"));
+  let inc = 0, due = 0, paidCount = 0, nOwe = 0, withPlan = 0;
+  const rows = keys.map(k => {
+    const p = payOf(k), price = p.plan ? priceOfK(k) : 0, owesPlan = p.plan && !p.paid;
+    if(p.plan){ withPlan++; if(p.paid){ inc += price; paidCount++; } else due += price; }
+    const solde = (owesPlan ? price : 0) + (xOwe[k] || 0);
+    if(solde > 0) nOwe++;
+    return {k, p, price, owesPlan, solde};
   });
+  // Filtres
+  const q = paySearch.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const shown = rows.filter(r => (payFilter === "all" || (payFilter === "owe" ? r.solde > 0 : r.solde === 0))
+    && (!q || kFull(r.k).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(q)))
+    .sort((a, b) => (b.solde > 0) - (a.solde > 0) || kFull(a.k).localeCompare(kFull(b.k), "fr-CA"));
+  const fb = document.getElementById("payFilters");
+  fb.innerHTML = `<div class="pfchips" role="group" aria-label="Filtrer les joueurs">
+      <button class="pfchip" data-pf="all" aria-pressed="${payFilter === "all"}">Tous <b>${rows.length}</b></button>
+      <button class="pfchip owe" data-pf="owe" aria-pressed="${payFilter === "owe"}">Non payé <b>${nOwe}</b></button>
+      <button class="pfchip" data-pf="ok" aria-pressed="${payFilter === "ok"}">Payé <b>${rows.length - nOwe}</b></button></div>
+    <input type="search" class="pfsearch" id="paySearch" placeholder="Chercher un joueur…" value="${esc(paySearch)}" aria-label="Chercher un joueur">`;
+  const list = document.getElementById("list");
+  list.innerHTML = `<div class="ptable" role="table" aria-label="Paiements des joueurs">
+    <div class="prow phead" role="row"><span role="columnheader">Joueur</span><span role="columnheader">Forfait</span><span role="columnheader">Statut</span><span role="columnheader">Joués</span><span role="columnheader">Solde</span><span role="columnheader" class="pact-h">${admin ? "Actions" : ""}</span></div>
+    ${shown.map(r => {
+      const {k, p, price} = r, name = kFull(k), open = payOpen.has(k), s = stats(k);
+      const status = !p.plan ? `<span class="status none">Aucun forfait</span>` : p.paid ? `<span class="status ok">Payé ${money(price)}</span>` : `<span class="status no">Doit ${money(price)}</span>`;
+      const left = p.plan ? p.plan - s.played : 0;
+      const games = p.plan ? `<b>${s.played}</b>/${p.plan}${left <= 2 && left >= 0 ? ` <span class="low">(${left} restant${left > 1 ? "s" : ""})</span>` : left < 0 ? ` <span class="low">(+${-left})</span>` : ""}` : `${s.played}`;
+      const acts = admin ? `<span class="pacts">
+          ${p.plan ? `<button class="paybtn sm" data-k="${esc(k)}" data-act="pay" aria-pressed="${!!p.paid}">${p.paid ? "✓ Payé" : "Marquer payé"}</button>` : ""}
+          ${r.owesPlan && name !== who() ? `<button class="remindbtn sm" data-k="${esc(k)}" data-act="remind" aria-label="Rappel à ${esc(name)}">🔔</button>` : ""}
+          <button class="peditbtn sm" data-k="${esc(k)}" data-act="pedit" aria-label="Modifier le paiement de ${esc(name)}">✏️</button></span>` : "";
+      const details = open ? `<div class="pdetail">${p.paid ? `<div class="paydate">${p.paidDate ? `Payé le ${dayMonth(toDate(p.paidDate))} ${toDate(p.paidDate).getFullYear()}` : "Payé (date non inscrite)"}</div>` : ""}
+          <div class="games">Absences : <strong>${s.absences}</strong>${xOwe[k] ? ` · Parties à la game : <strong class="low">${money(xOwe[k])}</strong> à payer` : ""}</div>${bonusBlock(k)}</div>` : "";
+      return `<div class="prowwrap ${r.solde > 0 ? "owing" : "paid"}"><div class="prow" role="row">
+          <span class="pname" role="cell"><button class="pnamebtn" data-k="${esc(k)}" data-act="open" aria-expanded="${open}">${esc(name)}${who() === name ? ' <span class="me">(moi)</span>' : ""}<span class="chev" aria-hidden="true">${open ? "▾" : "▸"}</span></button></span>
+          <span role="cell" class="pplan" data-l="Forfait">${p.plan ? p.plan + " games" : "—"}</span>
+          <span role="cell" class="pstat" data-l="Statut">${status}</span>
+          <span role="cell" class="pgames" data-l="Joués">${games}</span>
+          <span role="cell" class="psolde ${r.solde > 0 ? "due" : ""}" data-l="Solde">${r.solde > 0 ? money(r.solde) : "0 $"}</span>
+          <span role="cell" class="pact">${acts}</span></div>
+        ${details}${admin && pendingPEdit === k ? peditForm(k) : ""}${admin && pendingUnpayK === k ? `<div class="confirm"><span>Annuler le paiement de ${esc(name)} ?</span><div class="cbtns"><button class="cbtn yes" data-k="${esc(k)}" data-act="unpay-yes">Oui, annuler</button><button class="cbtn" data-k="${esc(k)}" data-act="unpay-no">Non</button></div></div>` : ""}${admin && r.owesPlan ? remindInfo(k) : ""}</div>`;
+    }).join("") || `<p class="hint" style="padding:10px 12px;margin:0">Aucun joueur ne correspond.</p>`}</div>`;
   document.getElementById("sIn").textContent = money(inc);
   document.getElementById("sDue").textContent = money(due);
-  document.getElementById("sPaid").textContent = `${paidCount}/${PLAYERS.length}`;
+  document.getElementById("sPaid").textContent = `${paidCount}/${withPlan || rows.length}`;
   const subOwing = renderSubPay() + renderXPay();
-  const owing = admin ? PLAYERS.filter((x, i) => { const pp = D.players[i] || {}; return pp.plan && !pp.paid; }).length + subOwing : 0;
+  const owing = admin ? rows.filter(r => r.owesPlan).length + subOwing : 0;
   setBadge("t-paiements", owing, owing > 1 ? "paiements en attente" : "paiement en attente");
 }
 
 // ---------- Parties payées à la game (extra, option, ajoutées à la main) ----------
-let xAddOpen = false, xEditId = null, xPriceEdit = null, pendingXUnpay = null;
+let xAddOpen = false, xEditId = null, xPriceEdit = null, pendingXUnpay = null, xOpen = new Set();
+const normK = x => typeof x === "number" ? "p:" + x : String(x);
 function xGameList(){
   const c = cal(), t = todayStr(), out = [];
   let ke = 0, ko = 0;
@@ -1645,76 +1752,91 @@ function xGameList(){
     const label = type === 2 ? `Extra game ${++ke}` : `Partie en option ${++ko}`;
     const d = effD(date), cancelled = isCancelled(date), unconfirmed = type === 1 && !c.confirmed[date];
     const played = d <= t && !cancelled && !unconfirmed;
-    const players = PLAYERS.map((n, i) => i).filter(i => !isAbsK(date, toK(i)));
-    out.push({key: date, d, label, type, manual:false, cancelled, unconfirmed, played, upcoming: d > t, players});
+    const roster = ALLK.slice();   // les 22 joueurs, y compris pour les parties d’avant leur arrivée dans l’application
+    const players = roster.filter(k => !isAbsK(date, k));
+    out.push({key: date, d, label, type, manual:false, cancelled, unconfirmed, played, upcoming: d > t, players, absent: roster.filter(k => !players.includes(k))});
   });
   Object.keys(c.xGames || {}).forEach(id => {
     const g = c.xGames[id];
-    out.push({key: "m:" + id, id, d: g.date, label: g.label || "Partie ajoutée", type: 3, manual:true, cancelled:false, unconfirmed:false, played: g.date <= t, upcoming: g.date > t, players: (g.players || []).slice()});
+    out.push({key: "m:" + id, id, d: g.date, label: g.label || "Partie ajoutée", type: 3, manual:true, cancelled:false, unconfirmed:false, played: g.date <= t, upcoming: g.date > t, players: (g.players || []).map(normK), absent: []});
   });
   return out.sort((a, b) => b.d.localeCompare(a.d));
 }
+// Payé ? (accepte l’ancien format où la clé était le numéro du joueur)
+function xPaidOn(key, k){ const m = (cal().xPaid || {})[key] || {}; return m[k] || (k.startsWith("p:") ? m[k.slice(2)] : undefined); }
+function xOwedByK(){
+  const prices = cal().xPrice || {}, owe = {};
+  xGameList().forEach(g => {
+    const pr = prices[g.key]; if(!g.played || typeof pr !== "number" || pr <= 0) return;
+    g.players.forEach(k => { if(!xPaidOn(g.key, k)) owe[k] = (owe[k] || 0) + pr; });
+  });
+  return owe;
+}
 function xForm(g){
-  const sel = g ? g.players : PLAYERS.map((n, i) => i);
+  const sel = g ? g.players : ALLK.slice();
   const pr = g ? ((cal().xPrice || {})[g.key]) : "";
+  const keys = ALLK.slice().sort((a, b) => kFull(a).localeCompare(kFull(b), "fr-CA"));
   return `<div class="pedit xform" data-xid="${g ? esc(g.id) : ""}">
     <div class="pe-row"><label>Date</label><input type="date" class="xf-date" value="${g ? g.d : todayStr()}"></div>
     <div class="pe-row"><label>Description</label><input type="text" class="xf-label" maxlength="60" placeholder="ex. Glace supplémentaire" value="${g ? esc(g.label) : ""}"></div>
     <div class="pe-row"><label>Prix par joueur</label><span class="pe-money"><input type="number" class="pe-price xf-price" min="0" max="1000" step="1" inputmode="decimal" value="${pr === undefined || pr === null ? "" : pr}"> $</span><span class="pe-hint">Vide = à déterminer</span></div>
-    <div class="pe-row"><label>Ont joué</label><span class="xf-pl">${PLAYERS.map((n, i) => `<label class="pe-chk"><input type="checkbox" class="xf-p" value="${i}"${sel.includes(i) ? " checked" : ""}> ${esc(n)}</label>`).join("")}</span></div>
+    <div class="pe-row xf-plrow"><label>Ont joué</label><span class="xf-all"><button type="button" class="linkbtn" data-x="all-on">Tous</button><button type="button" class="linkbtn" data-x="all-off">Aucun</button></span></div>
+    <div class="xf-pl">${keys.map(k => `<label class="pe-chk"><input type="checkbox" class="xf-p" value="${esc(k)}"${sel.includes(k) ? " checked" : ""}> ${esc(kFull(k))}</label>`).join("")}</div>
     <p class="pe-err" aria-live="polite"></p>
     <div class="cbtns"><button class="cbtn yes" data-x="save">${g ? "Enregistrer" : "Ajouter la partie"}</button><button class="cbtn" data-x="cancel">Annuler</button></div></div>`;
 }
 function renderXPay(){
   const box = document.getElementById("xPay"); if(!box) return 0;
-  const c = cal(), admin = isAdmin(), prices = c.xPrice || {}, paid = c.xPaid || {};
+  const c = cal(), admin = isAdmin(), prices = c.xPrice || {};
   const list = xGameList();
   let inc = 0, due = 0, nDue = 0, tbd = 0;
-  const perP = {};
   list.forEach(g => {
     if(!g.played) return;
     const pr = prices[g.key];
     if(typeof pr !== "number"){ if(g.players.length) tbd++; return; }
-    g.players.forEach(i => { if((paid[g.key] || {})[i]) inc += pr; else if(pr > 0){ due += pr; nDue++; perP[i] = (perP[i] || 0) + pr; } });
+    g.players.forEach(k => { if(xPaidOn(g.key, k)) inc += pr; else if(pr > 0){ due += pr; nDue++; } });
   });
-  const owers = Object.keys(perP).map(Number).sort((a, b) => perP[b] - perP[a]);
   const card = g => {
-    const pr = prices[g.key], hasPr = typeof pr === "number";
+    const pr = prices[g.key], hasPr = typeof pr === "number", open = xOpen.has(g.key);
     const status = g.cancelled ? `<span class="status none">Annulée</span>` : g.unconfirmed ? `<span class="status none">Pas confirmée</span>`
       : g.upcoming ? (g.type === 1 ? `<span class="status ok">✓ Confirmée</span>` : `<span class="status none">À venir</span>`) : "";
     const priceLine = xPriceEdit === g.key && admin
       ? `<div class="pedit xprice" data-key="${esc(g.key)}"><div class="pe-row"><label>Prix par joueur</label><span class="pe-money"><input type="number" class="pe-price xp-in" min="0" max="1000" step="1" inputmode="decimal" value="${hasPr ? pr : ""}"> $</span></div><p class="pe-err" aria-live="polite"></p><div class="cbtns"><button class="cbtn yes" data-x="psave" data-key="${esc(g.key)}">Enregistrer</button><button class="cbtn" data-x="pno">Annuler</button></div></div>`
       : `<div class="xpl">Prix par joueur : <b class="${hasPr ? "" : "tbd"}">${hasPr ? money(pr) : "à déterminer"}</b>${admin ? ` <button class="linkbtn" data-x="pedit" data-key="${esc(g.key)}">${hasPr ? "Modifier" : "Entrer le prix"}</button>` : ""}</div>`;
-    const rows = !g.played ? "" : !g.players.length ? `<p class="hint" style="margin:4px 0 0">Aucun joueur du groupe n’a joué.</p>` : g.players.map(i => {
-      const pd = (paid[g.key] || {})[i], name = PLAYERS[i], key = g.key + "|" + i;
+    const paidK = g.players.filter(k => xPaidOn(g.key, k)), owK = hasPr && pr > 0 ? g.players.filter(k => !xPaidOn(g.key, k)) : [];
+    const summary = g.played && g.players.length ? `<button class="xsum" data-x="open" data-key="${esc(g.key)}" aria-expanded="${open}"><span>${g.players.length} joueur${g.players.length > 1 ? "s" : ""}${hasPr && pr > 0 ? ` · <span class="okc">${paidK.length} payé${paidK.length > 1 ? "s" : ""}</span> · <span class="noc">${owK.length} non payé${owK.length > 1 ? "s" : ""}</span>` : ""}</span><span class="chev">${open ? "▾ Masquer" : "▸ Voir les joueurs"}</span></button>` : "";
+    const rows = !g.played || !open ? "" : `${admin && owK.length > 1 ? `<div class="xall"><button class="linkbtn" data-x="payall" data-key="${esc(g.key)}">✓ Tout marquer payé (${owK.length})</button></div>` : ""}` + g.players.slice().sort((a, b) => kFull(a).localeCompare(kFull(b), "fr-CA")).map(k => {
+      const pd = xPaidOn(g.key, k), name = kFull(k), key = g.key + "|" + k;
       const btn = !hasPr ? `<span class="status none">Prix à venir</span>` : pr === 0 ? `<span class="status none">Gratuit</span>`
         : !admin ? (pd ? `<span class="status ok">Payé</span>` : `<span class="status no">Doit ${money(pr)}</span>`)
-        : pd ? `<button class="paybtn" data-x="unpay" data-key="${esc(g.key)}" data-i="${i}" aria-pressed="true">✓ Payé</button>`
-             : `<button class="paybtn" data-x="pay" data-key="${esc(g.key)}" data-i="${i}" aria-pressed="false">Marquer payé</button>`;
+        : pd ? `<button class="paybtn sm" data-x="unpay" data-key="${esc(g.key)}" data-k="${esc(k)}" aria-pressed="true">✓ Payé</button>`
+             : `<button class="paybtn sm" data-x="pay" data-key="${esc(g.key)}" data-k="${esc(k)}" aria-pressed="false">Marquer payé</button>`;
       return `<div class="sprow ${pd || !hasPr || pr === 0 ? "paid" : "owing"}"><div class="spn"><b>${esc(name)}</b><span>${pd ? `payé le ${esc(dayMonth(toDate(pd)))}` : hasPr && pr > 0 ? `doit ${money(pr)}` : ""}</span></div>${btn}
-        ${pendingXUnpay === key ? `<div class="confirm" style="flex-basis:100%"><span>Annuler le paiement de ${esc(name)} ?</span><div class="cbtns"><button class="cbtn yes" data-x="unpay-yes" data-key="${esc(g.key)}" data-i="${i}">Oui, annuler</button><button class="cbtn" data-x="unpay-no">Non</button></div></div>` : ""}</div>`;
-    }).join("");
-    const absent = g.played && !g.manual ? PLAYERS.map((n, i) => i).filter(i => !g.players.includes(i)) : [];
+        ${pendingXUnpay === key ? `<div class="confirm" style="flex-basis:100%"><span>Annuler le paiement de ${esc(name)} ?</span><div class="cbtns"><button class="cbtn yes" data-x="unpay-yes" data-key="${esc(g.key)}" data-k="${esc(k)}">Oui, annuler</button><button class="cbtn" data-x="unpay-no">Non</button></div></div>` : ""}</div>`;
+    }).join("") + (g.absent.length ? `<div class="spup">Absent${g.absent.length > 1 ? "s" : ""} (rien à payer) : ${g.absent.map(k => esc(kFull(k))).join(", ")}</div>` : "");
     return `<div class="spgame"><div class="xhead"><div class="spd">${fmtDate(g.d)} ${g.d.slice(0,4)} · ${esc(g.label)}</div>${status}${g.manual && admin ? `<span class="xtools"><button class="linkbtn" data-x="edit" data-id="${esc(g.id)}">Modifier</button><button class="linkbtn danger" data-x="del" data-id="${esc(g.id)}">Supprimer</button></span>` : ""}</div>
       ${g.manual && xEditId === g.id && admin ? xForm(g) : priceLine}
       ${xEditId === "del:" + g.id ? `<div class="confirm"><span>Supprimer « ${esc(g.label)} » et ses paiements ?</span><div class="cbtns"><button class="cbtn yes" data-x="del-yes" data-id="${esc(g.id)}">Oui, supprimer</button><button class="cbtn" data-x="cancel">Non</button></div></div>` : ""}
-      ${rows}${absent.length ? `<div class="spup">Absent${absent.length > 1 ? "s" : ""} (rien à payer) : ${absent.map(i => esc(PLAYERS[i])).join(", ")}</div>` : ""}</div>`;
+      ${summary}${rows}</div>`;
   };
-  box.innerHTML = `<div class="payhead"><h2 class="bkh">Parties payées à la game <span class="bksub">· extra, option et parties ajoutées</span></h2>${admin ? `<button class="peditbtn gpbtn" data-x="add" aria-expanded="${xAddOpen}">＋ Ajouter une partie</button>` : ""}</div>
+  box.innerHTML = `<div class="payhead"><h2 class="bkh">Parties payées à la game <span class="bksub">· extra, option, ajoutées</span></h2>${admin ? `<button class="peditbtn gpbtn" data-x="add" aria-expanded="${xAddOpen}">＋ Ajouter une partie</button>` : ""}</div>
     ${admin && xAddOpen ? xForm(null) : ""}
     <div class="score spscore"><div class="in"><b>${money(inc)}</b><span>Encaissé</span></div><div class="due"><b>${money(due)}</b><span>À recevoir</span></div><div><b>${tbd}</b><span>Partie${tbd > 1 ? "s" : ""} sans prix</span></div></div>
-    ${owers.length ? `<div class="spowe"><b>Qui doit quoi :</b> ${owers.map(i => `${esc(PLAYERS[i])} <span>${money(perP[i])}</span>`).join(" · ")}</div>` : ""}
     ${(() => {
       const done = list.filter(g => !g.upcoming), next = list.filter(g => g.upcoming).reverse();
       if(!list.length) return `<p class="hint">Aucune partie extra ou en option.</p>`;
-      return (done.length ? `<div class="xgrid">${done.map(card).join("")}</div>` : `<p class="hint">Aucune partie payée à la game n’a encore été jouée.</p>`)
-        + (next.length ? `<h3 class="xsub">À venir</h3><div class="xgrid">${next.map(card).join("")}</div>` : "");
+      return (done.length ? done.map(card).join("") : `<p class="hint">Aucune partie payée à la game n’a encore été jouée.</p>`)
+        + (next.length ? `<h3 class="xsub">À venir</h3>${next.map(card).join("")}` : "");
     })()}`;
   return admin ? nDue + tbd : 0;
 }
 document.getElementById("xPay").addEventListener("click", e => {
-  const b = e.target.closest("[data-x]"); if(!b || !isAdmin()) return;
-  const a = b.dataset.x, key = b.dataset.key, i = +b.dataset.i;
+  const b = e.target.closest("[data-x]"); if(!b) return;
+  const a = b.dataset.x, key = b.dataset.key, k = b.dataset.k;
+  if(a === "open"){ xOpen.has(key) ? xOpen.delete(key) : xOpen.add(key); renderPay(); return; }
+  if(!isAdmin()) return;
+  const gdate = key ? (key.startsWith("m:") ? (cal().xGames[key.slice(2)] || {}).date || todayStr() : key) : null;
+  if(a === "all-on" || a === "all-off"){ b.closest(".xform").querySelectorAll(".xf-p").forEach(x => x.checked = a === "all-on"); return; }
   if(a === "add"){ xAddOpen = !xAddOpen; xEditId = null; render(); return; }
   if(a === "cancel"){ xAddOpen = false; xEditId = null; render(); return; }
   if(a === "edit"){ xEditId = xEditId === b.dataset.id ? null : b.dataset.id; xAddOpen = false; render(); return; }
@@ -1724,7 +1846,7 @@ document.getElementById("xPay").addEventListener("click", e => {
     const f = b.closest(".xform"), err = f.querySelector(".pe-err");
     const date = f.querySelector(".xf-date").value, label = f.querySelector(".xf-label").value.trim();
     const raw = f.querySelector(".xf-price").value.trim(), price = raw === "" ? null : Number(raw);
-    const players = [...f.querySelectorAll(".xf-p:checked")].map(x => +x.value);
+    const players = [...f.querySelectorAll(".xf-p:checked")].map(x => x.value);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ err.textContent = "Choisis la date de la partie."; return; }
     if(price !== null && (!isFinite(price) || price < 0)){ err.textContent = "Entre un prix valide."; return; }
     const id = f.dataset.xid || ("x" + Date.now().toString(36));
@@ -1738,12 +1860,18 @@ document.getElementById("xPay").addEventListener("click", e => {
     const f = b.closest(".xprice"), raw = f.querySelector(".xp-in").value.trim(), price = raw === "" ? null : Number(raw);
     if(price !== null && (!isFinite(price) || price < 0)){ f.querySelector(".pe-err").textContent = "Entre un prix valide."; return; }
     xPriceEdit = null;
-    send({type:"xPrice", key, price}, `Prix de la partie du ${fmtDate(key.startsWith("m:") ? (cal().xGames[key.slice(2)] || {}).date || todayStr() : key)} : ${price === null ? "à déterminer" : money(price) + " par joueur"}`);
+    send({type:"xPrice", key, price}, `Prix de la partie du ${fmtDate(gdate)} : ${price === null ? "à déterminer" : money(price) + " par joueur"}`);
     return;
   }
-  if(a === "pay"){ pendingXUnpay = null; send({type:"xPay", key, i, paid:true, day: todayStr()}, `${PLAYERS[i]} a payé ${money(cal().xPrice[key])} (partie du ${fmtDate(key.startsWith("m:") ? (cal().xGames[key.slice(2)] || {}).date || todayStr() : key)})`); return; }
-  if(a === "unpay"){ pendingXUnpay = key + "|" + i; render(); return; }
-  if(a === "unpay-yes"){ pendingXUnpay = null; send({type:"xPay", key, i, paid:false}, `Paiement de ${PLAYERS[i]} annulé (partie à la game)`); return; }
+  if(a === "payall"){
+    const g = xGameList().find(x => x.key === key); if(!g) return;
+    const ks = g.players.filter(x => !xPaidOn(key, x)); if(!ks.length) return;
+    send({type:"xPay", key, ks, paid:true, day: todayStr()}, `${ks.length} joueurs marqués payés (partie du ${fmtDate(gdate)})`);
+    return;
+  }
+  if(a === "pay"){ pendingXUnpay = null; send({type:"xPay", key, k, paid:true, day: todayStr()}, `${kFull(k)} a payé ${money(cal().xPrice[key])} (partie du ${fmtDate(gdate)})`); return; }
+  if(a === "unpay"){ pendingXUnpay = key + "|" + k; render(); return; }
+  if(a === "unpay-yes"){ pendingXUnpay = null; send({type:"xPay", key, k, paid:false}, `Paiement de ${kFull(k)} annulé (partie du ${fmtDate(gdate)})`); return; }
   if(a === "unpay-no"){ pendingXUnpay = null; render(); return; }
 });
 
@@ -1806,7 +1934,39 @@ document.getElementById("subPay").addEventListener("click", e => {
   else if(a === "unpay-no"){ pendingSubUnpay = null; render(); }
 });
 
+let gAddOpen = false, pendingGDel = null;
+function renderGameAdd(){
+  const box = document.getElementById("gameAdd"); if(!box) return;
+  ["gAddNav","gAddNavSm"].forEach(id => { const b = document.getElementById(id); b.hidden = !isAdmin(); b.setAttribute("aria-expanded", String(gAddOpen)); });
+  if(!isAdmin()){ box.innerHTML = ""; return; }
+  box.innerHTML = `${gAddOpen ? `<h3 class="gaddh">Ajouter un match</h3>`  : ""}${gAddOpen ? `<div class="pedit gaddf">
+      <div class="pe-row"><label>Date</label><input type="date" id="gaDate" min="${todayStr().slice(0,4)}-01-01"></div>
+      <div class="pe-row"><label>Heure</label><input type="time" id="gaTime" value="21:30"></div>
+      <div class="pe-row"><label>Type</label><select id="gaType"><option value="2">Extra match (payé à la game)</option><option value="1">Partie en option (à confirmer, payée à la game)</option></select></div>
+      <p class="pe-hint" style="margin:0">Le match apparaîtra dans le calendrier (présences, remplaçants, alignements) et dans Paiements &gt; Parties payées à la game.</p>
+      <p class="pe-err" id="gaErr" aria-live="polite"></p>
+      <div class="cbtns"><button class="cbtn yes" id="gaSave">Ajouter le match</button><button class="cbtn" id="gaCancel">Annuler</button></div></div>` : ""}`;
+}
+["gAddNav","gAddNavSm"].forEach(id => document.getElementById(id).addEventListener("click", () => {
+  if(!isAdmin()) return;
+  gAddOpen = !gAddOpen;
+  showTab("calendrier"); render();
+  if(gAddOpen){ const box = document.getElementById("gameAdd"); box.scrollIntoView({behavior:"smooth", block:"center"}); setTimeout(() => { const d = document.getElementById("gaDate"); if(d) d.focus({preventScroll:true}); }, 300); }
+}));
+document.getElementById("gameAdd").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b || !isAdmin()) return;
+  if(b.id === "gaCancel"){ gAddOpen = false; render(); return; }
+  if(b.id === "gaSave"){
+    const date = document.getElementById("gaDate").value, time = document.getElementById("gaTime").value || "21:30", gtype = +document.getElementById("gaType").value;
+    const err = document.getElementById("gaErr");
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ err.textContent = "Choisis la date du match."; return; }
+    if(GAMES.some(g => g[0] === date || effD(g[0]) === date)){ err.textContent = "Il y a déjà un match à cette date."; return; }
+    gAddOpen = false;
+    send({type:"gameAdd", date, time, gtype}, `Match ajouté au calendrier : ${gtype === 1 ? "partie en option" : "extra match"} le ${fmtDate(date)}, ${timeLbl(time)}`);
+  }
+});
 function renderCal(){
+  renderGameAdd();
   const admin = isAdmin();
   const c = cal();
   const t = todayStr();
@@ -1860,7 +2020,9 @@ function renderCal(){
         <label>Date <input type="date" class="ge-d" value="${effD(date)}"></label>
         <label>Heure <input type="time" class="ge-t" value="${effT(date)}"></label>
         <label class="ge-cx"><input type="checkbox" class="ge-c" ${isCancelled(date) ? "checked" : ""}> Match annulé</label>
-        <div class="cbtns"><button class="cbtn yes" data-act="gsave" data-date="${date}">Enregistrer</button>${isChanged(date) ? `<button class="cbtn" data-act="greset" data-date="${date}">Rétablir l’original</button>` : ""}<button class="cbtn" data-act="gcancel" data-date="${date}">Annuler</button></div></div>` : "";
+        <div class="cbtns"><button class="cbtn yes" data-act="gsave" data-date="${date}">Enregistrer</button>${isChanged(date) ? `<button class="cbtn" data-act="greset" data-date="${date}">Rétablir l’original</button>` : ""}<button class="cbtn" data-act="gcancel" data-date="${date}">Annuler</button></div>${isAddedGame(date) ? (pendingGDel === date
+          ? `<div class="confirm" style="margin-top:8px"><span>Supprimer ce match ajouté ? Ses présences, remplaçants, alignements et paiements seront effacés.</span><div class="cbtns"><button class="cbtn yes" data-act="gdel-yes" data-date="${date}">Oui, supprimer</button><button class="cbtn" data-act="gdel-no" data-date="${date}">Non</button></div></div>`
+          : `<button class="linkbtn danger" style="margin-top:8px" data-act="gdel" data-date="${date}">Supprimer ce match</button>`) : ""}</div>` : "";
     const optRow = opt===1 ? `<div class="optrow"><span>Partie en option</span>${admin
       ? `<button class="optbtn" data-date="${date}" data-act="confirm" aria-pressed="${!!c.confirmed[date]}">${c.confirmed[date] ? "✓ Confirmée" : "Confirmer"}</button>`
       : `<span class="optstate">${c.confirmed[date] ? "✓ Confirmée" : "Pas encore confirmée"}</span>`}</div>` : "";
@@ -1967,7 +2129,7 @@ function renderFoot(force){
 }
 
 function render(){
-  try { syncPrices(); renderPay(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); document.getElementById("contactWrap").hidden = isAdmin(); document.getElementById("changeWho").hidden = !adminCode(); document.getElementById("contactTopW").hidden = isAdmin(); pingSeen(); pollMsgs(); renderInstall(); }
+  try { syncGames(); syncPrices(); renderPay(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); document.getElementById("contactWrap").hidden = isAdmin(); document.getElementById("changeWho").hidden = !adminCode(); document.getElementById("contactTopW").hidden = isAdmin(); pingSeen(); pollMsgs(); renderInstall(); }
   catch(err){ showErr(err); }
 }
 let flash = null;
@@ -2057,27 +2219,34 @@ document.getElementById("list").addEventListener("change", e => {
   if(e.target.classList.contains("pe-paid")) f.querySelector(".pe-daterow").hidden = !e.target.checked;
   if(e.target.classList.contains("pe-plan")){ const v = +e.target.value; f.querySelector(".pe-price").value = PRICES[v] || ""; }
 });
+document.getElementById("payFilters").addEventListener("click", e => {
+  const b = e.target.closest("[data-pf]"); if(!b) return;
+  payFilter = b.dataset.pf; render();
+});
+document.getElementById("payFilters").addEventListener("input", e => {
+  if(e.target.id !== "paySearch") return;
+  paySearch = e.target.value; const pos = e.target.selectionStart;
+  renderPay();
+  const inp = document.getElementById("paySearch"); if(inp){ inp.focus(); try{ inp.setSelectionRange(pos, pos); }catch(err){} }
+});
 document.getElementById("list").addEventListener("click", e => {
-  if(!isAdmin()) return;
   const b = e.target.closest("button"); if(!b) return;
-  const i = +b.dataset.i, p = D.players[i], name = PLAYERS[i];
-  if(b.dataset.plan !== undefined){
-    if(p.paid) return;
-    const plan = +b.dataset.plan;
-    if(plan === p.plan) return;
-    send({type:"plan", i, plan}, `Forfait de ${name} : ${plan ? plan + " games" : "aucun"}`);
-  } else if(b.dataset.act === "pay"){
-    if(p.paid){ pendingUnpay = i; render(); }
-    else { pendingUnpay = -1; send({type:"pay", i, day: todayStr()}, `${name} a payé ${money(playerPrice(i))} (${p.plan} games)`); }
-  } else if(b.dataset.act === "unpay-yes"){
-    pendingUnpay = -1; send({type:"unpay", i}, `Paiement de ${name} annulé`);
-  } else if(b.dataset.act === "unpay-no"){
-    pendingUnpay = -1; render();
-  } else if(b.dataset.act === "pedit"){
-    pendingPEdit = pendingPEdit === i ? -1 : i; pendingUnpay = -1; pendingRemind = -1; render();
-  } else if(b.dataset.act === "pedit-no"){
-    pendingPEdit = -1; render();
-  } else if(b.dataset.act === "pedit-save"){
+  const k = b.dataset.k, act = b.dataset.act; if(!k) return;
+  if(act === "open"){ payOpen.has(k) ? payOpen.delete(k) : payOpen.add(k); renderPay(); return; }
+  if(!isAdmin()) return;
+  const p = payOf(k), name = kFull(k);
+  if(act === "pay"){
+    if(p.paid){ pendingUnpayK = k; render(); }
+    else { pendingUnpayK = null; send({type:"pay", k, day: todayStr()}, `${name} a payé ${money(priceOfK(k))} (${p.plan} games)`); }
+  } else if(act === "unpay-yes"){
+    pendingUnpayK = null; send({type:"unpay", k}, `Paiement de ${name} annulé`);
+  } else if(act === "unpay-no"){
+    pendingUnpayK = null; render();
+  } else if(act === "pedit"){
+    pendingPEdit = pendingPEdit === k ? null : k; pendingUnpayK = null; pendingRemind = null; render();
+  } else if(act === "pedit-no"){
+    pendingPEdit = null; render();
+  } else if(act === "pedit-save"){
     const f = b.closest(".pedit"), err = f.querySelector(".pe-err");
     const plan = +f.querySelector(".pe-plan").value, priceRaw = f.querySelector(".pe-price").value.trim();
     const paid = f.querySelector(".pe-paid").checked, paidDate = f.querySelector(".pe-date").value;
@@ -2085,20 +2254,19 @@ document.getElementById("list").addEventListener("click", e => {
     if(price !== null && (!isFinite(price) || price < 0)){ err.textContent = "Entre un prix valide."; return; }
     if(paid && !plan){ err.textContent = "Choisis un forfait avant de marquer payé."; return; }
     if(paid && !/^\d{4}-\d{2}-\d{2}$/.test(paidDate)){ err.textContent = "Choisis la date de paiement."; return; }
-    // prix identique au standard : on n’enregistre pas de prix particulier
     const priceOut = price !== null && price === PRICES[plan] ? null : price;
-    pendingPEdit = -1;
-    send({type:"payEdit", i, plan, price: priceOut, paid, paidDate: paid ? paidDate : null},
+    pendingPEdit = null;
+    send({type:"payEdit", k, plan, price: priceOut, paid, paidDate: paid ? paidDate : null},
       `Paiement de ${name} modifié : ${plan ? plan + " games" : "aucun forfait"}${plan ? ", " + money(priceOut === null ? (PRICES[plan] || 0) : priceOut) : ""}${paid ? ", payé le " + dayMonth(toDate(paidDate)) : ", non payé"}`);
-  } else if(b.dataset.act === "remind"){
-    pendingRemind = i; delete remindNote[i]; render();
-  } else if(b.dataset.act === "remind-no"){
-    pendingRemind = -1; render();
-  } else if(b.dataset.act === "remind-yes"){
-    pendingRemind = -1; remindNote[i] = "Envoi du rappel…"; render();
-    annPost({action:"adminMsg", to: name, subject: "Rappel de paiement", message: remindText(name, p.plan)})
-      .then(j => { remindNote[i] = j.ok ? `✓ Rappel envoyé à ${name}. Il le verra en jaune en haut de sa page.` : (j.error || "Envoi impossible."); if(j.ok && j.messages){ msgData = j.messages; } render(); })
-      .catch(() => { remindNote[i] = "Envoi impossible. Vérifie ta connexion."; render(); });
+  } else if(act === "remind"){
+    pendingRemind = k; delete remindNote[k]; render();
+  } else if(act === "remind-no"){
+    pendingRemind = null; render();
+  } else if(act === "remind-yes"){
+    pendingRemind = null; remindNote[k] = "Envoi du rappel…"; render();
+    annPost({action:"adminMsg", to: name, subject: "Rappel de paiement", message: remindText(k)})
+      .then(j => { remindNote[k] = j.ok ? `✓ Rappel envoyé à ${name}. Il le verra en jaune en haut de sa page.` : (j.error || "Envoi impossible."); if(j.ok && j.messages){ msgData = j.messages; } render(); })
+      .catch(() => { remindNote[k] = "Envoi impossible. Vérifie ta connexion."; render(); });
   }
 });
 
@@ -2117,7 +2285,10 @@ function calClick(e){
   }
   const date = b.dataset.date;
   const c = cal();
-  if(b.dataset.act === "gedit"){ pendingEdit = pendingEdit === date ? null : date; render(); return; }
+  if(b.dataset.act === "gedit"){ pendingEdit = pendingEdit === date ? null : date; pendingGDel = null; render(); return; }
+  if(b.dataset.act === "gdel"){ pendingGDel = date; render(); return; }
+  if(b.dataset.act === "gdel-no"){ pendingGDel = null; render(); return; }
+  if(b.dataset.act === "gdel-yes"){ pendingGDel = null; pendingEdit = null; send({type:"gameDel", date}, `Match ajouté du ${fmtDate(date)} supprimé`); return; }
   if(b.dataset.act === "gcancel"){ pendingEdit = null; render(); return; }
   if(b.dataset.act === "greset"){ pendingEdit = null; send({type:"gameEdit", date, reset:true}, `Match du ${fmtDate(date)} remis à la date et l’heure d’origine`); return; }
   if(b.dataset.act === "gsave"){
@@ -2331,7 +2502,7 @@ function showTab(name){
   if(name === "messages") pollMsgs(true);
 }
 document.querySelector(".tabs").addEventListener("click", e => {
-  const b = e.target.closest("button"); if(!b) return;
+  const b = e.target.closest("button[data-tab]"); if(!b) return;
   showTab(b.dataset.tab);
   window.scrollTo(0, 0);
 });
@@ -3237,7 +3408,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-25.16";
+const APP_VERSION = "2026-12-25.23";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
