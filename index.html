@@ -2806,7 +2806,11 @@ document.querySelector(".tabs").addEventListener("click", e => {
 
 /* ---------- Pied de page : nom, admin ---------- */
 document.getElementById("changeWho").addEventListener("click", () => { if(who()) ls.set(K.prevWho, who()); ls.del(K.who); start(); });
-document.getElementById("adminMenu").addEventListener("toggle", () => { importArmed = false; renderFoot(true); });
+document.getElementById("adminMenu").addEventListener("toggle", () => {
+  importArmed = false; renderFoot(true);
+  // Connexion admin : curseur directement dans le champ du code
+  if(document.getElementById("adminMenu").open) setTimeout(() => { const c = document.getElementById("codeIn"); if(c && c.offsetParent) c.focus(); }, 30);
+});
 document.getElementById("quickOut").addEventListener("click", () => {
   ls.del(K.code); document.getElementById("adminMenu").removeAttribute("open");
   showTab("calendrier"); render(); renderFoot(true);
@@ -4073,7 +4077,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.31";
+const APP_VERSION = "2026-12-26.32";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
