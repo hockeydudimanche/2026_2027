@@ -1373,7 +1373,7 @@ function keyOfName(n){
 function kickIfRemoved(){
   const k = keyOfName(who());
   if(!k || !isOff(k) || k === "p:4") return false;
-  ls.del(K.who); ls.del(K.code); ls.del(K.verified);
+  ls.del(K.who); ls.del(K.code); ls.del(K.verified); ls.del("hockey-ice-cache"); iceAll = null;
   try{ sessionStorage.setItem("hockey-removed", "1"); }catch(e){}
   start(); return true;
 }
@@ -2991,7 +2991,7 @@ function savePinfo(k, f){
   Object.keys(f).forEach(x => { const v = String(f[x] || "").trim().slice(0, x === "email" ? 80 : 40); if(v !== (cur[x] || "")) nf[x] = v; });
   if(!Object.keys(nf).length) return;
   pinfo = Object.assign({}, pinfo || {}, {[k]: Object.assign({}, cur, nf)});
-  { const p0 = pinfo[k], o = {}; CF_.forEach(c => o[c] = p0[c] || ""); iceAll = Object.assign({}, iceAll || {}, {[k]: o}); }
+  { const p0 = pinfo[k], o = {}; CF_.forEach(c => o[c] = p0[c] || ""); setIceAll(Object.assign({}, iceAll || {}, {[k]: o})); }
   fetch(syncUrl(), {method:"POST", body: JSON.stringify(Object.assign({action:"pinfoSet", code: adminCode() || "", who: who(), k, name: kFull(k)}, nf))})
     .then(r => r.json()).then(j => { if(j.ok && j.pinfo) pinfo = j.pinfo; else if(!j.ok) renderSync(j.error || "Coordonnées non enregistrées.", true); renderPlayers(); })
     .catch(() => renderSync("Coordonnées non enregistrées (pas de connexion).", true));
@@ -3007,12 +3007,15 @@ const isMe = k => !!who() && (bankKey(kFull(k)) === bankKey(who()));
 // Contact d’urgence : le joueur peut entrer le sien (copie gardée sur son appareil), l’admin les voit tous
 const iceLocal = () => { try{ return JSON.parse(ls.get("hockey-ice") || "null"); }catch(e){ return null; } };
 // Contacts d’urgence : visibles par tous les joueurs de la liste (en cas d’accident pendant un match)
-let iceAll = null, iceLoading = false, iceAt = 0;
+// Copie gardée sur l’appareil : les infos s’affichent tout de suite, puis se mettent à jour en arrière-plan
+let iceAll = (() => { try{ const c = JSON.parse(ls.get("hockey-ice-cache") || "null"); return c && typeof c === "object" ? c : null; }catch(e){ return null; } })(), iceLoading = false, iceAt = 0;
+function setIceAll(v){ iceAll = v; try{ ls.set("hockey-ice-cache", JSON.stringify(v || {})); }catch(e){} }
 function loadIce(force){
-  if(iceLoading || !syncUrl() || !who() || (!force && iceAll && Date.now() - iceAt < 5 * 60000)) return;
+  if(iceLoading || !syncUrl() || !who() || (!force && iceAt && Date.now() - iceAt < 5 * 60000)) return;
   iceLoading = true;
   fetch(syncUrl() + "?action=ice&who=" + encodeURIComponent(who()) + "&t=" + Date.now()).then(r => r.json())
-    .then(j => { if(j.ok){ iceAll = j.ice || {}; iceAt = Date.now(); renderPlayers(); } }).catch(() => {}).finally(() => { iceLoading = false; });
+    .then(j => { if(j.ok){ const changed = JSON.stringify(j.ice || {}) !== JSON.stringify(iceAll || {}); setIceAll(j.ice || {}); iceAt = Date.now(); if(changed) renderPlayers(); } else if(j.error){ setIceAll(null); iceAt = Date.now(); renderPlayers(); } })
+    .catch(() => {}).finally(() => { iceLoading = false; });
 }
 const CF_ = ["tel","email","iceName","iceRel","iceTel"];
 // Coordonnées et contact d’urgence : visibles par tous les joueurs de la liste (chacun choisit d’entrer les siennes)
@@ -3084,7 +3087,7 @@ function plIceSave(k){
   const x = document.activeElement; if(x && x.blur) x.blur();
   plIceMsg = "";
   fetch(syncUrl(), {method:"POST", body: JSON.stringify(Object.assign({action:"pinfoSet", code: "", who: who(), k, name: kFull(k)}, f))}).then(r => r.json()).then(j => {
-    if(j.ok){ ls.set("hockey-ice", JSON.stringify(Object.assign({k, date: todayStr()}, f))); iceAll = Object.assign({}, iceAll || {}, {[k]: f}); plIce = null; renderSync("✓ Infos enregistrées."); }
+    if(j.ok){ ls.set("hockey-ice", JSON.stringify(Object.assign({k, date: todayStr()}, f))); setIceAll(Object.assign({}, iceAll || {}, {[k]: f})); plIce = null; renderSync("✓ Infos enregistrées."); }
     else { plIceMsg = j.error || "Enregistrement impossible."; }
     render();
   }).catch(() => { plIceMsg = "Pas de connexion. Réessaie plus tard."; render(); });
@@ -3883,6 +3886,7 @@ function start(){
   showOnly("app");
   render();
   refresh();
+  setTimeout(() => loadIce(), 1500);   // infos des joueurs : prêtes avant d’ouvrir l’onglet Joueurs
 }
 let lockName = null;
 function askLock(name){
@@ -3952,7 +3956,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.21";
+const APP_VERSION = "2026-12-26.22";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
