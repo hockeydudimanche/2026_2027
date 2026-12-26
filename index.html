@@ -196,6 +196,13 @@ body.dragging .tip{display:none!important}
 }
 .spgame{background:var(--board);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px}
 .spd{font:700 1rem "Barlow Condensed",sans-serif;color:var(--muted);margin-bottom:4px}
+.sphead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;width:100%;background:none;border:0;padding:2px 0 6px;margin:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.sphead .spd{margin:0}
+.spgame.shut .sphead{padding-bottom:2px}
+.spsum{display:flex;align-items:center;gap:6px;font:500 .9rem Barlow,sans-serif;color:var(--muted)}
+.spsum .okc{color:var(--good);font-weight:700}.spsum .noc{color:var(--red);font-weight:700}
+.spsum .chev{color:var(--blue);margin-left:4px}
+.sphead:hover .spd{color:var(--ink)}
 .sprow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px dashed var(--line)}
 .sprow:first-of-type{border-top:0}
 .spn{display:flex;flex-direction:column;min-width:0}
@@ -1887,6 +1894,7 @@ document.getElementById("xPay").addEventListener("click", e => {
 
 // ---------- Remplaçants : 15 $ par match joué ----------
 let pendingSubUnpay = null, gSubOpen = false;
+let spOpen = {};   // match → ouvert/fermé choisi par l’admin (sinon : ouvert s’il reste un paiement)
 function renderSubPay(){
   const box = document.getElementById("subPay"); if(!box) return 0;
   const c = cal(), t = todayStr(), admin = isAdmin();
@@ -1923,7 +1931,15 @@ function renderSubPay(){
       <div class="cbtns"><button class="cbtn yes" data-sp="gsub-save">Enregistrer</button><button class="cbtn" data-sp="gsub-no">Annuler</button></div></div>` : ""}
     <div class="score spscore"><div class="in"><b>${money(inc)}</b><span>Encaissé</span></div><div class="due"><b>${money(due)}</b><span>À recevoir</span></div><div><b>${nDue}</b><span>Paiement${nDue > 1 ? "s" : ""} en attente</span></div></div>
     ${owers.length ? `<div class="spowe"><b>Qui doit quoi :</b> ${owers.map(n => `${esc(n)} <span>${money(perSub[n])}</span>`).join(" · ")}</div>` : ""}
-    ${played.length ? played.map(([d, subs]) => `<div class="spgame"><div class="spd">${fmtDate(effD(d))} ${effD(d).slice(0,4)}</div>${subs.map(n => row(d, n)).join("")}</div>`).join("")
+    ${played.length ? played.map(([d, subs]) => {
+        const nu = subs.filter(n => !(paidMap[d] || {})[n]), amt = nu.reduce((t, n) => t + subPrice(d, n), 0);
+        const open = d in spOpen ? spOpen[d] : nu.length > 0;
+        const sum = nu.length ? `<span class="noc">${nu.length} non payé${nu.length > 1 ? "s" : ""} · ${money(amt)}</span>` : `<span class="okc">✓ Tout payé</span>`;
+        return `<div class="spgame${open ? "" : " shut"}"><button class="sphead" data-sp="toggle" data-date="${d}" aria-expanded="${open}">
+          <span class="spd">${fmtDate(effD(d))} ${effD(d).slice(0,4)}</span>
+          <span class="spsum">${subs.length} remplaçant${subs.length > 1 ? "s" : ""} · ${sum}<span class="chev" aria-hidden="true">${open ? "▾" : "▸"}</span></span></button>
+          ${open ? subs.map(n => row(d, n)).join("") : ""}</div>`;
+      }).join("")
       : `<p class="hint">Aucun remplaçant n’a encore joué cette saison.</p>`}
     ${upcoming.length ? `<div class="spup"><b>À venir</b> (payable le soir du match) : ${upcoming.map(([d, subs]) => `${esc(subs.join(", "))} – ${esc(fmtDate(effD(d)))}`).join(" · ")}</div>` : ""}`;
   return admin ? nDue : 0;
@@ -1931,6 +1947,7 @@ function renderSubPay(){
 document.getElementById("subPay").addEventListener("click", e => {
   const b = e.target.closest("[data-sp]"); if(!b) return;
   const a = b.dataset.sp, date = b.dataset.date, name = b.dataset.name;
+  if(a === "toggle"){ const el = b.closest(".spgame"); spOpen[date] = el.classList.contains("shut"); render(); return; }
   if(a === "gsub"){ gSubOpen = !gSubOpen; render(); return; }
   if(a === "gsub-no"){ gSubOpen = false; render(); return; }
   if(a === "gsub-save"){
@@ -3434,7 +3451,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-25.26";
+const APP_VERSION = "2026-12-25.27";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
