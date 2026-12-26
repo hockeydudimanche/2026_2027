@@ -377,6 +377,7 @@ body.invmode header,body.invmode .tabs{display:none}
 .hp-n{font-size:.8rem;color:var(--muted);padding:2px 6px 4px}
 .hp-when{font-size:.9rem;color:var(--blue);font-weight:600;padding:0 6px 2px}
 .hp-plus{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:.95rem;line-height:1;margin-right:10px;flex-shrink:0}
+.hp-go svg{display:block}
 .hp-sep{height:1px;background:var(--line);margin:4px 0}
 .hp-i{display:flex;align-items:center;width:100%;box-sizing:border-box;font:500 .95rem Barlow,sans-serif;text-align:left;background:transparent;border:0;border-radius:6px;padding:9px 8px;color:var(--ink);text-decoration:none;cursor:pointer;min-height:40px}
 .hp-i:hover{background:var(--ice)}
@@ -1398,10 +1399,12 @@ function renderTools(){
     <div class="hp-n">Pour iPhone, Outlook et Teams. Google : importer le fichier depuis Google Agenda sur ordinateur.</div>`;
   const ad = gamePlace();
   const q = encodeURIComponent(ad);
-  mp.innerHTML = ad ? `<div class="hp-t">${esc(settings().arena || "Aréna")}</div>${settings().address ? `<div class="hp-n">${esc(settings().address)}</div>` : ""}
-    <a class="hp-i" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">Google Maps</a>
-    <a class="hp-i" href="https://maps.apple.com/?daddr=${q}" target="_blank" rel="noopener">Apple Plans</a>
-    <a class="hp-i" href="https://waze.com/ul?q=${q}&navigate=yes" target="_blank" rel="noopener">Waze</a>`
+  const go = `<span class="hp-plus hp-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+  mp.innerHTML = ad ? `<div class="hp-when" style="padding-top:6px">${esc(settings().arena || "Aréna")}</div>${settings().address ? `<div class="hp-n" style="padding-top:2px">${addrLines(settings().address).map(esc).join("<br>")}</div>` : ""}
+    <div class="hp-n" style="padding-top:6px">Choisis ton application :</div>
+    <a class="hp-i" href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank" rel="noopener">${go}Google Maps</a>
+    <a class="hp-i" href="https://maps.apple.com/?daddr=${q}" target="_blank" rel="noopener">${go}Apple Plans (iPhone, Mac)</a>
+    <a class="hp-i" href="https://waze.com/ul?q=${q}&navigate=yes" target="_blank" rel="noopener">${go}Waze</a>`
     : `<div class="hp-n">L’adresse de l’aréna n’est pas encore entrée.${isAdmin() ? " Ajoute-la dans Options admin." : ""}</div>`;
 }
 document.addEventListener("click", e => {
@@ -2937,7 +2940,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.3";
+const APP_VERSION = "2026-12-25.10";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
