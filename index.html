@@ -222,7 +222,7 @@ body.dragging .tip{display:none!important}
 .skrow .rohlink{font-size:.85rem;padding:0;margin-left:2px}
 .skin{font:700 .88rem Barlow,sans-serif;color:var(--blue);border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:#fff;min-height:28px;cursor:pointer}
 .skin:hover{border-color:var(--blue)}
-input[type="date"]::-webkit-datetime-edit-day-field:focus,input[type="date"]::-webkit-datetime-edit-month-field:focus,input[type="date"]::-webkit-datetime-edit-year-field:focus{background:transparent;color:inherit}
+input[type="date"]::-webkit-datetime-edit-day-field:focus,input[type="date"]::-webkit-datetime-edit-month-field:focus,input[type="date"]::-webkit-datetime-edit-year-field:focus{background-color:transparent!important;color:inherit!important}
 .skin:focus{outline:2px solid var(--blue);outline-offset:1px}
 .game.fold > .chips,.game.fold > .subs,.game.fold > .confirm{display:none}
 .game.fold .ghead{margin-bottom:0}
@@ -3410,7 +3410,7 @@ document.addEventListener("mousedown", e => {
   const i = e.target.closest && e.target.closest('input[type="date"]');
   if(i && !i.disabled && !i.readOnly && typeof i.showPicker === "function"){
     e.preventDefault();
-    try{ i.focus({preventScroll:true}); i.showPicker(); }catch(err){}
+    try{ i.showPicker(); }catch(err){}   // sans focus : aucune partie de la date (année, mois, jour) n’est surlignée
   }
 });
 document.getElementById("joueurs").addEventListener("change", e => {
@@ -4209,7 +4209,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.51";
+const APP_VERSION = "2026-12-26.52";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
