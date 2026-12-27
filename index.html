@@ -496,12 +496,7 @@ body.invmode header,body.invmode .tabs{display:none}
 .mcalbtn:hover{background:rgba(127,127,127,.2)}
 .mcalbox{max-width:760px!important}
 .mcalleg{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem;margin-bottom:10px}
-/* Infobulle sur une date de match (souris seulement) */
-@media (hover:hover){
-  .mgrid button.d{position:relative}
-  .mgrid button.d:hover::after{content:attr(data-tip2) "\A" attr(data-tip);white-space:pre;position:absolute;bottom:calc(100% + 8px);left:-2px;z-index:5;background:var(--ink);color:#fff;font:600 .82rem/1.35 Barlow,sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;text-align:left}
-  .mgrid button.d:hover::before{content:"";position:absolute;bottom:calc(100% + 2px);left:10px;border:6px solid transparent;border-top-color:var(--ink);z-index:5;pointer-events:none}
-}
+
 /* Titre et légende restent visibles en défilant */
 .mcalbox{padding-top:0!important}
 .mcalbox .ovhead{position:sticky;top:0;z-index:3;background:var(--board);padding-top:18px;padding-bottom:8px;margin:0 -18px;padding-left:18px;padding-right:18px;height:58px;box-sizing:border-box}
@@ -528,15 +523,13 @@ body.invmode header,body.invmode .tabs{display:none}
 .mgrid button.d.cx{background:var(--red);color:#fff;text-decoration:line-through}
 /* Mon dernier aiguisage : case bleu pâle avec un petit patin */
 .mgrid .d.sk{position:relative}
+.mctip{position:fixed;z-index:80;background:var(--ink);color:#fff;font:600 .82rem/1.4 Barlow,sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
+.mctsk{display:flex;align-items:center;gap:5px}
+.mctico{display:inline-block;width:15px;height:15px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M6 3h5v6l6 2.5c1.5.6 2.5 2 2.5 3.5H6z%27 fill=%27%231D5FBF%27/%3E%3Cpath d=%27M3.5 19h17%27 stroke=%27%230F2236%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M8 15v4M16 15v4%27 stroke=%27%230F2236%27 stroke-width=%271.6%27/%3E%3C/svg%3E") center/12px no-repeat}
 .mgrid div.d.sk{background:#DCEBFA;color:var(--blue);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--blue)}
 .mgrid .d.sk::after{content:"";position:absolute;top:-7px;right:-6px;width:15px;height:15px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M6 3h5v6l6 2.5c1.5.6 2.5 2 2.5 3.5H6z%27 fill=%27%231D5FBF%27/%3E%3Cpath d=%27M3.5 19h17%27 stroke=%27%230F2236%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M8 15v4M16 15v4%27 stroke=%27%230F2236%27 stroke-width=%271.6%27/%3E%3C/svg%3E") center/12px no-repeat;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .lg.skl{background:#DCEBFA url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M6 3h5v6l6 2.5c1.5.6 2.5 2 2.5 3.5H6z%27 fill=%27%231D5FBF%27/%3E%3Cpath d=%27M3.5 19h17%27 stroke=%27%230F2236%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M8 15v4M16 15v4%27 stroke=%27%230F2236%27 stroke-width=%271.6%27/%3E%3C/svg%3E") center/11px no-repeat!important;border:1.5px solid var(--blue);font-size:0;width:16px;height:16px}
-@media (hover:hover){
-  .mgrid > :nth-child(7n):hover::after,.mgrid > :nth-child(7n-1):hover::after,.mgrid > div.d.sk:nth-child(7n):hover::before,.mgrid > div.d.sk:nth-child(7n-1):hover::before{left:auto!important;right:-2px}
-  .mgrid > button:nth-child(7n):hover::before,.mgrid > button:nth-child(7n-1):hover::before{left:auto;right:10px}
-  .mgrid button.d.sk:hover::after{top:auto;right:auto;width:auto;height:auto;border-radius:8px;padding:6px 10px;font-size:.82rem;line-height:1.35;background:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.25)}
-  .mgrid div.d.sk:hover::before{content:attr(data-tip2) "\A" attr(data-tip);white-space:pre;position:absolute;bottom:calc(100% + 8px);left:-2px;z-index:5;background:var(--ink);color:#fff;font:600 .82rem/1.35 Barlow,sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;text-align:left}
-}
+
 .game.flash{animation:gflash 1.4s ease}
 @keyframes gflash{0%,40%{box-shadow:0 0 0 4px #1E8E3E}100%{box-shadow:none}}
 .whoconf{margin:0 0 12px!important;border:2px solid var(--blue)!important}
@@ -851,6 +844,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <p class="hint" style="margin:8px 0 0">Plus le rayon est petit, plus le creux est profond : la lame mord davantage la glace (virages serrés, arrêts), mais glisse moins. Plus le rayon est grand, plus la lame glisse (vitesse), avec moins de mordant.</p>
     </div>
   </div>
+  <div id="mcTip" class="mctip" hidden></div>
   <div class="ov" id="mcalOv" hidden role="dialog" aria-modal="true" aria-labelledby="mcalTitle">
     <div class="ovbox mcalbox">
       <div class="ovhead"><span id="mcalTitle">Calendrier de la saison</span><button class="ovx" data-mc="close" aria-label="Fermer">×</button></div>
@@ -4071,9 +4065,9 @@ function renderMonthCal(){
         // Infobulle au survol (ordinateur) : quel match sur 20, ou option / extra
         const which = cx ? "Match annulé" : type === 0 ? `Match ${numOf[orig]}/${REG_TOTAL}` : type === 1 ? `Partie en option${c0.confirmed[orig] ? " · confirmée" : ""}` : "Extra match";
         const skHere = mySk.date === ds;
-        cells += `<button class="${cls}${skHere ? " sk" : ""}" data-mc="go" data-date="${orig}" data-tip="${esc(which)}${skHere ? "&#10;" + esc(skTip) : ""}" data-tip2="${esc(fmtDate(ds) + ", " + timeLbl(effT(orig)))}" aria-label="${esc(which + " · " + lbl + (skHere ? " · " + skTip : ""))}">${d}</button>`;
+        cells += `<button class="${cls}${skHere ? " sk" : ""}" data-mc="go" data-date="${orig}" data-tip="${esc(which)}"${skHere ? ` data-sk="${esc(skTip)}"` : ""} data-tip2="${esc(fmtDate(ds) + ", " + timeLbl(effT(orig)))}" aria-label="${esc(which + " · " + lbl + (skHere ? " · " + skTip : ""))}">${d}</button>`;
       } else if(mySk.date === ds){
-        cells += `<div class="d sk${ds === t ? " today" : ""}" tabindex="0" data-tip="${esc(skTip)}" data-tip2="${esc(fmtDate(ds))}" aria-label="${esc(fmtDate(ds) + " · " + skTip)}">${d}</div>`;
+        cells += `<div class="d sk${ds === t ? " today" : ""}" tabindex="0" data-sk="${esc(skTip)}" data-tip2="${esc(fmtDate(ds))}" aria-label="${esc(fmtDate(ds) + " · " + skTip)}">${d}</div>`;
       } else cells += `<div class="d${ds === t ? " today" : ""}">${d}</div>`;
     }
     html += `<div class="mon"><h3>${esc(name)}</h3><div class="mgrid">${cells}</div></div>`;
@@ -4085,7 +4079,25 @@ let mcalFocus = null;
 function openMonthCal(){ mcalFocus = document.activeElement; renderMonthCal(); document.getElementById("mcalOv").hidden = false; const b = document.querySelector("#mcalOv .ovx"); if(b) b.focus(); // Ouvrir au mois d’aujourd’hui (le titre et la légende restent collés en haut)
   const box = document.querySelector("#mcalOv .ovbox"), td = document.querySelector("#mcalBody .d.today") || document.querySelector("#mcalBody .d.nx");
   if(box){ box.scrollTop = 0; const mon = td && td.closest(".mon"); if(mon){ const head = box.querySelector(".ovhead").offsetHeight + box.querySelector(".mcalleg").offsetHeight; box.scrollTop = Math.max(0, mon.getBoundingClientRect().top - box.getBoundingClientRect().top - head - 10); } } }
-function closeMonthCal(){ document.getElementById("mcalOv").hidden = true; if(mcalFocus && mcalFocus.isConnected) mcalFocus.focus(); }
+// Infobulle des dates (souris) : date, type de match et, s’il y a lieu, mon dernier aiguisage avec l’icône du patin
+(() => {
+  const tip = document.getElementById("mcTip"), body = document.getElementById("mcalBody");
+  const hide = () => { tip.hidden = true; };
+  body.addEventListener("mouseover", e => {
+    const d = e.target.closest(".mgrid [data-tip2]"); if(!d || !matchMedia("(hover:hover)").matches) return;
+    tip.innerHTML = `<div>${esc(d.dataset.tip2)}</div>${d.dataset.tip ? `<div>${esc(d.dataset.tip)}</div>` : ""}${d.dataset.sk ? `<div class="mctsk"><i class="mctico" aria-hidden="true"></i>${esc(d.dataset.sk)}</div>` : ""}`;
+    tip.hidden = false;
+    const r = d.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = r.left, y = r.top - h - 8;
+    if(x + w > innerWidth - 8) x = r.right - w;
+    if(x < 8) x = 8;
+    if(y < 8) y = r.bottom + 8;
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  });
+  body.addEventListener("mouseout", e => { if(!e.relatedTarget || !e.relatedTarget.closest || e.relatedTarget.closest(".mgrid [data-tip2]") !== e.target.closest(".mgrid [data-tip2]")) hide(); });
+  document.getElementById("mcalOv").addEventListener("scroll", hide, true);
+})();
+function closeMonthCal(){ document.getElementById("mcTip").hidden = true; document.getElementById("mcalOv").hidden = true; if(mcalFocus && mcalFocus.isConnected) mcalFocus.focus(); }
 document.getElementById("mcalBtn").addEventListener("click", e => { e.stopPropagation(); openMonthCal(); });
 document.getElementById("mcalOv").addEventListener("click", e => {
   if(e.target.id === "mcalOv"){ closeMonthCal(); return; }
@@ -4209,7 +4221,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.53";
+const APP_VERSION = "2026-12-26.54";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
