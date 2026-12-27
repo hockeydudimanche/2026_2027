@@ -478,6 +478,12 @@ body.invmode header,body.invmode .tabs{display:none}
 .mcalbtn:hover{background:rgba(127,127,127,.2)}
 .mcalbox{max-width:760px!important}
 .mcalleg{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem;margin-bottom:10px}
+/* Infobulle sur une date de match (souris seulement) */
+@media (hover:hover){
+  .mgrid button.d{position:relative}
+  .mgrid button.d:hover::after{content:attr(data-tip2) "\A" attr(data-tip);white-space:pre;position:absolute;bottom:calc(100% + 8px);left:-2px;z-index:5;background:var(--ink);color:#fff;font:600 .82rem/1.35 Barlow,sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;text-align:left}
+  .mgrid button.d:hover::before{content:"";position:absolute;bottom:calc(100% + 2px);left:10px;border:6px solid transparent;border-top-color:var(--ink);z-index:5;pointer-events:none}
+}
 /* Titre et légende restent visibles en défilant */
 .mcalbox{padding-top:0!important}
 .mcalbox .ovhead{position:sticky;top:0;z-index:3;background:var(--board);padding-top:18px;padding-bottom:8px;margin:0 -18px;padding-left:18px;padding-right:18px;height:58px;box-sizing:border-box}
@@ -3957,9 +3963,10 @@ document.getElementById("msgAlert").addEventListener("click", async e => {
 });
 /* ---------- Vue calendrier de la saison (grille par mois) ---------- */
 function renderMonthCal(){
-  const games = sortedGames(), t = todayStr();
+  const games = sortedGames(), t = todayStr(), c0 = cal();
   const next = games.find(g => effD(g[0]) >= t && !isCancelled(g[0]));
   const byDay = {}; games.forEach(g => { byDay[effD(g[0])] = g; });
+  const numOf = {}; let rn = 0; GAMES.forEach(g => { if(g[1] === 0) numOf[g[0]] = ++rn; });
   const first = new Date(effD(games[0][0]) + "T12:00"), last = new Date(effD(games[games.length-1][0]) + "T12:00");
   let html = "", y = first.getFullYear(), m = first.getMonth();
   while(y < last.getFullYear() || (y === last.getFullYear() && m <= last.getMonth())){
@@ -3973,7 +3980,9 @@ function renderMonthCal(){
         const [orig, type] = g, cx = isCancelled(orig), isNx = next && next[0] === orig, past = ds < t;
         const cls = ["d", cx ? "cx" : isNx ? "nx" : type === 1 ? "op" : type === 2 ? "ex" : "", past && !isNx ? "past" : "", ds === t ? "today" : ""].filter(Boolean).join(" ");
         const lbl = `${fmtDate(ds)}${cx ? " (annulé)" : ""}${type === 1 ? " (option)" : type === 2 ? " (extra)" : ""}, ${timeLbl(effT(orig))}`;
-        cells += `<button class="${cls}" data-mc="go" data-date="${orig}" title="${esc(lbl)}" aria-label="${esc(lbl)}">${d}</button>`;
+        // Infobulle au survol (ordinateur) : quel match sur 20, ou option / extra
+        const which = cx ? "Match annulé" : type === 0 ? `Match ${numOf[orig]}/${REG_TOTAL}` : type === 1 ? `Partie en option${c0.confirmed[orig] ? " · confirmée" : ""}` : "Extra match";
+        cells += `<button class="${cls}" data-mc="go" data-date="${orig}" data-tip="${esc(which)}" data-tip2="${esc(fmtDate(ds) + ", " + timeLbl(effT(orig)))}" aria-label="${esc(which + " · " + lbl)}">${d}</button>`;
       } else cells += `<div class="d${ds === t ? " today" : ""}">${d}</div>`;
     }
     html += `<div class="mon"><h3>${esc(name)}</h3><div class="mgrid">${cells}</div></div>`;
@@ -4109,7 +4118,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.39";
+const APP_VERSION = "2026-12-26.41";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4151,6 +4160,7 @@ async function checkUpdate(force, manual){
 }
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-26.41", ["Calendrier de la saison : passe la souris sur une date pour voir la date et de quel match il s’agit (ex. Match 9/20)."]],
   ["2026-12-26.38", ["Nouveautés : quand une nouvelle version est trouvée, l’app se met à jour tout de suite."]],
   ["2026-12-26.39", ["Calendrier de la saison (icône) : s’ouvre au mois en cours, avec le titre et la légende toujours visibles en haut."]],
   ["2026-12-26.36", ["Calendrier et Archives : seul le prochain match est ouvert ; les autres se replient. Touche « Voir les joueurs » pour les ouvrir."]],
