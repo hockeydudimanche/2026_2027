@@ -214,6 +214,15 @@ body.dragging .tip{display:none!important}
 .plinfo a{color:var(--blue);text-decoration:none;font-weight:600}
 .plinfo a:hover{text-decoration:underline}
 .plst{color:var(--muted)!important}
+.bkname .plln b.skdate{color:var(--blue)}
+.bkname .plln b.sklbl{color:var(--ink);font-weight:700}
+.bkname .skrow{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.skin.skd{width:8.4em!important;padding:2px 4px}
+.skin.skr{width:5.6em!important;min-width:0!important;padding:2px 2px}
+.skrow .rohlink{font-size:.85rem;padding:0;margin-left:2px}
+.skin{font:700 .88rem Barlow,sans-serif;color:var(--blue);border:1px solid var(--line);border-radius:6px;padding:2px 6px;background:#fff;min-height:28px;cursor:pointer}
+.skin:hover{border-color:var(--blue)}
+.skin:focus{outline:2px solid var(--blue);outline-offset:1px}
 .game.fold > .chips,.game.fold > .subs,.game.fold > .confirm{display:none}
 .game.fold .ghead{margin-bottom:0}
 .gfoldbtn{margin-left:auto;background:none;border:0;padding:6px 2px;font:600 .92rem Barlow,sans-serif;color:var(--blue);cursor:pointer}
@@ -3202,7 +3211,8 @@ function rohChartSvg(sel){
 function openRoh(sel){ document.getElementById("rohChart").innerHTML = rohChartSvg(sel); document.getElementById("rohOv").hidden = false; const b = document.querySelector("#rohOv .ovx"); if(b) b.focus(); }
 document.getElementById("rohOv").addEventListener("click", e => { if(e.target.id === "rohOv" || e.target.closest("[data-roh=close]")) document.getElementById("rohOv").hidden = true; });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !document.getElementById("rohOv").hidden) document.getElementById("rohOv").hidden = true; });
-document.addEventListener("click", e => { const b = e.target.closest("[data-rohopen]"); if(!b) return; e.preventDefault(); const s = document.getElementById(b.dataset.rohopen); openRoh(s ? s.value : ""); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-rohopen]"); if(!b) return; e.preventDefault();
+  const id = b.dataset.rohopen, s = id.startsWith("skr-") ? b.parentNode.querySelector(".skr") : document.getElementById(id); openRoh(s ? s.value : ""); });
 function skateRead(pre){ return {date: document.getElementById(pre + "SkD").value || "", roh: document.getElementById(pre + "SkR").value || ""}; }
 function skateSend(k, f){ const o = skateOf(k); if((o.date || "") === f.date && (o.roh || "") === f.roh) return; send({type:"skate", k, date: f.date, roh: f.roh}, `Aiguisage de ${kFull(k)} mis à jour`); }
 const telHref = t => "tel:" + String(t).replace(/[^0-9+]/g, "");
@@ -3329,8 +3339,16 @@ function renderPlayers(){
     const playedLn = `<span class="plln">Parties jouées : <b>${s.played}</b>${sn ? ` <span class="plsince">· membre depuis le ${esc(dmy(sn))}</span>` : ""}</span>`;
     const absLn = `<span class="plln">Absences : <b>${s.absences}</b></span>`;
     const statLn = `<span class="plln plst">Stats : ${st.p ? `${st.g} but${st.g > 1 ? "s" : ""} · ${st.a} passe${st.a > 1 ? "s" : ""} · <b>${st.p} point${st.p > 1 ? "s" : ""}</b>` : `<span class="plnone">aucune entrée</span>`}</span>`;
-    const sk = skateOf(k), skDays = sk.date ? Math.round((toDate(todayStr()) - toDate(sk.date)) / 86400000) : null;
-    const skateLn = `<span class="plln">Aiguisage : ${sk.roh || sk.date ? `${sk.roh ? `<b>${esc(rohLbl(sk.roh))}</b>` : ""}${sk.roh && sk.date ? " · " : ""}${sk.date ? `dernier le ${esc(dmy(sk.date))} <span class="plsince">(${skDays === 0 ? "aujourd’hui" : skDays === 1 ? "hier" : `il y a ${skDays} jours`})</span>` : ""}` : `<span class="plnone">${me ? "pas encore entré" : "non indiqué"}</span>`}</span>`;
+    const sk = skateOf(k);
+    // Dernier aiguisage : 18 décembre 2026 (vendredi) – Type : 1/2"
+    const skWd = sk.date ? toDate(sk.date).toLocaleDateString("fr-CA", {weekday:"long"}) : "";
+    // Sur sa propre fiche (ou pour l’admin) : date et type se modifient directement sur la ligne
+    const skEdit = me || admin, t0 = todayStr();
+    const skateLn = skEdit
+      ? `<span class="plln skrow"><b class="sklbl">Dernier aiguisage :</b> <input type="date" class="skin skd" data-k="${esc(k)}" max="${t0}" value="${esc(sk.date)}" aria-label="Date du dernier aiguisage de ${esc(name)}"> – <b class="sklbl">Type :</b> <select class="skin skr" data-k="${esc(k)}" aria-label="Creux d’aiguisage de ${esc(name)}"><option value="">— Choisir —</option><option value="np"${sk.roh === "np" ? " selected" : ""}>Non précisé</option>${ROH.map(([v, l]) => `<option value="${v}"${sk.roh === v ? " selected" : ""}>${l}</option>`).join("")}</select> <button type="button" class="linkbtn rohlink" data-rohopen="skr-${esc(k)}">Voir la charte</button></span>`
+      : sk.roh || sk.date
+      ? `<span class="plln"><b class="sklbl">Dernier aiguisage :</b> ${sk.date ? `<b class="skdate">${esc(dmy(sk.date))}</b> <span class="plsince">(${esc(skWd)})</span>` : `<span class="plnone">date non indiquée</span>`} – <b class="sklbl">Type :</b> ${sk.roh ? `<b class="skdate">${esc(rohLbl(sk.roh))}</b>` : `<span class="plnone">non indiqué</span>`}</span>`
+      : `<span class="plln"><b class="sklbl">Dernier aiguisage :</b> <span class="plnone">non indiqué</span></span>`;
     const ic = iceOf(k);
     const iceLn = ic.iceName ? `<span class="plln ice"><span class="urg">Urgence :</span> ${esc(ic.iceName)}${ic.iceRel ? ` (${esc(ic.iceRel)})` : ""}${ic.iceTel ? ` · <a href="${esc(telHref(ic.iceTel))}">${esc(fmtPhone(ic.iceTel))}</a>` : ""}</span>`
       : `<span class="plln"><span class="urg">Urgence :</span> <span class="plnone">${me ? "pas encore entré" : "non indiqué"}</span></span>`;
@@ -3370,7 +3388,14 @@ document.getElementById("joueurs").addEventListener("input", e => {
   if(e.target.classList.contains("st-in")) stRecalc();
   if(e.target.type === "tel"){ const f = fmtPhone(e.target.value); if(f !== e.target.value) e.target.value = f; }
 });
-document.getElementById("joueurs").addEventListener("change", e => { if(e.target.id === "peSt") document.getElementById("pePause").hidden = e.target.value !== "pause"; });
+document.getElementById("joueurs").addEventListener("change", e => {
+  if(e.target.classList.contains("skin")){
+    const row = e.target.closest(".skrow"), k = e.target.dataset.k;
+    if(!(isAdmin() || isMe(k))) return;
+    const date = row.querySelector(".skd").value || "", roh = row.querySelector(".skr").value || "";
+    if(date && date > todayStr()){ e.target.value = skateOf(k).date || ""; renderSync("La date d’aiguisage ne peut pas être dans le futur.", true); return; }
+    e.target.blur(); skateSend(k, {date, roh}); return;
+  } if(e.target.id === "peSt") document.getElementById("pePause").hidden = e.target.value !== "pause"; });
 document.getElementById("joueurs").addEventListener("click", e => {
   const b = e.target.closest("[data-pl]"); if(!b) return;
   const a = b.dataset.pl, k = b.dataset.k, blur = () => { const x = document.activeElement; if(x && x.blur) x.blur(); };
@@ -4152,7 +4177,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.42";
+const APP_VERSION = "2026-12-26.48";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4194,6 +4219,7 @@ async function checkUpdate(force, manual){
 }
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-26.48", ["Joueurs : sur ta fiche, la date et le type d’aiguisage se modifient directement (enregistrement automatique)."]],
   ["2026-12-26.42", ["Nouveau lien « Confidentialité » au bas de la page : ce que l’app garde, qui voit quoi et comment effacer tes infos."]],
   ["2026-12-26.41", ["Calendrier de la saison : passe la souris sur une date pour voir la date et de quel match il s’agit (ex. Match 9/20)."]],
   ["2026-12-26.38", ["Nouveautés : quand une nouvelle version est trouvée, l’app se met à jour tout de suite."]],
