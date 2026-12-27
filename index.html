@@ -478,6 +478,10 @@ body.invmode header,body.invmode .tabs{display:none}
 .mcalbtn:hover{background:rgba(127,127,127,.2)}
 .mcalbox{max-width:760px!important}
 .mcalleg{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem;margin-bottom:10px}
+/* Titre et légende restent visibles en défilant */
+.mcalbox{padding-top:0!important}
+.mcalbox .ovhead{position:sticky;top:0;z-index:3;background:var(--board);padding-top:18px;padding-bottom:8px;margin:0 -18px;padding-left:18px;padding-right:18px;height:58px;box-sizing:border-box}
+.mcalbox .mcalleg{position:sticky;top:58px;z-index:3;background:var(--board);margin:0 -18px 10px;padding:4px 18px 10px;border-bottom:1px solid var(--line)}
 .mcalleg span{display:inline-flex;align-items:center;gap:5px}
 .lg{display:inline-block;width:14px;height:14px;border-radius:4px;box-sizing:border-box}
 .lg.reg{background:var(--ink)} .lg.nx{background:#1E8E3E} .lg.op{border:2px dashed var(--ink)} .lg.ex{background:#F5B800} .lg.cx{background:var(--red)}
@@ -3978,7 +3982,7 @@ function renderMonthCal(){
   document.getElementById("mcalBody").innerHTML = html;
 }
 let mcalFocus = null;
-function openMonthCal(){ mcalFocus = document.activeElement; renderMonthCal(); document.getElementById("mcalOv").hidden = false; const b = document.querySelector("#mcalOv .ovx"); if(b) b.focus(); const nx = document.querySelector("#mcalBody .d.nx"); if(nx){ const mon = nx.closest(".mon"), box = document.querySelector("#mcalOv .ovbox"); if(mon && box) box.scrollTop = Math.max(0, mon.offsetTop - 70); } }
+function openMonthCal(){ mcalFocus = document.activeElement; renderMonthCal(); document.getElementById("mcalOv").hidden = false; const b = document.querySelector("#mcalOv .ovx"); if(b) b.focus(); const box = document.querySelector("#mcalOv .ovbox"); if(box) box.scrollTop = 0; }   // toujours ouvrir en haut : titre et légende visibles
 function closeMonthCal(){ document.getElementById("mcalOv").hidden = true; if(mcalFocus && mcalFocus.isConnected) mcalFocus.focus(); }
 document.getElementById("mcalBtn").addEventListener("click", e => { e.stopPropagation(); openMonthCal(); });
 document.getElementById("mcalOv").addEventListener("click", e => {
@@ -4103,7 +4107,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.36";
+const APP_VERSION = "2026-12-26.37";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4141,6 +4145,7 @@ async function checkUpdate(force, manual){
 }
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-26.37", ["Calendrier de la saison (icône) : s’ouvre en haut, et le titre et la légende restent visibles en défilant."]],
   ["2026-12-26.36", ["Calendrier et Archives : seul le prochain match est ouvert ; les autres se replient. Touche « Voir les joueurs » pour les ouvrir."]],
   ["2026-12-26.35", ["Ajouter au calendrier : choix simplifiés — Google Agenda, Microsoft Outlook, Apple / iCal et Teams."]],
   ["2026-12-26.33", ["Touche le numéro de version (en bas de la page) pour voir les nouveautés."]],
