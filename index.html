@@ -4071,7 +4071,7 @@ function renderMonthCal(){
         // Infobulle au survol (ordinateur) : quel match sur 20, ou option / extra
         const which = cx ? "Match annulé" : type === 0 ? `Match ${numOf[orig]}/${REG_TOTAL}` : type === 1 ? `Partie en option${c0.confirmed[orig] ? " · confirmée" : ""}` : "Extra match";
         const skHere = mySk.date === ds;
-        cells += `<button class="${cls}${skHere ? " sk" : ""}" data-mc="go" data-date="${orig}" data-tip="${esc(which)}${skHere ? "&#10;⛸ " + esc(skTip) : ""}" data-tip2="${esc(fmtDate(ds) + ", " + timeLbl(effT(orig)))}" aria-label="${esc(which + " · " + lbl + (skHere ? " · " + skTip : ""))}">${d}</button>`;
+        cells += `<button class="${cls}${skHere ? " sk" : ""}" data-mc="go" data-date="${orig}" data-tip="${esc(which)}${skHere ? "&#10;" + esc(skTip) : ""}" data-tip2="${esc(fmtDate(ds) + ", " + timeLbl(effT(orig)))}" aria-label="${esc(which + " · " + lbl + (skHere ? " · " + skTip : ""))}">${d}</button>`;
       } else if(mySk.date === ds){
         cells += `<div class="d sk${ds === t ? " today" : ""}" tabindex="0" data-tip="${esc(skTip)}" data-tip2="${esc(fmtDate(ds))}" aria-label="${esc(fmtDate(ds) + " · " + skTip)}">${d}</div>`;
       } else cells += `<div class="d${ds === t ? " today" : ""}">${d}</div>`;
@@ -4209,7 +4209,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.52";
+const APP_VERSION = "2026-12-26.53";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4251,7 +4251,7 @@ async function checkUpdate(force, manual){
 }
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
-  ["2026-12-26.50", ["Calendrier de la saison : ton dernier aiguisage de patins y apparaît (⛸), visible seulement par toi."]],
+  ["2026-12-26.50", ["Calendrier de la saison : ton dernier aiguisage de patins y apparaît (case bleu pâle avec un patin), visible seulement par toi."]],
   ["2026-12-26.49", ["Champs de date : un clic n’importe où dans le champ ouvre le calendrier."]],
   ["2026-12-26.48", ["Joueurs : sur ta fiche, la date et le type d’aiguisage se modifient directement (enregistrement automatique)."]],
   ["2026-12-26.42", ["Nouveau lien « Confidentialité » au bas de la page : ce que l’app garde, qui voit quoi et comment effacer tes infos."]],
