@@ -3982,7 +3982,9 @@ function renderMonthCal(){
   document.getElementById("mcalBody").innerHTML = html;
 }
 let mcalFocus = null;
-function openMonthCal(){ mcalFocus = document.activeElement; renderMonthCal(); document.getElementById("mcalOv").hidden = false; const b = document.querySelector("#mcalOv .ovx"); if(b) b.focus(); const box = document.querySelector("#mcalOv .ovbox"); if(box) box.scrollTop = 0; }   // toujours ouvrir en haut : titre et légende visibles
+function openMonthCal(){ mcalFocus = document.activeElement; renderMonthCal(); document.getElementById("mcalOv").hidden = false; const b = document.querySelector("#mcalOv .ovx"); if(b) b.focus(); // Ouvrir au mois d’aujourd’hui (le titre et la légende restent collés en haut)
+  const box = document.querySelector("#mcalOv .ovbox"), td = document.querySelector("#mcalBody .d.today") || document.querySelector("#mcalBody .d.nx");
+  if(box){ box.scrollTop = 0; const mon = td && td.closest(".mon"); if(mon){ const head = box.querySelector(".ovhead").offsetHeight + box.querySelector(".mcalleg").offsetHeight; box.scrollTop = Math.max(0, mon.getBoundingClientRect().top - box.getBoundingClientRect().top - head - 10); } } }
 function closeMonthCal(){ document.getElementById("mcalOv").hidden = true; if(mcalFocus && mcalFocus.isConnected) mcalFocus.focus(); }
 document.getElementById("mcalBtn").addEventListener("click", e => { e.stopPropagation(); openMonthCal(); });
 document.getElementById("mcalOv").addEventListener("click", e => {
@@ -4107,7 +4109,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.38";
+const APP_VERSION = "2026-12-26.39";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4150,7 +4152,7 @@ async function checkUpdate(force, manual){
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
   ["2026-12-26.38", ["Nouveautés : quand une nouvelle version est trouvée, l’app se met à jour tout de suite."]],
-  ["2026-12-26.37", ["Calendrier de la saison (icône) : s’ouvre en haut, et le titre et la légende restent visibles en défilant."]],
+  ["2026-12-26.39", ["Calendrier de la saison (icône) : s’ouvre au mois en cours, avec le titre et la légende toujours visibles en haut."]],
   ["2026-12-26.36", ["Calendrier et Archives : seul le prochain match est ouvert ; les autres se replient. Touche « Voir les joueurs » pour les ouvrir."]],
   ["2026-12-26.35", ["Ajouter au calendrier : choix simplifiés — Google Agenda, Microsoft Outlook, Apple / iCal et Teams."]],
   ["2026-12-26.33", ["Touche le numéro de version (en bas de la page) pour voir les nouveautés."]],
