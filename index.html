@@ -500,7 +500,7 @@ body.invmode header,body.invmode .tabs{display:none}
 .ctin{display:block;width:100%;box-sizing:border-box;font:400 1rem Barlow,sans-serif;color:var(--ink);background:var(--ice);border:1px solid var(--line);border-radius:8px;padding:9px 10px;resize:vertical}
 .tmainw{position:relative;display:flex;align-items:stretch;width:100%}
 .tmainw .tmain{flex:1}
-.mcalbtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;cursor:pointer;padding:6px;border-radius:8px;line-height:0;color:var(--ice)}
+.mcalbtn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:transparent;border:0;cursor:pointer;padding:6px;border-radius:8px;line-height:0;color:var(--onfill)}
 .tmain[aria-selected="false"] + .mcalbtn{color:var(--ink)}
 .mcalbtn:hover{background:rgba(127,127,127,.2)}
 .mcalbox{max-width:760px!important}
@@ -4247,7 +4247,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-27.6";
+const APP_VERSION = "2026-12-27.7";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4312,7 +4312,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
-  ["2026-12-27.6", ["Mode sombre : touche le bouton rond juste au-dessus de « À jour » pour passer du mode clair au mode sombre."]],
+  ["2026-12-27.7", ["Mode sombre : touche le bouton rond juste au-dessus de « À jour » pour passer du mode clair au mode sombre."]],
   ["2026-12-27.1", ["L’app s’ouvre maintenant même sans réseau (vestiaires, aréna) avec les dernières données : calendrier, alignements, joueurs et contacts d’urgence."]],
   ["2026-12-26.50", ["Calendrier de la saison : ton dernier aiguisage de patins y apparaît (case bleu pâle avec un patin), visible seulement par toi."]],
   ["2026-12-26.49", ["Champs de date : un clic n’importe où dans le champ ouvre le calendrier."]],
