@@ -237,6 +237,14 @@ body.dragging .tip{display:none!important}
 .appver{text-align:center;margin:2px 0 14px;font-size:.8rem;color:var(--muted)}
 #appVer{background:none;border:0;padding:2px 4px;font:inherit;color:inherit;text-decoration:underline dotted;cursor:pointer}
 #appVerMsg{font-weight:600}
+.privlink{background:none;border:0;padding:2px 4px;font:inherit;color:inherit;text-decoration:underline dotted;cursor:pointer}
+.ovbox.privbox{max-width:560px}
+.privtxt{font-size:.94rem;line-height:1.45}
+.privtxt p{margin:0 0 8px}
+.privtxt h4{margin:14px 0 4px;font:800 1.05rem "Barlow Condensed",sans-serif;color:var(--ink)}
+.privtxt ul{margin:0 0 6px;padding-left:20px}
+.privtxt li{margin:3px 0}
+.privwho{margin-top:12px!important;font-size:.85rem;color:var(--muted)}
 .robadge{font:600 .85rem Barlow,sans-serif;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:4px 10px;white-space:nowrap}
 .game.ro .chips .chip{cursor:pointer}
 .ainfo{background:var(--board)!important;color:var(--ink)!important;border:1px solid var(--line)}
@@ -778,6 +786,32 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   </section>
 
   <section id="invite" hidden></section>
+  <div class="ov" id="privOv" hidden role="dialog" aria-modal="true" aria-labelledby="privTitle">
+    <div class="ovbox privbox">
+      <div class="ovhead"><span id="privTitle">Confidentialité</span><button class="ovx" data-priv="close" aria-label="Fermer">×</button></div>
+      <div class="privtxt">
+        <p>Cette application sert seulement à organiser le Hockey du dimanche entre les joueurs du groupe. Elle n’a <b>aucune publicité</b>, <b>aucun outil de suivi</b> et <b>aucun témoin (cookie) de profilage</b>.</p>
+        <h4>Ce que l’application garde</h4>
+        <ul>
+          <li><b>Pour organiser les matchs :</b> ton nom, tes présences et absences (avec la raison, si tu en donnes une), les alignements, les remplaçants et les paiements.</li>
+          <li><b>Si tu choisis de les entrer</b> (✏️ Mes infos, facultatif) : ton cellulaire, ton courriel, ton contact d’urgence, ton aiguisage de patins et tes statistiques.</li>
+          <li><b>Sur ton appareil :</b> le nom que tu as choisi et une copie des données pour un affichage rapide. Rien d’autre.</li>
+        </ul>
+        <h4>Qui voit quoi</h4>
+        <ul>
+          <li><b>Les joueurs de la liste</b> voient le calendrier, les présences, les alignements, les stats et les infos que chacun a choisi de partager (cellulaire, courriel, contact d’urgence).</li>
+          <li><b>Seul l’administrateur</b> voit les paiements (les montants reçus et les montants non payés), les messages et le journal des changements.</li>
+          <li><b>Un remplaçant</b> voit seulement la page d’invitation de son match.</li>
+          <li>Un joueur retiré de la liste n’a plus accès à rien.</li>
+        </ul>
+        <h4>Où c’est gardé</h4>
+        <p>Les données sont dans une feuille Google de l’administrateur, et le site est hébergé sur GitHub. Elles ne sont ni vendues ni partagées avec qui que ce soit.</p>
+        <h4>Effacer tes infos</h4>
+        <p>Tu peux vider tes infos toi-même dans <b>Joueurs › ✏️ Mes infos</b>. Pour toute autre demande, écris à l’administrateur avec « Contacter l’administrateur ».</p>
+        <p class="privwho">Responsable : Eric Marchand, administrateur</p>
+      </div>
+    </div>
+  </div>
   <div class="ov" id="verOv" hidden role="dialog" aria-modal="true" aria-labelledby="verTitle">
     <div class="ovbox verbox">
       <div class="ovhead"><span id="verTitle">Nouveautés</span><button class="ovx" data-ver="close" aria-label="Fermer">×</button></div>
@@ -952,7 +986,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   </div>
   <div class="contactwrap" id="contactWrap"><button class="btn ghost" id="contactBtn">Contacter l’administrateur</button></div>
   <p class="copyr">© 2026 Eric Marchand · Hockey du dimanche</p>
-  <p class="appver"><button type="button" id="appVer" title="Voir les nouveautés et vérifier les mises à jour">Version <span id="appVerN"></span></button> <span id="appVerMsg" aria-live="polite"></span></p>
+  <p class="appver"><button type="button" id="privBtn" class="privlink">Confidentialité</button> · <button type="button" id="appVer" title="Voir les nouveautés et vérifier les mises à jour">Version <span id="appVerN"></span></button> <span id="appVerMsg" aria-live="polite"></span></p>
 </main>
 
 <script>
@@ -4118,7 +4152,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.41";
+const APP_VERSION = "2026-12-26.42";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4160,6 +4194,7 @@ async function checkUpdate(force, manual){
 }
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-26.42", ["Nouveau lien « Confidentialité » au bas de la page : ce que l’app garde, qui voit quoi et comment effacer tes infos."]],
   ["2026-12-26.41", ["Calendrier de la saison : passe la souris sur une date pour voir la date et de quel match il s’agit (ex. Match 9/20)."]],
   ["2026-12-26.38", ["Nouveautés : quand une nouvelle version est trouvée, l’app se met à jour tout de suite."]],
   ["2026-12-26.39", ["Calendrier de la saison (icône) : s’ouvre au mois en cours, avec le titre et la légende toujours visibles en haut."]],
@@ -4196,6 +4231,9 @@ document.getElementById("appVer").addEventListener("click", async () => {
   st.textContent = r === "new" ? "Nouvelle version trouvée : mise à jour…" : r === "ok" ? "✓ L’app est à jour" : r === "local" ? "Aperçu (pas de vérification)" : "Vérification impossible (pas de connexion)";
   st.className = "verstat" + (r === "ok" ? " ok" : r === "new" ? " new" : "");
 });
+document.getElementById("privBtn").addEventListener("click", () => { document.getElementById("privOv").hidden = false; const b = document.querySelector("#privOv .ovx"); if(b) b.focus(); });
+document.getElementById("privOv").addEventListener("click", e => { if(e.target.id === "privOv" || e.target.closest("[data-priv=close]")) document.getElementById("privOv").hidden = true; });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !document.getElementById("privOv").hidden) document.getElementById("privOv").hidden = true; });
 document.getElementById("verOv").addEventListener("click", e => { if(e.target.id === "verOv" || e.target.closest("[data-ver=close]")){ document.getElementById("verOv").hidden = true; if(updPending && !busyTyping()){ updPending = false; applyUpdate(); } } });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !document.getElementById("verOv").hidden) document.getElementById("verOv").hidden = true; });
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") checkUpdate(); });
