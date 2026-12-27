@@ -4107,7 +4107,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.37";
+const APP_VERSION = "2026-12-26.38";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4136,7 +4136,11 @@ async function checkUpdate(force, manual){
     if(m && m[1] !== APP_VERSION){
       res = "new";
       let tried = null; try{ tried = sessionStorage.getItem("hockey-upd-tried"); }catch(e){}
-      if(manual){ try{ sessionStorage.removeItem("hockey-upd-tried"); }catch(e){} applyUpdate(); }
+      if(manual){
+        // Vérification demandée à la main : on recharge tout de suite (après avoir montré le message un instant)
+        try{ sessionStorage.removeItem("hockey-upd-tried"); }catch(e){}
+        setTimeout(() => { document.querySelectorAll(".ov").forEach(o => o.hidden = true); updPending = false; applyUpdate(); }, 900);
+      }
       else if(tried !== APP_VERSION) applyUpdate();   // une seule tentative par version, pour ne jamais tourner en boucle
     }
   }catch(e){}
@@ -4145,6 +4149,7 @@ async function checkUpdate(force, manual){
 }
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-26.38", ["Nouveautés : quand une nouvelle version est trouvée, l’app se met à jour tout de suite."]],
   ["2026-12-26.37", ["Calendrier de la saison (icône) : s’ouvre en haut, et le titre et la légende restent visibles en défilant."]],
   ["2026-12-26.36", ["Calendrier et Archives : seul le prochain match est ouvert ; les autres se replient. Touche « Voir les joueurs » pour les ouvrir."]],
   ["2026-12-26.35", ["Ajouter au calendrier : choix simplifiés — Google Agenda, Microsoft Outlook, Apple / iCal et Teams."]],
@@ -4179,7 +4184,7 @@ document.getElementById("appVer").addEventListener("click", async () => {
   st.textContent = r === "new" ? "Nouvelle version trouvée : mise à jour…" : r === "ok" ? "✓ L’app est à jour" : r === "local" ? "Aperçu (pas de vérification)" : "Vérification impossible (pas de connexion)";
   st.className = "verstat" + (r === "ok" ? " ok" : r === "new" ? " new" : "");
 });
-document.getElementById("verOv").addEventListener("click", e => { if(e.target.id === "verOv" || e.target.closest("[data-ver=close]")) document.getElementById("verOv").hidden = true; });
+document.getElementById("verOv").addEventListener("click", e => { if(e.target.id === "verOv" || e.target.closest("[data-ver=close]")){ document.getElementById("verOv").hidden = true; if(updPending && !busyTyping()){ updPending = false; applyUpdate(); } } });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !document.getElementById("verOv").hidden) document.getElementById("verOv").hidden = true; });
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") checkUpdate(); });
 document.addEventListener("focusout", () => { if(updPending) setTimeout(() => { if(updPending && !busyTyping()){ updPending = false; applyUpdate(); } }, 1500); });
