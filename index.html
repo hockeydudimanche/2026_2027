@@ -517,11 +517,25 @@ body.invmode header,body.invmode .tabs{display:none}
 .mgrid .d.today{outline:2.5px solid var(--blue);outline-offset:-1px;font-weight:800;color:var(--ink)}
 .mgrid button.d{border:0;font:700 .85rem Barlow,sans-serif;cursor:pointer;color:var(--ice);background:var(--ink)}
 
-.mgrid button.d.past{opacity:.45}
+.mgrid button.d.past{background:#A3ADB8;color:#fff}
+.mgrid button.d.ex.past{background:#F8E2A2;color:#7A6A30}
+.mgrid button.d.op.past{background:transparent;border-color:#A3ADB8;color:#8A96A3}
+.mgrid button.d.cx.past{background:#E9A3AC}
 .mgrid button.d.nx{background:#1E8E3E;color:#fff}
 .mgrid button.d.op{background:transparent;color:var(--ink);border:2px dashed var(--ink);padding:3px 0}
 .mgrid button.d.ex{background:#F5B800;color:#1a1a1a}
 .mgrid button.d.cx{background:var(--red);color:#fff;text-decoration:line-through}
+/* Mon dernier aiguisage : case bleu pâle avec un petit patin */
+.mgrid .d.sk{position:relative}
+.mgrid div.d.sk{background:#DCEBFA;color:var(--blue);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--blue)}
+.mgrid .d.sk::after{content:"";position:absolute;top:-7px;right:-6px;width:15px;height:15px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M6 3h5v6l6 2.5c1.5.6 2.5 2 2.5 3.5H6z%27 fill=%27%231D5FBF%27/%3E%3Cpath d=%27M3.5 19h17%27 stroke=%27%230F2236%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M8 15v4M16 15v4%27 stroke=%27%230F2236%27 stroke-width=%271.6%27/%3E%3C/svg%3E") center/12px no-repeat;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.lg.skl{background:#DCEBFA url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M6 3h5v6l6 2.5c1.5.6 2.5 2 2.5 3.5H6z%27 fill=%27%231D5FBF%27/%3E%3Cpath d=%27M3.5 19h17%27 stroke=%27%230F2236%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M8 15v4M16 15v4%27 stroke=%27%230F2236%27 stroke-width=%271.6%27/%3E%3C/svg%3E") center/11px no-repeat!important;border:1.5px solid var(--blue);font-size:0;width:16px;height:16px}
+@media (hover:hover){
+  .mgrid > :nth-child(7n):hover::after,.mgrid > :nth-child(7n-1):hover::after,.mgrid > div.d.sk:nth-child(7n):hover::before,.mgrid > div.d.sk:nth-child(7n-1):hover::before{left:auto!important;right:-2px}
+  .mgrid > button:nth-child(7n):hover::before,.mgrid > button:nth-child(7n-1):hover::before{left:auto;right:10px}
+  .mgrid button.d.sk:hover::after{top:auto;right:auto;width:auto;height:auto;border-radius:8px;padding:6px 10px;font-size:.82rem;line-height:1.35;background:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+  .mgrid div.d.sk:hover::before{content:attr(data-tip2) "\A" attr(data-tip);white-space:pre;position:absolute;bottom:calc(100% + 8px);left:-2px;z-index:5;background:var(--ink);color:#fff;font:600 .82rem/1.35 Barlow,sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;text-align:left}
+}
 .game.flash{animation:gflash 1.4s ease}
 @keyframes gflash{0%,40%{box-shadow:0 0 0 4px #1E8E3E}100%{box-shadow:none}}
 .whoconf{margin:0 0 12px!important;border:2px solid var(--blue)!important}
@@ -839,7 +853,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   <div class="ov" id="mcalOv" hidden role="dialog" aria-modal="true" aria-labelledby="mcalTitle">
     <div class="ovbox mcalbox">
       <div class="ovhead"><span id="mcalTitle">Calendrier de la saison</span><button class="ovx" data-mc="close" aria-label="Fermer">×</button></div>
-      <div class="mcalleg"><span><i class="lg reg"></i>Match</span><span><i class="lg nx"></i>Prochain</span><span><i class="lg op"></i>Option</span><span><i class="lg ex"></i>Extra</span><span><i class="lg cx"></i>Annulé</span></div>
+      <div class="mcalleg"><span><i class="lg reg"></i>Match</span><span><i class="lg nx"></i>Prochain</span><span><i class="lg op"></i>Option</span><span><i class="lg ex"></i>Extra</span><span><i class="lg cx"></i>Annulé</span><span id="mcalSkLeg" hidden><i class="lg skl"></i>Mon dernier aiguisage</span></div>
       <div id="mcalBody"></div>
       <p class="hint" style="margin:8px 0 0">Touche un match pour aller à sa carte.</p>
     </div>
@@ -3388,6 +3402,11 @@ document.getElementById("joueurs").addEventListener("input", e => {
   if(e.target.classList.contains("st-in")) stRecalc();
   if(e.target.type === "tel"){ const f = fmtPhone(e.target.value); if(f !== e.target.value) e.target.value = f; }
 });
+// Champ de date : un clic n’importe où ouvre le calendrier (pas seulement sur l’icône)
+document.addEventListener("click", e => {
+  const i = e.target.closest && e.target.closest('input[type="date"]');
+  if(i && !i.disabled && !i.readOnly && typeof i.showPicker === "function"){ try{ i.showPicker(); }catch(err){} }
+});
 document.getElementById("joueurs").addEventListener("change", e => {
   if(e.target.classList.contains("skin")){
     const row = e.target.closest(".skrow"), k = e.target.dataset.k;
@@ -4026,6 +4045,10 @@ function renderMonthCal(){
   const next = games.find(g => effD(g[0]) >= t && !isCancelled(g[0]));
   const byDay = {}; games.forEach(g => { byDay[effD(g[0])] = g; });
   const numOf = {}; let rn = 0; GAMES.forEach(g => { if(g[1] === 0) numOf[g[0]] = ++rn; });
+  // Mon dernier aiguisage : seulement celui du joueur connecté
+  const myK = keyOfName(who()), mySk = myK ? skateOf(myK) : {date:"", roh:""};
+  const skTip = mySk.date ? `Mon dernier aiguisage${mySk.roh ? " · " + rohLbl(mySk.roh) : ""}` : "";
+  document.getElementById("mcalSkLeg").hidden = !mySk.date;
   const first = new Date(effD(games[0][0]) + "T12:00"), last = new Date(effD(games[games.length-1][0]) + "T12:00");
   let html = "", y = first.getFullYear(), m = first.getMonth();
   while(y < last.getFullYear() || (y === last.getFullYear() && m <= last.getMonth())){
@@ -4041,7 +4064,10 @@ function renderMonthCal(){
         const lbl = `${fmtDate(ds)}${cx ? " (annulé)" : ""}${type === 1 ? " (option)" : type === 2 ? " (extra)" : ""}, ${timeLbl(effT(orig))}`;
         // Infobulle au survol (ordinateur) : quel match sur 20, ou option / extra
         const which = cx ? "Match annulé" : type === 0 ? `Match ${numOf[orig]}/${REG_TOTAL}` : type === 1 ? `Partie en option${c0.confirmed[orig] ? " · confirmée" : ""}` : "Extra match";
-        cells += `<button class="${cls}" data-mc="go" data-date="${orig}" data-tip="${esc(which)}" data-tip2="${esc(fmtDate(ds) + ", " + timeLbl(effT(orig)))}" aria-label="${esc(which + " · " + lbl)}">${d}</button>`;
+        const skHere = mySk.date === ds;
+        cells += `<button class="${cls}${skHere ? " sk" : ""}" data-mc="go" data-date="${orig}" data-tip="${esc(which)}${skHere ? "&#10;⛸ " + esc(skTip) : ""}" data-tip2="${esc(fmtDate(ds) + ", " + timeLbl(effT(orig)))}" aria-label="${esc(which + " · " + lbl + (skHere ? " · " + skTip : ""))}">${d}</button>`;
+      } else if(mySk.date === ds){
+        cells += `<div class="d sk${ds === t ? " today" : ""}" tabindex="0" data-tip="${esc(skTip)}" data-tip2="${esc(fmtDate(ds))}" aria-label="${esc(fmtDate(ds) + " · " + skTip)}">${d}</div>`;
       } else cells += `<div class="d${ds === t ? " today" : ""}">${d}</div>`;
     }
     html += `<div class="mon"><h3>${esc(name)}</h3><div class="mgrid">${cells}</div></div>`;
@@ -4177,7 +4203,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-26.48";
+const APP_VERSION = "2026-12-26.50";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4219,6 +4245,8 @@ async function checkUpdate(force, manual){
 }
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-26.50", ["Calendrier de la saison : ton dernier aiguisage de patins y apparaît (⛸), visible seulement par toi."]],
+  ["2026-12-26.49", ["Champs de date : un clic n’importe où dans le champ ouvre le calendrier."]],
   ["2026-12-26.48", ["Joueurs : sur ta fiche, la date et le type d’aiguisage se modifient directement (enregistrement automatique)."]],
   ["2026-12-26.42", ["Nouveau lien « Confidentialité » au bas de la page : ce que l’app garde, qui voit quoi et comment effacer tes infos."]],
   ["2026-12-26.41", ["Calendrier de la saison : passe la souris sur une date pour voir la date et de quel match il s’agit (ex. Match 9/20)."]],
