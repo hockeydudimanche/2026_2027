@@ -34,9 +34,6 @@
   --line:#2A3B4B; --red:#EF4A5E; --redbg:#3A1820; --blue:#6E9BE6; --good:#5CC99A; --goodbg:#163428;
   --warn:#E8AE55; --warnbg:#3A2C14; --opt:#9ACD63; --optbg:#22331A; --chipbg:#2A3846; --chipbd:#3A4A5A; --fill:#25507E; --onfill:#FFFFFF; --field:#0F1C28; color-scheme: dark;
 }
-/* Mode sombre : contour blanc autour de l’Équipe Noire pour la détacher du fond */
-:root[data-theme="dark"] .luB{border-color:#FFFFFF}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .luB{border-color:#FFFFFF}}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 60px)}
@@ -138,6 +135,10 @@ h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:
   .lutoggle{display:none!important}
 }
 .luW{background:#fff;color:#151515}
+/* Contour à l’intérieur de chaque équipe : visible en mode clair comme en mode sombre */
+.lu.luW,.lu.luB{padding:16px}
+.lu.luW{border-color:#fff;outline:2px solid #151515;outline-offset:-6px}
+.lu.luB{border-color:#151515;outline:2px solid #fff;outline-offset:-6px}
 .luB{background:#151515;color:#fff}
 .lu h2{font:800 1.5rem/1.1 "Barlow Condensed",sans-serif;margin:0}
 .luhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -4247,7 +4248,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-27.7";
+const APP_VERSION = "2026-12-28.2";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4312,6 +4313,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-28.2", ["Équipes Blanc et Noire : un contour à l’intérieur de chaque équipe, visible en mode clair comme en mode sombre."]],
   ["2026-12-27.7", ["Mode sombre : touche le bouton rond juste au-dessus de « À jour » pour passer du mode clair au mode sombre."]],
   ["2026-12-27.1", ["L’app s’ouvre maintenant même sans réseau (vestiaires, aréna) avec les dernières données : calendrier, alignements, joueurs et contacts d’urgence."]],
   ["2026-12-26.50", ["Calendrier de la saison : ton dernier aiguisage de patins y apparaît (case bleu pâle avec un patin), visible seulement par toi."]],
