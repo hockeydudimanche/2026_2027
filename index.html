@@ -4129,7 +4129,7 @@ function openMonthCal(){ mcalFocus = document.activeElement; renderMonthCal(); d
   // Téléphone (pas de souris) : toucher la date de mon dernier aiguisage affiche la même info quelques secondes
   body.addEventListener("click", e => {
     const d = e.target.closest(".mgrid div.d.sk"); if(!d) return;
-    showTip(d); tipTimer = setTimeout(hide, 4000);
+    showTip(d); tipTimer = setTimeout(hide, 3000);
   });
   document.addEventListener("touchstart", e => { if(!tip.hidden && !e.target.closest(".mgrid div.d.sk")) hide(); }, {passive:true});
   body.addEventListener("mouseout", e => { if(!matchMedia("(hover:hover)").matches) return;   // au toucher : on garde l’info affichée
@@ -4260,7 +4260,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-28.3";
+const APP_VERSION = "2026-12-28.4";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4325,7 +4325,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
-  ["2026-12-28.3", ["Calendrier de la saison (téléphone) : touche la date de ton dernier aiguisage pour voir la date et le type."]],
+  ["2026-12-28.4", ["Calendrier de la saison (téléphone) : touche la date de ton dernier aiguisage pour voir la date et le type."]],
   ["2026-12-28.2", ["Équipes Blanc et Noire : un contour à l’intérieur de chaque équipe, visible en mode clair comme en mode sombre."]],
   ["2026-12-27.7", ["Mode sombre : touche le bouton rond juste au-dessus de « À jour » pour passer du mode clair au mode sombre."]],
   ["2026-12-27.1", ["L’app s’ouvre maintenant même sans réseau (vestiaires, aréna) avec les dernières données : calendrier, alignements, joueurs et contacts d’urgence."]],
