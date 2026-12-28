@@ -536,7 +536,7 @@ body.invmode header,body.invmode .tabs{display:none}
 .mctip{position:fixed;z-index:80;background:var(--fill);color:var(--onfill);font:600 .82rem/1.4 Barlow,sans-serif;padding:6px 10px;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap}
 .mctsk{display:flex;align-items:center;gap:5px}
 .mctico{display:inline-block;width:15px;height:15px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M6 3h5v6l6 2.5c1.5.6 2.5 2 2.5 3.5H6z%27 fill=%27%231D5FBF%27/%3E%3Cpath d=%27M3.5 19h17%27 stroke=%27%230F2236%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M8 15v4M16 15v4%27 stroke=%27%230F2236%27 stroke-width=%271.6%27/%3E%3C/svg%3E") center/12px no-repeat}
-.mgrid div.d.sk{background:#DCEBFA;color:var(--blue);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--blue)}
+.mgrid div.d.sk{cursor:pointer;background:#DCEBFA;color:var(--blue);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--blue)}
 .mgrid .d.sk::after{content:"";position:absolute;top:-7px;right:-6px;width:15px;height:15px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M6 3h5v6l6 2.5c1.5.6 2.5 2 2.5 3.5H6z%27 fill=%27%231D5FBF%27/%3E%3Cpath d=%27M3.5 19h17%27 stroke=%27%230F2236%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M8 15v4M16 15v4%27 stroke=%27%230F2236%27 stroke-width=%271.6%27/%3E%3C/svg%3E") center/12px no-repeat;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .lg.skl{background:#DCEBFA url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Cpath d=%27M6 3h5v6l6 2.5c1.5.6 2.5 2 2.5 3.5H6z%27 fill=%27%231D5FBF%27/%3E%3Cpath d=%27M3.5 19h17%27 stroke=%27%230F2236%27 stroke-width=%272%27 stroke-linecap=%27round%27/%3E%3Cpath d=%27M8 15v4M16 15v4%27 stroke=%27%230F2236%27 stroke-width=%271.6%27/%3E%3C/svg%3E") center/11px no-repeat!important;border:1.5px solid var(--blue);font-size:0;width:16px;height:16px}
 
@@ -4110,8 +4110,9 @@ function openMonthCal(){ mcalFocus = document.activeElement; renderMonthCal(); d
 (() => {
   const tip = document.getElementById("mcTip"), body = document.getElementById("mcalBody");
   const hide = () => { tip.hidden = true; };
-  body.addEventListener("mouseover", e => {
-    const d = e.target.closest(".mgrid [data-tip2]"); if(!d || !matchMedia("(hover:hover)").matches) return;
+  let tipTimer = 0;
+  const showTip = d => {
+    clearTimeout(tipTimer);
     tip.innerHTML = `<div>${esc(d.dataset.tip2)}</div>${d.dataset.tip ? `<div>${esc(d.dataset.tip)}</div>` : ""}${d.dataset.sk ? `<div class="mctsk"><i class="mctico" aria-hidden="true"></i>${esc(d.dataset.sk)}</div>` : ""}`;
     tip.hidden = false;
     const r = d.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
@@ -4120,8 +4121,19 @@ function openMonthCal(){ mcalFocus = document.activeElement; renderMonthCal(); d
     if(x < 8) x = 8;
     if(y < 8) y = r.bottom + 8;
     tip.style.left = x + "px"; tip.style.top = y + "px";
+  };
+  body.addEventListener("mouseover", e => {
+    const d = e.target.closest(".mgrid [data-tip2]"); if(!d || !matchMedia("(hover:hover)").matches) return;
+    showTip(d);
   });
-  body.addEventListener("mouseout", e => { if(!e.relatedTarget || !e.relatedTarget.closest || e.relatedTarget.closest(".mgrid [data-tip2]") !== e.target.closest(".mgrid [data-tip2]")) hide(); });
+  // Téléphone (pas de souris) : toucher la date de mon dernier aiguisage affiche la même info quelques secondes
+  body.addEventListener("click", e => {
+    const d = e.target.closest(".mgrid div.d.sk"); if(!d) return;
+    showTip(d); tipTimer = setTimeout(hide, 4000);
+  });
+  document.addEventListener("touchstart", e => { if(!tip.hidden && !e.target.closest(".mgrid div.d.sk")) hide(); }, {passive:true});
+  body.addEventListener("mouseout", e => { if(!matchMedia("(hover:hover)").matches) return;   // au toucher : on garde l’info affichée
+    if(!e.relatedTarget || !e.relatedTarget.closest || e.relatedTarget.closest(".mgrid [data-tip2]") !== e.target.closest(".mgrid [data-tip2]")) hide(); });
   document.getElementById("mcalOv").addEventListener("scroll", hide, true);
 })();
 function closeMonthCal(){ document.getElementById("mcTip").hidden = true; document.getElementById("mcalOv").hidden = true; if(mcalFocus && mcalFocus.isConnected) mcalFocus.focus(); }
@@ -4248,7 +4260,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-28.2";
+const APP_VERSION = "2026-12-28.3";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4313,6 +4325,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-28.3", ["Calendrier de la saison (téléphone) : touche la date de ton dernier aiguisage pour voir la date et le type."]],
   ["2026-12-28.2", ["Équipes Blanc et Noire : un contour à l’intérieur de chaque équipe, visible en mode clair comme en mode sombre."]],
   ["2026-12-27.7", ["Mode sombre : touche le bouton rond juste au-dessus de « À jour » pour passer du mode clair au mode sombre."]],
   ["2026-12-27.1", ["L’app s’ouvre maintenant même sans réseau (vestiaires, aréna) avec les dernières données : calendrier, alignements, joueurs et contacts d’urgence."]],
