@@ -1558,7 +1558,7 @@ function keyOfName(n){
 function kickIfRemoved(){
   const k = keyOfName(who());
   if(!k || !isOff(k) || k === "p:4") return false;
-  ls.del(K.who); ls.del(K.code); ls.del(K.verified); ls.del("hockey-ice-cache"); iceAll = null;
+  ls.del(K.who); ls.del(K.code); ls.del("hockey-help-adm"); ls.del(K.verified); ls.del("hockey-ice-cache"); iceAll = null;
   try{ sessionStorage.setItem("hockey-removed", "1"); }catch(e){}
   start(); return true;
 }
@@ -2992,7 +2992,7 @@ document.getElementById("adminMenu").addEventListener("toggle", () => {
   if(document.getElementById("adminMenu").open) setTimeout(() => { const c = document.getElementById("codeIn"); if(c && c.offsetParent) c.focus(); }, 30);
 });
 document.getElementById("quickOut").addEventListener("click", () => {
-  ls.del(K.code); document.getElementById("adminMenu").removeAttribute("open");
+  ls.del(K.code); ls.del("hockey-help-adm"); document.getElementById("adminMenu").removeAttribute("open");
   showTab("calendrier"); render(); renderFoot(true);
 });
 // Entrée dans la case du code = Valider
@@ -3036,7 +3036,7 @@ document.getElementById("adminBox").addEventListener("click", async e => {
     send({type:"settings", installOnly:true, installBan:on}, on ? "Bannière Installer l’application activée" : "Bannière Installer l’application désactivée");
     renderFoot(true); renderInstall();
   } else if(b.id === "adminOut"){
-    ls.del(K.code); document.getElementById("adminMenu").removeAttribute("open"); showTab("calendrier"); render(); renderFoot(true);
+    ls.del(K.code); ls.del("hockey-help-adm"); document.getElementById("adminMenu").removeAttribute("open"); showTab("calendrier"); render(); renderFoot(true);
   }
 });
 
@@ -4222,12 +4222,12 @@ function start(){
   // Orthographe corrigée d’un nom (ex. accent retiré) : mettre à jour le nom enregistré sur l’appareil
   // Nom corrigé par l’admin (ou accent retiré) : mettre à jour le nom enregistré sur l’appareil
   if(who()){ const wk = keyOfName(who()); if(wk && !isOff(wk) && kFull(wk) !== who()){ ls.set(K.who, kFull(wk)); if(ls.get(K.verified)) ls.set(K.verified, kFull(wk)); } }
-  if(who() && keyOfName(who()) && isOff(keyOfName(who())) && keyOfName(who()) !== "p:4"){ ls.del(K.who); ls.del(K.code); ls.del(K.verified); try{ sessionStorage.setItem("hockey-removed", "1"); }catch(e){} }
+  if(who() && keyOfName(who()) && isOff(keyOfName(who())) && keyOfName(who()) !== "p:4"){ ls.del(K.who); ls.del(K.code); ls.del("hockey-help-adm"); ls.del(K.verified); try{ sessionStorage.setItem("hockey-removed", "1"); }catch(e){} }
   // Accès réservé aux joueurs de la liste : un nom tapé à la main (ancienne version) doit rechoisir
-  if(who() && !ALLK.some(k => kFull(k) === who())){ ls.del(K.who); ls.del(K.code); ls.del(K.verified); }
+  if(who() && !ALLK.some(k => kFull(k) === who())){ ls.del(K.who); ls.del(K.code); ls.del("hockey-help-adm"); ls.del(K.verified); }
   // Un nom d'administrateur n'est accepté que si le code a été validé sur cet appareil
   if(who() && isProtected(who()) && ls.get(K.verified) !== who()){
-    if(adminCode()) ls.set(K.verified, who()); else { ls.del(K.who); ls.del(K.code); }
+    if(adminCode()) ls.set(K.verified, who()); else { ls.del(K.who); ls.del(K.code); ls.del("hockey-help-adm"); }
   }
   if(!who()){
     document.getElementById("whoLock").hidden = true;
@@ -4325,7 +4325,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-28.10";
+const APP_VERSION = "2026-12-28.11";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4390,6 +4390,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-28.11", ["Aide : les joueurs voient seulement ce qui les concerne. La section de l’administrateur n’est plus dans l’app ; elle vient de la feuille Google, seulement avec le code admin."]],
   ["2026-12-28.10", ["Nouveau lien « Aide » au bas de la page : comment utiliser l’app, question par question."]],
   ["2026-12-28.9", ["Contact d’urgence : le champ s’appelle simplement « Lien », pour les joueurs comme pour l’admin."]],
   ["2026-12-28.6", ["Changements plus fluides : quand tu fais plusieurs changements de suite (ex. échanger 2 joueurs dans l’alignement), rien ne disparaît un instant avant de réapparaître.", "Un changement ne peut plus être effacé par une actualisation automatique qui arrive au même moment."]],
@@ -4437,33 +4438,20 @@ document.getElementById("appVer").addEventListener("click", async () => {
   st.textContent = r === "new" ? "Nouvelle version trouvée : mise à jour…" : r === "ok" ? "✓ L’app est à jour" : r === "local" ? "Aperçu (pas de vérification)" : "Vérification impossible (pas de connexion)";
   st.className = "verstat" + (r === "ok" ? " ok" : r === "new" ? " new" : "");
 });
-const HELP_ADMIN = `<h4 class="helpadm">Pour l’administrateur seulement</h4>
-        <details><summary>🔗 Envoyer l’app à un joueur</summary>
-          <p>Ouvre <b>Admin ▾ › Options admin</b> et touche <b>Copier le lien</b>. Envoie ce lien complet (il contient l’adresse de la feuille Google). Le lien seul du site ne suffit pas : le joueur verrait « lien incomplet ».</p></details>
-        <details><summary>👥 Ajouter, mettre en pause ou retirer un joueur</summary>
-          <p>Onglet <b>Joueurs</b> : <b>+ Ajouter un joueur</b>. Sur la ligne d’un joueur : <b>Pause</b> (il garde l’accès mais compte absent pendant la pause), <b>Retirer</b> (il perd l’accès à l’app) et ✏️ pour modifier sa fiche.</p></details>
-        <details><summary>🗓️ Ajouter, déplacer ou annuler un match</summary>
-          <p>Dans <b>Calendrier</b>, <b>+ Ajouter un match</b> crée une partie en option ou un extra match. <b>Modifier</b> sur la carte d’un match change la date ou l’heure, ou l’annule.</p></details>
-        <details><summary>💵 Paiements</summary>
-          <p>Onglet <b>Paiements</b> : <b>Marquer payé</b> pour les forfaits, les remplaçants et les parties à la game. Le chiffre rouge sur l’onglet indique ce qui reste à régler ; passe la souris dessus (ordinateur) pour voir le détail.</p></details>
-        <details><summary>📣 Messages et All Call</summary>
-          <p>Onglet <b>Messages</b> : réponds aux joueurs ou envoie un <b>All Call</b> à tout le monde.</p></details>
-        <details><summary>📜 Log et Connexions</summary>
-          <p>Le journal montre chaque <b>changement</b> (absence, alignement, paiement…) et qui l’a fait. La section <b>Connexions</b> montre qui a ouvert l’app et sur quel appareil (touche <b>Actualiser</b>). Ton propre appareil admin n’y apparaît pas.</p></details>
-        <details><summary>🛠️ Mettre l’app à jour (GitHub et Code.gs)</summary>
-          <ol>
-            <li><b>Si Code.gs change :</b> dans Apps Script, colle tout le nouveau code, remets ton code admin à la ligne <code>ADMIN_CODE</code>, puis <b>Déployer › Gérer les déploiements › ✏️ › Nouvelle version › Déployer</b>. Jamais « Nouveau déploiement » (le lien changerait).</li>
-            <li><b>Ensuite</b>, remplace <b>index.html</b> (et sw.js s’il a changé) dans le dossier <b>2026_2027</b> sur GitHub.</li>
-            <li>Les téléphones prennent la nouvelle version tout seuls à la prochaine ouverture.</li>
-          </ol></details>
-        <details><summary>🆘 Un joueur ne peut pas se connecter</summary>
-          <ul>
-            <li>Vérifie qu’il a le <b>lien complet</b> (Copier le lien).</li>
-            <li>Vérifie qu’il est <b>actif</b> dans Joueurs (pas retiré).</li>
-            <li>S’il a choisi le mauvais nom, il peut toucher <b>Changer de nom</b>, ou tu peux corriger son appareil dans <b>Log › Connexions</b>.</li>
-          </ul></details>`;
-document.getElementById("helpBtn").addEventListener("click", () => {
-  document.getElementById("helpAdmin").innerHTML = isAdmin() ? HELP_ADMIN : "";
+// Section admin de l’Aide : servie par la feuille Google seulement avec le code admin (jamais dans le code de la page)
+function helpAdminLoad(){
+  const box = document.getElementById("helpAdmin");
+  if(!isAdmin()){ box.innerHTML = ""; return; }
+  const cached = ls.get("hockey-help-adm");
+  box.innerHTML = cached || `<p class="helpintro">Chargement de la section administrateur…</p>`;
+  if(!syncUrl()) return;
+  fetch(syncUrl() + "?action=helpAdmin&code=" + encodeURIComponent(adminCode() || "") + "&t=" + Date.now()).then(r => r.json()).then(j => {
+    if(!isAdmin()) return;
+    if(j && j.ok && j.html){ ls.set("hockey-help-adm", j.html); box.innerHTML = j.html; }
+    else if(!cached) box.innerHTML = `<p class="helpintro">Section administrateur indisponible pour l’instant.</p>`;
+  }).catch(() => { if(!cached) box.innerHTML = `<p class="helpintro">Section administrateur indisponible hors ligne.</p>`; });
+}document.getElementById("helpBtn").addEventListener("click", () => {
+  helpAdminLoad();
   document.querySelectorAll("#helpOv details[open]").forEach(d => d.open = false);
   document.getElementById("helpOv").hidden = false; const b = document.querySelector("#helpOv .ovx"); if(b) b.focus();
 });
