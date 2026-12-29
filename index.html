@@ -3284,7 +3284,7 @@ function plIceForm(k){
     ${skateFields(k, "my")}
     <span class="pe-infoh">Contact d’urgence</span>
     <div class="pe-row"><label for="icN">Nom</label><input type="text" id="icN" maxlength="40" placeholder="ex. Julie Tremblay" value="${v("iceName")}"></div>
-    <div class="pe-row"><label for="icR">Lien avec le joueur</label><input type="text" id="icR" maxlength="40" placeholder="ex. conjointe, père…" value="${v("iceRel")}"></div>
+    <div class="pe-row"><label for="icR">Lien</label><input type="text" id="icR" maxlength="40" placeholder="ex. conjointe, père…" value="${v("iceRel")}"></div>
     <div class="pe-row"><label for="icT">Téléphone</label><input type="tel" id="icT" maxlength="14" placeholder="(418) 555-0123" inputmode="tel" autocomplete="off" value="${v("iceTel")}"></div>
     <p class="pe-hint" style="margin:0">Laisse une case vide pour ne pas partager cette info. Tu peux tout effacer plus tard.</p>
     <p class="pe-err" id="icErr" aria-live="polite">${esc(plIceMsg)}</p>
@@ -4265,7 +4265,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-28.7";
+const APP_VERSION = "2026-12-28.9";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4330,7 +4330,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
-  ["2026-12-28.7", ["Contact d’urgence : le champ s’appelle maintenant « Lien avec le joueur »."]],
+  ["2026-12-28.9", ["Contact d’urgence : le champ s’appelle simplement « Lien », pour les joueurs comme pour l’admin."]],
   ["2026-12-28.6", ["Changements plus fluides : quand tu fais plusieurs changements de suite (ex. échanger 2 joueurs dans l’alignement), rien ne disparaît un instant avant de réapparaître.", "Un changement ne peut plus être effacé par une actualisation automatique qui arrive au même moment."]],
   ["2026-12-28.4", ["Calendrier de la saison (téléphone) : touche la date de ton dernier aiguisage pour voir la date et le type."]],
   ["2026-12-28.2", ["Équipes Blanc et Noire : un contour à l’intérieur de chaque équipe, visible en mode clair comme en mode sombre."]],
