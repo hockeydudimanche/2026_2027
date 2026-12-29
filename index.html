@@ -2535,13 +2535,16 @@ function busyTyping(){
   const a = document.activeElement;
   return !!pendingAbsent || !!pendingSlot || !!pendingEdit || (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA"));
 }
+let sendGen = 0; // augmente à chaque changement envoyé
 async function refresh(){
   if(!syncUrl() || saving) return;
+  const gen = sendGen;
   try{
     const r = await fetch(syncUrl() + "?action=get&t=" + Date.now());
     const j = await r.json();
     if(!j.ok) throw new Error(j.error || "Réponse invalide");
-    if(saving) return;
+    // Un changement a été fait pendant le chargement : ces données sont déjà périmées, on les ignore
+    if(saving || gen !== sendGen) return;
     setData(j.data); offline = false; markSynced();
     if(busyTyping()){ deferred = true; renderSync(); } else render();
   }catch(e){ offline = true; renderSync(); }
@@ -2553,13 +2556,15 @@ function send(op, desc){
   // Affichage immédiat, puis confirmation par la feuille
   const err = applyOp(D, JSON.parse(JSON.stringify(op)), isAdmin(), who());
   if(err){ renderSync(err, true); return; }
-  saving++; render();
+  saving++; sendGen++; render();
   chain = chain.then(async () => {
     try{
       const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify({op, desc, who: who(), code: adminCode() || ""})});
       const j = await r.json();
-      if(j.data) setData(j.data);
       saving--; offline = false; markSynced();
+      // Plusieurs changements envoyés d’affilée (ex. échange de 2 joueurs) : on attend la dernière réponse,
+      // sinon une réponse intermédiaire réafficherait un état à moitié fait (noms qui disparaissent puis reviennent)
+      if(j.data && saving === 0) setData(j.data);
       render();
       if(!j.ok) renderSync(j.error || "Le changement a été refusé.", true);
     }catch(e){
@@ -4260,7 +4265,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-28.4";
+const APP_VERSION = "2026-12-28.6";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4325,6 +4330,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-28.6", ["Changements plus fluides : quand tu fais plusieurs changements de suite (ex. échanger 2 joueurs dans l’alignement), rien ne disparaît un instant avant de réapparaître.", "Un changement ne peut plus être effacé par une actualisation automatique qui arrive au même moment."]],
   ["2026-12-28.4", ["Calendrier de la saison (téléphone) : touche la date de ton dernier aiguisage pour voir la date et le type."]],
   ["2026-12-28.2", ["Équipes Blanc et Noire : un contour à l’intérieur de chaque équipe, visible en mode clair comme en mode sombre."]],
   ["2026-12-27.7", ["Mode sombre : touche le bouton rond juste au-dessus de « À jour » pour passer du mode clair au mode sombre."]],
