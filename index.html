@@ -264,6 +264,20 @@ input[type="date"]::-webkit-datetime-edit-day-field:focus,input[type="date"]::-w
 .privtxt h4{margin:14px 0 4px;font:800 1.05rem "Barlow Condensed",sans-serif;color:var(--ink)}
 .privtxt ul{margin:0 0 6px;padding-left:20px}
 .privtxt li{margin:3px 0}
+.ovbox.helpbox{max-width:600px}
+.helptxt{font-size:.94rem;line-height:1.45}
+.helpintro{margin:0 0 6px;color:var(--muted);font-size:.88rem}
+.helptxt h4{margin:14px 0 6px;font:800 1.1rem "Barlow Condensed",sans-serif;color:var(--ink)}
+.helptxt h4.helpadm{margin-top:20px;padding-top:12px;border-top:2px solid var(--line);color:var(--blue)}
+.helptxt details{border:1px solid var(--line);border-radius:8px;margin:0 0 6px;background:var(--card,transparent)}
+.helptxt summary{cursor:pointer;padding:9px 12px;font-weight:700;list-style:none;display:flex;align-items:center;gap:6px}
+.helptxt summary::-webkit-details-marker{display:none}
+.helptxt summary::after{content:"▾";display:inline-block;margin-left:auto;opacity:.6;transition:transform .15s}
+.helptxt details[open] summary::after{transform:rotate(180deg)}
+.helptxt details>p,.helptxt details>ul,.helptxt details>ol{margin:0 12px 10px}
+.helptxt details>ul,.helptxt details>ol{padding-left:20px}
+.helptxt li{margin:3px 0}
+.helptxt code{font-size:.85em;background:var(--line);padding:1px 4px;border-radius:4px}
 .privwho{margin-top:12px!important;font-size:.85rem;color:var(--muted)}
 .robadge{font:600 .85rem Barlow,sans-serif;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:4px 10px;white-space:nowrap}
 .game.ro .chips .chip{cursor:pointer}
@@ -840,6 +854,52 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       </div>
     </div>
   </div>
+  <div class="ov" id="helpOv" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="ovbox helpbox">
+      <div class="ovhead"><span id="helpTitle">Aide · Comment ça marche</span><button class="ovx" data-help="close" aria-label="Fermer">×</button></div>
+      <div class="helptxt">
+        <p class="helpintro">Touche une question pour voir la réponse.</p>
+        <h4>Pour tous les joueurs</h4>
+        <details><summary>📱 Installer l’app sur mon téléphone</summary>
+          <p><b>Android (Chrome) :</b> ouvre le lien reçu, touche le menu <b>⋮</b> puis <b>Ajouter à l’écran d’accueil</b> (ou <b>Installer l’application</b>).</p>
+          <p><b>iPhone (Safari) :</b> ouvre le lien dans Safari, touche le bouton <b>Partager</b> (carré avec une flèche), puis <b>Sur l’écran d’accueil</b>.</p>
+          <p>L’icône s’ouvre ensuite comme une vraie app, sans rien télécharger d’un magasin.</p></details>
+        <details><summary>👋 La première fois : choisir mon nom</summary>
+          <p>Touche ton nom dans la liste. L’app s’en souviendra sur cet appareil. Si tu t’es trompé, touche <b>Changer de nom</b> en haut de la page.</p></details>
+        <details><summary>❌ Me marquer absent (ou présent)</summary>
+          <p>Dans <b>Calendrier</b>, touche <b>ton nom</b> sur la carte du match. Tu peux indiquer une raison si tu veux. Ton nom devient rouge et barré.</p>
+          <p>Pour revenir, touche ton nom de nouveau et confirme. Plus tu avises tôt, plus c’est facile de trouver un remplaçant.</p></details>
+        <details><summary>🔁 Inviter un remplaçant</summary>
+          <p>Sous le match, choisis un remplaçant dans la liste (ou <b>+ Nouveau remplaçant…</b>) et touche <b>Ajouter</b>. Ensuite, <b>Partager avec un remplaçant</b> lui envoie un lien vers sa page d’invitation (date, heure, aréna).</p></details>
+        <details><summary>🏒 Voir et faire l’alignement</summary>
+          <p>Touche <b>Alignement</b> sur la carte d’un match pour voir les lignes de l’équipe Blanc et de l’équipe Noire.</p>
+          <p>Pour glisser, <b>tiens le nom enfoncé</b>, puis déplace-le sans lever le doigt (ou le bouton de la souris).</p>
+          <ul>
+            <li><b>Placer un joueur :</b> glisse son nom sur une position, ou touche la position (LW, C, RW…) et choisis-le dans la liste.</li>
+            <li><b>Échanger deux joueurs :</b> glisse l’un sur l’autre.</li>
+            <li><b>Enlever un joueur :</b> glisse une case vide sur lui.</li>
+          </ul></details>
+        <details><summary>✏️ Mes infos et mon contact d’urgence</summary>
+          <p>Dans <b>Joueurs</b>, touche <b>✏️ Mes infos</b>. Tout est facultatif : cellulaire, courriel et contact d’urgence (nom, lien, téléphone).</p>
+          <p>Le contact d’urgence est visible par les autres joueurs : s’il t’arrive quelque chose sur la glace, ils sauront qui appeler.</p></details>
+        <details><summary>⛸️ Mon aiguisage de patins</summary>
+          <p>Dans <b>Joueurs</b>, sur ta ligne, touche la date de <b>Dernier aiguisage</b> et choisis le <b>Type</b> (creux). <b>Voir la charte</b> explique les différents creux. La date apparaît aussi dans ton calendrier de la saison.</p></details>
+        <details><summary>📊 Mes statistiques</summary>
+          <p>Dans <b>Joueurs</b>, chaque joueur peut entrer ses propres statistiques. Sur ta ligne, touche l’icône 📊 et inscris tes buts et tes passes pour chaque match. Les points s’additionnent tout seuls.</p>
+          <p>C’est facultatif. Tout le monde voit les stats de chacun.</p></details>
+        <details><summary>🗓️ Ajouter les matchs à mon agenda et trouver l’aréna</summary>
+          <p><b>Ajouter au calendrier</b> (en haut) met tous les matchs dans Google Agenda, Outlook, Apple ou Teams. <b>Itinéraire</b> ouvre le trajet vers l’aréna. L’icône 🗓️ du bouton Calendrier montre la saison complète mois par mois.</p></details>
+        <details><summary>📶 Pas de réseau à l’aréna ?</summary>
+          <p>L’app s’ouvre quand même avec les dernières données (bandeau <b>Hors ligne</b>). Tu peux tout consulter ; les changements seront possibles dès que le réseau revient.</p>
+          <p>Il faut seulement l’avoir ouverte une fois avec du réseau sur ce téléphone.</p></details>
+        <details><summary>🆕 Mises à jour et nouveautés</summary>
+          <p>L’app se met à jour toute seule. Touche le <b>numéro de version</b> au bas de la page pour voir les nouveautés et vérifier qu’elle est à jour.</p></details>
+        <details><summary>✉️ Une question ou un problème</summary>
+          <p>Touche <b>Contacter l’administrateur</b> pour écrire à Eric directement dans l’app.</p></details>
+        <div id="helpAdmin"></div>
+      </div>
+    </div>
+  </div>
   <div class="ov" id="verOv" hidden role="dialog" aria-modal="true" aria-labelledby="verTitle">
     <div class="ovbox verbox">
       <div class="ovhead"><span id="verTitle">Nouveautés</span><button class="ovx" data-ver="close" aria-label="Fermer">×</button></div>
@@ -1015,7 +1075,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   </div>
   <div class="contactwrap" id="contactWrap"><button class="btn ghost" id="contactBtn">Contacter l’administrateur</button></div>
   <p class="copyr">© 2026 Eric Marchand · Hockey du dimanche</p>
-  <p class="appver"><button type="button" id="privBtn" class="privlink">Confidentialité</button> · <button type="button" id="appVer" title="Voir les nouveautés et vérifier les mises à jour">Version <span id="appVerN"></span></button> <span id="appVerMsg" aria-live="polite"></span></p>
+  <p class="appver"><button type="button" id="helpBtn" class="privlink">Aide</button> · <button type="button" id="privBtn" class="privlink">Confidentialité</button> · <button type="button" id="appVer" title="Voir les nouveautés et vérifier les mises à jour">Version <span id="appVerN"></span></button> <span id="appVerMsg" aria-live="polite"></span></p>
 </main>
 
 <script>
@@ -4265,7 +4325,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-28.9";
+const APP_VERSION = "2026-12-28.10";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4330,6 +4390,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-28.10", ["Nouveau lien « Aide » au bas de la page : comment utiliser l’app, question par question."]],
   ["2026-12-28.9", ["Contact d’urgence : le champ s’appelle simplement « Lien », pour les joueurs comme pour l’admin."]],
   ["2026-12-28.6", ["Changements plus fluides : quand tu fais plusieurs changements de suite (ex. échanger 2 joueurs dans l’alignement), rien ne disparaît un instant avant de réapparaître.", "Un changement ne peut plus être effacé par une actualisation automatique qui arrive au même moment."]],
   ["2026-12-28.4", ["Calendrier de la saison (téléphone) : touche la date de ton dernier aiguisage pour voir la date et le type."]],
@@ -4376,6 +4437,38 @@ document.getElementById("appVer").addEventListener("click", async () => {
   st.textContent = r === "new" ? "Nouvelle version trouvée : mise à jour…" : r === "ok" ? "✓ L’app est à jour" : r === "local" ? "Aperçu (pas de vérification)" : "Vérification impossible (pas de connexion)";
   st.className = "verstat" + (r === "ok" ? " ok" : r === "new" ? " new" : "");
 });
+const HELP_ADMIN = `<h4 class="helpadm">Pour l’administrateur seulement</h4>
+        <details><summary>🔗 Envoyer l’app à un joueur</summary>
+          <p>Ouvre <b>Admin ▾ › Options admin</b> et touche <b>Copier le lien</b>. Envoie ce lien complet (il contient l’adresse de la feuille Google). Le lien seul du site ne suffit pas : le joueur verrait « lien incomplet ».</p></details>
+        <details><summary>👥 Ajouter, mettre en pause ou retirer un joueur</summary>
+          <p>Onglet <b>Joueurs</b> : <b>+ Ajouter un joueur</b>. Sur la ligne d’un joueur : <b>Pause</b> (il garde l’accès mais compte absent pendant la pause), <b>Retirer</b> (il perd l’accès à l’app) et ✏️ pour modifier sa fiche.</p></details>
+        <details><summary>🗓️ Ajouter, déplacer ou annuler un match</summary>
+          <p>Dans <b>Calendrier</b>, <b>+ Ajouter un match</b> crée une partie en option ou un extra match. <b>Modifier</b> sur la carte d’un match change la date ou l’heure, ou l’annule.</p></details>
+        <details><summary>💵 Paiements</summary>
+          <p>Onglet <b>Paiements</b> : <b>Marquer payé</b> pour les forfaits, les remplaçants et les parties à la game. Le chiffre rouge sur l’onglet indique ce qui reste à régler ; passe la souris dessus (ordinateur) pour voir le détail.</p></details>
+        <details><summary>📣 Messages et All Call</summary>
+          <p>Onglet <b>Messages</b> : réponds aux joueurs ou envoie un <b>All Call</b> à tout le monde.</p></details>
+        <details><summary>📜 Log et Connexions</summary>
+          <p>Le journal montre chaque <b>changement</b> (absence, alignement, paiement…) et qui l’a fait. La section <b>Connexions</b> montre qui a ouvert l’app et sur quel appareil (touche <b>Actualiser</b>). Ton propre appareil admin n’y apparaît pas.</p></details>
+        <details><summary>🛠️ Mettre l’app à jour (GitHub et Code.gs)</summary>
+          <ol>
+            <li><b>Si Code.gs change :</b> dans Apps Script, colle tout le nouveau code, remets ton code admin à la ligne <code>ADMIN_CODE</code>, puis <b>Déployer › Gérer les déploiements › ✏️ › Nouvelle version › Déployer</b>. Jamais « Nouveau déploiement » (le lien changerait).</li>
+            <li><b>Ensuite</b>, remplace <b>index.html</b> (et sw.js s’il a changé) dans le dossier <b>2026_2027</b> sur GitHub.</li>
+            <li>Les téléphones prennent la nouvelle version tout seuls à la prochaine ouverture.</li>
+          </ol></details>
+        <details><summary>🆘 Un joueur ne peut pas se connecter</summary>
+          <ul>
+            <li>Vérifie qu’il a le <b>lien complet</b> (Copier le lien).</li>
+            <li>Vérifie qu’il est <b>actif</b> dans Joueurs (pas retiré).</li>
+            <li>S’il a choisi le mauvais nom, il peut toucher <b>Changer de nom</b>, ou tu peux corriger son appareil dans <b>Log › Connexions</b>.</li>
+          </ul></details>`;
+document.getElementById("helpBtn").addEventListener("click", () => {
+  document.getElementById("helpAdmin").innerHTML = isAdmin() ? HELP_ADMIN : "";
+  document.querySelectorAll("#helpOv details[open]").forEach(d => d.open = false);
+  document.getElementById("helpOv").hidden = false; const b = document.querySelector("#helpOv .ovx"); if(b) b.focus();
+});
+document.getElementById("helpOv").addEventListener("click", e => { if(e.target.id === "helpOv" || e.target.closest("[data-help=close]")) document.getElementById("helpOv").hidden = true; });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && !document.getElementById("helpOv").hidden) document.getElementById("helpOv").hidden = true; });
 document.getElementById("privBtn").addEventListener("click", () => { document.getElementById("privOv").hidden = false; const b = document.querySelector("#privOv .ovx"); if(b) b.focus(); });
 document.getElementById("privOv").addEventListener("click", e => { if(e.target.id === "privOv" || e.target.closest("[data-priv=close]")) document.getElementById("privOv").hidden = true; });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && !document.getElementById("privOv").hidden) document.getElementById("privOv").hidden = true; });
