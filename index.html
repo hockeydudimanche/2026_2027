@@ -322,7 +322,7 @@ input[type="date"]::-webkit-datetime-edit-day-field:focus,input[type="date"]::-w
 .st-pts,.st-tot{text-align:center;font:700 1.05rem Barlow,sans-serif;color:var(--ink)}
 .st-pts{background:var(--board);border-radius:8px;padding:8px 0}
 .sttot,.st-tot{border-top:2px solid var(--line);padding-top:8px;margin-top:2px;font-weight:700}
-.st-tot[data-f="p"]{color:var(--red)}
+.st-tot[data-f="p"]{color:var(--ink);background:var(--goodbg);border:2px solid var(--good);border-radius:8px;padding:6px 0;margin-top:6px}
 @media (max-width:420px){.stgrid{grid-template-columns:1fr 56px 56px 48px;gap:6px}.std{font-size:.85rem}}
 .stgrid > span:not(.std){font:700 .8rem Barlow,sans-serif;color:var(--muted);text-align:center}
 .std{font-size:.95rem}
@@ -3345,8 +3345,7 @@ function plStatsForm(k){
   return `<div class="pedit plstats" data-k="${esc(k)}">
     <span class="pe-infoh">${me ? "Mes statistiques" : `Statistiques de ${esc(kFull(k))}`} · buts et passes par match joué (facultatif)</span>
     ${games.length ? `<div class="stgrid"><span></span><span>Buts</span><span>Passes</span><span>Points</span>${games.map(d => { const x = st[d] || {}; return `<span class="std">${esc(fmtDate(effD(d)))}</span><input type="number" class="st-in" data-d="${d}" data-f="g" min="0" max="20" step="1" inputmode="numeric" value="${x.g || 0}" aria-label="Buts le ${esc(fmtDate(effD(d)))}"><input type="number" class="st-in" data-d="${d}" data-f="a" min="0" max="20" step="1" inputmode="numeric" value="${x.a || 0}" aria-label="Passes le ${esc(fmtDate(effD(d)))}"><output class="st-pts" data-d="${d}">${(x.g || 0) + (x.a || 0)}</output>`; }).join("")}
-        <span class="std sttot">Total de la saison</span><output class="st-tot" data-f="g"></output><output class="st-tot" data-f="a"></output><output class="st-tot" data-f="p"></output></div>
-      <p class="pe-hint" style="margin:0">Points = buts + passes (calculés automatiquement).</p>` : `<p class="hint" style="margin:0">Aucun match joué pour l’instant.</p>`}
+        <span class="std sttot">Total de la saison</span><output class="st-tot" data-f="g"></output><output class="st-tot" data-f="a"></output><output class="st-tot" data-f="p"></output></div>` : `<p class="hint" style="margin:0">Aucun match joué pour l’instant.</p>`}
     <p class="pe-err" id="stErr" aria-live="polite"></p>
     <div class="cbtns">${games.length ? `<button class="cbtn yes" data-pl="ssave" data-k="${esc(k)}">Enregistrer</button>` : ""}<button class="cbtn" data-pl="scancel">${games.length ? "Annuler" : "Fermer"}</button></div></div>`;
 }
@@ -4403,7 +4402,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-28.12";
+const APP_VERSION = "2026-12-28.13";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4468,6 +4467,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-28.13", ["Statistiques : le total des points de la saison est maintenant dans un encadré vert."]],
   ["2026-12-28.12", ["Calendrier pour choisir une date (ajouter un match, aiguisage, paiements, pause…) : toujours en français sur ordinateur, même si Chrome ou Windows est en anglais."]],
   ["2026-12-28.11", ["Aide : les joueurs voient seulement ce qui les concerne. La section de l’administrateur n’est plus dans l’app ; elle vient de la feuille Google, seulement avec le code admin."]],
   ["2026-12-28.10", ["Nouveau lien « Aide » au bas de la page : comment utiliser l’app, question par question."]],
