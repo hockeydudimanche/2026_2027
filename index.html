@@ -159,6 +159,7 @@ body.dragging .tip{display:none!important}
 .slot.on{border-style:solid;font-weight:700}
 .luW .slot.on{background:#fff}
 .luB .slot.on{background:#000;color:#fff}
+.slot.me{box-shadow:0 0 0 3px var(--blue)}
 .slot.sel{outline:3px solid #1B4FA0;outline-offset:1px}
 .slot.over{outline:3px dashed #1B4FA0}
 .slot.absent{color:#C8102E;text-decoration:line-through}
@@ -664,6 +665,7 @@ body.invmode header,body.invmode .tabs{display:none}
 .chip{font:500 .9rem Barlow,sans-serif;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 12px;min-height:38px;cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--redbg);border-color:var(--red);color:var(--red);text-decoration:line-through}
 .chip{position:relative}
+.chip.me{box-shadow:0 0 0 2.5px var(--blue)}
 /* Gris pâle par défaut ; blanc ou noir une fois placé dans une équipe */
 .chips .chip{background:var(--chipbg);border-color:var(--chipbd)}
 .chips .chip.placedW{background:#fff;color:#151515}
@@ -1777,13 +1779,14 @@ function renderLU(){
   const date = selDate();
   const l = luOf(date), arch = luArchived(date), locked = luLocked(date);
   if(locked) pendingSlot = null;
+  const meK = who() ? keyOfName(who()) : null;   // mon nom ressort avec un contour bleu dans l’alignement
   ["W","B"].forEach(t => {
     const el = document.getElementById("lu" + t);
     const groups = GROUPS.map(g => {
       const row = g.pos.map(ps => {
         const pos = g.id + ps, v = l[t][pos] || "";
         const sel = pendingSlot && pendingSlot.team === t && pendingSlot.pos === pos;
-        return `<button class="slot${v ? " on" : ""}${sel ? " sel" : ""}${v && valAbsent(date, v) ? " absent" : ""}" data-act="slot" data-team="${t}" data-pos="${pos}" data-val="${esc(v)}" draggable="${locked ? "false" : "true"}"${locked ? ' tabindex="-1" aria-disabled="true"' : ""} aria-label="${TEAMS_LU[t]}, ${g.name} ${ps} : ${v ? esc(valFull(v)) : "vide"}"><span class="ps">${ps}</span>${v ? esc(valShort(v)) : "—"}</button>`;
+        return `<button class="slot${v ? " on" : ""}${v && meK && v === meK ? " me" : ""}${sel ? " sel" : ""}${v && valAbsent(date, v) ? " absent" : ""}" data-act="slot" data-team="${t}" data-pos="${pos}" data-val="${esc(v)}" draggable="${locked ? "false" : "true"}"${locked ? ' tabindex="-1" aria-disabled="true"' : ""} aria-label="${TEAMS_LU[t]}, ${g.name} ${ps} : ${v ? esc(valFull(v)) : "vide"}"><span class="ps">${ps}</span>${v ? esc(valShort(v)) : "—"}</button>`;
       }).join("");
       const pick = (pendingSlot && pendingSlot.team === t && pendingSlot.pos.startsWith(g.id)) ? pickerHtml(date, t, pendingSlot.pos) : "";
       return `<div class="lugrp"><h3>${g.name}</h3><div class="lurow${g.id.startsWith("D") ? " d" : ""}${g.id === "G1" ? " g" : ""}">${row}</div>${pick}</div>`;
@@ -2441,6 +2444,7 @@ function renderCal(){
 
   const wrap = document.getElementById("cal");
   const arch = document.getElementById("arch");
+  const meK = who() ? keyOfName(who()) : null;   // mon nom ressort avec un contour bleu (l’ordre reste alphabétique pour tous)
   wrap.innerHTML = ""; arch.innerHTML = "";
   const numOf = {}; let rn = 0;
   GAMES.forEach(g => { if(g[1]===0) numOf[g[0]] = ++rn; });
@@ -2482,7 +2486,7 @@ function renderCal(){
       </div>
       <div class="chips">
         ${ALLK.map(k=>{ const a = isAbsK(date,k), r = reasonK(date,k), isP = k.startsWith("p:"), at = placedAt(date,k);
-          return `<button class="chip${isP ? " mine" : ""}${at ? " placed" + at.t : ""}" data-date="${date}" data-k="${esc(k)}"${a || at ? "" : ` draggable="true" data-dv="${esc(k)}"`}${at ? ` title="${esc(at.label)}"` : ""} aria-pressed="${a}" aria-label="${esc(kFull(k))} ${a?'absent':'présent'} le ${fmtDate(date)}${a && r ? '. Raison : ' + esc(r) : ''}">${esc(valShort(k))}${isGoalie(k) ? " (G)" : ""}${isP ? tipFor(date, +k.slice(2)) : tipForN(date, k)}</button>`; }).join("")}
+          return `<button class="chip${isP ? " mine" : ""}${k === meK ? " me" : ""}${at ? " placed" + at.t : ""}" data-date="${date}" data-k="${esc(k)}"${a || at ? "" : ` draggable="true" data-dv="${esc(k)}"`}${at ? ` title="${esc(at.label)}"` : ""} aria-pressed="${a}" aria-label="${esc(kFull(k))} ${a?'absent':'présent'} le ${fmtDate(date)}${a && r ? '. Raison : ' + esc(r) : ''}">${esc(valShort(k))}${isGoalie(k) ? " (G)" : ""}${isP ? tipFor(date, +k.slice(2)) : tipForN(date, k)}</button>`; }).join("")}
       </div>${archInfoHtml(date, "p")}${pendingDenied && pendingDenied.date===date ? `<div class="confirm pinfo"><strong class="pname">${esc(kFull(pendingDenied.k))}${isGoalie(pendingDenied.k) ? " (G)" : ""}</strong>${isAbsK(date, pendingDenied.k) ? `<div class="pabs">Absent ce match${reasonK(date, pendingDenied.k) ? ` · Raison : ${esc(reasonK(date, pendingDenied.k))}` : ""}</div>` : ""}${statLine(pendingDenied.k.startsWith("p:") ? +pendingDenied.k.slice(2) : pendingDenied.k)}<div class="pnote">${pausedOn(pendingDenied.k, date) ? `${esc(kFull(pendingDenied.k))} est en pause${pauseOf(pendingDenied.k).to ? ` jusqu’au ${esc(dayMonth(toDate(pauseOf(pendingDenied.k).to)))}` : ""}. Seul l’administrateur peut changer la pause, dans l’onglet Joueurs.` : `Seul ${esc(kFull(pendingDenied.k))} ou l’administrateur peut changer sa présence.`}</div><div class="cbtns"><button class="cbtn" data-date="${date}" data-act="deny-ok">OK</button></div></div>` : ""}${pendingAbsent && pendingAbsent.date===date ? `<div class="reason"><span>Absence de ${esc(kFull(pendingAbsent.k))}</span>${statLine(pendingAbsent.k.startsWith("p:") ? +pendingAbsent.k.slice(2) : pendingAbsent.k)}<div class="rchips" role="group" aria-label="Raison de l’absence (facultatif)">${REASONS.map(r=>`<button type="button" class="rchip" data-act="rpick" data-r="${r}" aria-pressed="false">${r}</button>`).join("")}</div><textarea class="rtxt" rows="2" maxlength="150" placeholder="Précise la raison" aria-label="Autre raison" hidden></textarea><div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="abs-yes">Marquer absent</button><button class="cbtn" data-date="${date}" data-act="abs-no">Annuler</button></div></div>` : ""}${pendingPresent && pendingPresent.date===date ? `<div class="confirm"><span>${reasonK(date,pendingPresent.k) ? `Raison : ${esc(reasonK(date,pendingPresent.k))}<br>` : ""}Remettre ${esc(kFull(pendingPresent.k))} présent ?</span>${statLine(pendingPresent.k.startsWith("p:") ? +pendingPresent.k.slice(2) : pendingPresent.k)}<div class="cbtns"><button class="cbtn yes" data-date="${date}" data-act="pres-yes">Oui, présent</button><button class="cbtn" data-date="${date}" data-act="pres-no">Non</button></div></div>` : ""}
       <div class="subs">
         <div class="subhead"><span class="sht">${subs.length > 1 ? "Remplaçants confirmés" : subs.length === 1 ? "Remplaçant confirmé" : "Remplaçants"}</span>${subs.length && effD(date) >= t && !isCancelled(date) ? `<button class="invbtn" data-share="${date}"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="18" cy="5" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4" stroke="currentColor" stroke-width="2"/></svg>Partager au remplaçant</button>` : ""}</div>
@@ -4408,7 +4412,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-29.1";
+const APP_VERSION = "2026-12-29.2";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4473,6 +4477,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-29.2", ["Calendrier et Alignement : ton nom ressort avec un contour bleu. L’ordre alphabétique reste le même pour tout le monde."]],
   ["2026-12-29.1", ["Options admin : un code QR du lien de l’app, à faire scanner à l’aréna."]],
   ["2026-12-28.14", ["Statistiques : les chiffres sont bien centrés dans leur colonne (les flèches ▲▼ restent), et le total des points est aligné sur la même ligne que les buts et les passes."]],
   ["2026-12-28.13", ["Statistiques : le total des points de la saison est maintenant dans un encadré vert."]],
