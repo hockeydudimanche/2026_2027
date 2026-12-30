@@ -479,6 +479,9 @@ body.invmode header,body.invmode .tabs{display:none}
 .shqr{text-align:center;margin-top:14px}
 .shqr .qrw{display:inline-block;background:#fff;padding:8px;border-radius:8px;line-height:0}
 .shqr .qrw svg{width:170px;height:170px}
+.adminqr .qrw svg{width:220px;height:220px}
+.adminqr .qrlbl{font-weight:600;margin-bottom:8px}
+.adminqr .shnote{max-width:340px;margin:8px auto 0;font-size:.85rem;line-height:1.4}
 .shnote{font-size:.85rem;color:var(--muted);margin-top:6px}
 #invite{max-width:480px;margin:0 auto;padding:8px 0 30px}
 .invh{text-align:center;border-bottom:3px solid var(--red);padding-bottom:10px;margin-bottom:14px}
@@ -2552,9 +2555,10 @@ function renderFoot(force){
     const hasOld = !!ls.get(K.oldPlayers) && !ls.get(K.imported);
     const share = location.origin + location.pathname + "?s=" + encodeURIComponent(syncUrl());
     box.innerHTML = `<div class="panel"><h2>Lien pour les joueurs</h2>
-      <p>Envoie ce lien aux joueurs. En l’ouvrant, leur téléphone se connecte automatiquement à la feuille.</p>
+      <p>Envoie ce lien aux joueurs réguliers.</p>
       <input class="field" id="shareLink" readonly value="${esc(share)}">
-      <button class="btn" id="copyLink">Copier le lien</button> <span class="hint" id="copyMsg"></span></div>
+      <button class="btn" id="copyLink">Copier le lien</button> <span class="hint" id="copyMsg"></span>
+      ${`<div class="shqr adminqr"><div class="qrlbl">Ou le joueur peut scanner ce code QR</div><div class="qrw">${qrSvg(share)}</div><div class="shnote">Joueurs réguliers seulement</div></div>`}</div>
       ${hasOld ? `<div class="panel"><h2>Anciennes données de cet appareil</h2>
       <p>Cet appareil contient des paiements et absences entrés avant la synchronisation. Tu peux les envoyer dans la feuille. Attention : ça remplace ce qui s’y trouve déjà.</p>
       <button class="btn" id="importGo">${importArmed ? "Toucher encore pour confirmer" : "Envoyer ces données"}</button></div>` : ""}
@@ -4404,7 +4408,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-28.14";
+const APP_VERSION = "2026-12-29.1";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4469,6 +4473,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-29.1", ["Options admin : un code QR du lien de l’app, à faire scanner à l’aréna."]],
   ["2026-12-28.14", ["Statistiques : les chiffres sont bien centrés dans leur colonne (les flèches ▲▼ restent), et le total des points est aligné sur la même ligne que les buts et les passes."]],
   ["2026-12-28.13", ["Statistiques : le total des points de la saison est maintenant dans un encadré vert."]],
   ["2026-12-28.12", ["Calendrier pour choisir une date (ajouter un match, aiguisage, paiements, pause…) : toujours en français sur ordinateur, même si Chrome ou Windows est en anglais."]],
