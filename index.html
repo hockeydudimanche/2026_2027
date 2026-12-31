@@ -2626,15 +2626,26 @@ function busyTyping(){
   return !!pendingAbsent || !!pendingSlot || !!pendingEdit || (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA"));
 }
 let sendGen = 0; // augmente à chaque changement envoyé
+// Le script envoie les paiements seulement avec le code admin
+const getUrl = () => syncUrl() + "?action=get" + (adminCode() ? "&code=" + encodeURIComponent(adminCode()) : "") + "&t=" + Date.now();
+// Sortie du mode admin : enlever aussi les paiements de la copie gardée sur l’appareil
+function forgetPay(){
+  D.players = blankData().players; delete D.payN;
+  ["subPaid","subPrice","xPrice","xPaid","xGames"].forEach(k => { delete D.cal[k]; });
+  if(D.settings && D.settings.prices) D.settings.prices = typeof D.settings.prices.sub === "number" ? {sub: D.settings.prices.sub} : {};
+  ls.set(K.cache, JSON.stringify(D)); sendGen++;
+}
 async function refresh(){
   if(!syncUrl() || saving) return;
   const gen = sendGen;
   try{
-    const r = await fetch(syncUrl() + "?action=get&t=" + Date.now());
+    const r = await fetch(getUrl());
     const j = await r.json();
     if(!j.ok) throw new Error(j.error || "Réponse invalide");
     // Un changement a été fait pendant le chargement : ces données sont déjà périmées, on les ignore
     if(saving || gen !== sendGen) return;
+    // Code admin changé dans la feuille : quitter le mode admin au lieu d’afficher des paiements vides
+    if(j.admin === false && adminCode()){ ls.del(K.code); ls.del("hockey-help-adm"); flash = {text:"Le code administrateur n’est plus valide. Reconnecte-toi.", until: Date.now() + 8000}; }
     setData(j.data); offline = false; markSynced();
     if(busyTyping()){ deferred = true; renderSync(); } else render();
   }catch(e){ offline = true; renderSync(); }
@@ -3022,7 +3033,7 @@ document.getElementById("adminMenu").addEventListener("toggle", () => {
   if(document.getElementById("adminMenu").open) setTimeout(() => { const c = document.getElementById("codeIn"); if(c && c.offsetParent) c.focus(); }, 30);
 });
 document.getElementById("quickOut").addEventListener("click", () => {
-  ls.del(K.code); ls.del("hockey-help-adm"); document.getElementById("adminMenu").removeAttribute("open");
+  ls.del(K.code); ls.del("hockey-help-adm"); forgetPay(); document.getElementById("adminMenu").removeAttribute("open");
   showTab("calendrier"); render(); renderFoot(true);
 });
 // Entrée dans la case du code = Valider
@@ -3040,7 +3051,7 @@ document.getElementById("adminBox").addEventListener("click", async e => {
     try{
       const r = await fetch(syncUrl() + "?action=check&code=" + encodeURIComponent(code) + "&t=" + Date.now());
       const j = await r.json();
-      if(j.admin){ ls.set(K.code, code); ls.set(K.verified, who()); render(); renderFoot(true); }
+      if(j.admin){ ls.set(K.code, code); ls.set(K.verified, who()); sendGen++; await refresh(); render(); renderFoot(true); }
       else msg.textContent = "Code invalide.";
     }catch(err){ msg.textContent = "Pas de connexion."; }
   } else if(b.id === "copyLink"){
@@ -3066,7 +3077,7 @@ document.getElementById("adminBox").addEventListener("click", async e => {
     send({type:"settings", installOnly:true, installBan:on}, on ? "Bannière Installer l’application activée" : "Bannière Installer l’application désactivée");
     renderFoot(true); renderInstall();
   } else if(b.id === "adminOut"){
-    ls.del(K.code); ls.del("hockey-help-adm"); document.getElementById("adminMenu").removeAttribute("open"); showTab("calendrier"); render(); renderFoot(true);
+    ls.del(K.code); ls.del("hockey-help-adm"); forgetPay(); document.getElementById("adminMenu").removeAttribute("open"); showTab("calendrier"); render(); renderFoot(true);
   }
 });
 
@@ -4331,7 +4342,7 @@ function start(){
     { let n = document.getElementById("whoRemoved"); if(!n){ n = document.createElement("p"); n.id = "whoRemoved"; n.className = "hint whorm"; const wl = document.getElementById("whoList"); wl.parentNode.insertBefore(n, wl); }
       n.hidden = !rm; n.textContent = "Ton accès au site a été retiré par l’administrateur. Si c’est une erreur, contacte-le."; }
     // Nouvel appareil : aller chercher la liste à jour (joueurs ajoutés par l’admin)
-    fetch(syncUrl() + "?action=get&t=" + Date.now()).then(r => r.json()).then(j => {
+    fetch(getUrl()).then(r => r.json()).then(j => {
       if(!j.ok || who()) return; setData(j.data);
       document.getElementById("whoList").innerHTML = ALLK.map(k => `<button class="btn" data-who="${esc(kFull(k))}">${esc(kFull(k))}${isGoalie(k) ? " (G)" : ""}</button>`).join("");
     }).catch(() => {});
@@ -4391,7 +4402,7 @@ async function whoCodeGo(){
     const j = await r.json();
     if(!j.admin){ msg.textContent = "Code invalide."; return; }
     ls.set(K.who, lockName); ls.set(K.verified, lockName); ls.set(K.code, code);
-    start();
+    sendGen++; await refresh(); start();
   }catch(err){ msg.textContent = "Pas de connexion."; }
 }
 document.getElementById("whoCodeGo").addEventListener("click", whoCodeGo);
@@ -4416,7 +4427,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-30.1";
+const APP_VERSION = "2026-12-30.2";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4481,6 +4492,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-30.2", ["Confidentialité : les données de paiement sont maintenant envoyées seulement à l’administrateur."]],
   ["2026-12-30.1", ["Onglets : « Joueurs » est maintenant avant « Remplaçants »."]],
   ["2026-12-29.4", ["Log (téléphone) : les Connexions sont maintenant en haut, suivies du Journal."]],
   ["2026-12-29.3", ["Log : le Journal et les Connexions défilent chacun dans leur propre boîte. Plus besoin de descendre toute la page pour voir les Connexions."]],
