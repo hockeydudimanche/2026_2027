@@ -779,6 +779,24 @@ header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}
 .bub .bw{display:block;font-size:.75rem;font-weight:700;opacity:.75;margin-bottom:2px;white-space:normal}
 .bub.pl{align-self:flex-start;background:#fff;color:#1a1a1a;border:1px solid var(--line);border-bottom-left-radius:4px}
 .bub.ad{align-self:flex-end;background:#1B4FA0;color:#fff;border-bottom-right-radius:4px}
+/* Contacter l’administrateur : mes messages envoyés */
+#ctMine{margin-top:16px;border-top:2px solid var(--line);padding-top:12px}
+#ctMine h3{font:800 1.15rem "Barlow Condensed",sans-serif;margin:0 0 6px}
+#ctMine details{border:1px solid var(--line);border-radius:10px;padding:0 10px;margin-bottom:8px}
+#ctMine summary{position:relative;cursor:pointer;padding:9px 22px 9px 0;font-weight:600;list-style:none}
+#ctMine summary::after{content:"▾";position:absolute;right:2px;top:9px;color:var(--blue)}
+#ctMine details[open] summary::after{content:"▴"}
+#ctMine summary::-webkit-details-marker{display:none}
+#ctMine .sd{display:block}
+#ctMine .conv{margin:0 0 10px}
+/* Crochets : 1 = envoyé, 2 = lu */
+.tk{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:3px;font-size:.75rem;font-weight:600;line-height:1;white-space:normal}
+.tk svg{flex-shrink:0}
+.bub.ad .tk{color:#C9D8EE}
+.bub.ad .tk.on{color:#8BE3FF}
+.bub.pl .tk.on{color:#1B4FA0}
+.sd .tk{display:inline-flex;margin:2px 0 0;font-size:.85rem;color:var(--muted)}
+.sd .tk.on{color:var(--blue)}
 .mhead{flex-wrap:wrap;gap:6px}
 .mtools{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-left:auto}
 @media (max-width:600px){.mtools{width:100%;flex-wrap:nowrap;justify-content:flex-end}.mtools .refbtn{padding:4px 8px!important;font-size:.82rem!important;white-space:nowrap}}
@@ -987,6 +1005,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       <p class="shnote" id="ctStatus" aria-live="polite"></p>
       <button class="shbtn pri" data-ct="send">Envoyer</button>
       <button class="shbtn" data-ct="close">Annuler</button>
+      <div id="ctMine" hidden aria-live="polite"></div>
     </div>
   </div>
   <div class="ov" id="shareOv" hidden role="dialog" aria-modal="true" aria-labelledby="shTitle"></div>
@@ -3761,9 +3780,37 @@ function openContact(thread){
   document.getElementById("ctNameWrap").hidden = !!who(); document.getElementById("ctName").value = ""; document.getElementById("ctName").hidden = true;
   document.getElementById("ctNameSel").innerHTML = `<option value="">Choisis ton nom…</option>` + ALLK.map(kFull).filter(n => !isProtected(n)).map(n => `<option>${esc(n)}</option>`).join("");
   document.getElementById("contactOv").hidden = false;
+  mineData = []; mineOpen.clear(); renderMine(); loadMine();
+  clearInterval(mineTimer); mineTimer = setInterval(loadMine, 30000);
   document.getElementById("ctSubject").focus();
 }
+// Mes messages : ce que le joueur a envoyé de cet appareil, avec un crochet (envoyé) ou deux (lu par l’administrateur)
+let mineData = [], mineOpen = new Set(), mineTimer = null;
+function renderMine(){
+  const box = document.getElementById("ctMine"), T = {};
+  mineData.forEach(m => { (T[thr(m)] = T[thr(m)] || []).push(m); });
+  const list = Object.values(T).map(r => r.sort((a, b) => String(a.date).localeCompare(String(b.date))))
+    .sort((a, b) => String(b[b.length-1].date).localeCompare(String(a[a.length-1].date)));
+  box.hidden = !list.length;
+  box.innerHTML = list.length ? `<h3>Mes messages</h3>` + list.map(r => {
+    const sent = r.filter(x => x.message), l = sent[sent.length-1], on = l.read || !!l.answer;
+    return `<details data-th="${esc(thr(r[0]))}"${mineOpen.has(thr(r[0])) ? " open" : ""}><summary>${esc(r[0].subject.replace(/^re\s*:\s*/i, ""))}<span class="sd">${tick(on, (on ? "Lu" : "Envoyé") + " · " + shortWhen(l.date))}</span></summary>${convHtml(r, "", true)}</details>`;
+  }).join("") : "";
+}
+// Renvoie true si le script connaît cette fonction (Code.gs 2026-12-31.2 et plus)
+async function loadMine(){
+  if(!who() || isAdmin() || !syncUrl()) return false;
+  const w = who();
+  try{
+    const r = await fetch(syncUrl() + "?action=mine&who=" + encodeURIComponent(w) + "&dev=" + encodeURIComponent(devId()) + "&t=" + Date.now());
+    const j = await r.json();
+    if(!j.ok || !Array.isArray(j.mine) || who() !== w) return false;
+    mineData = j.mine; renderMine(); return true;
+  }catch(e){ return false; }
+}
+document.getElementById("ctMine").addEventListener("toggle", e => { const t = e.target.dataset && e.target.dataset.th; if(t) e.target.open ? mineOpen.add(t) : mineOpen.delete(t); }, true);
 function closeContact(){
+  clearInterval(mineTimer);
   document.getElementById("contactOv").hidden = true;
   if(ctFocus && ctFocus.isConnected) ctFocus.focus();
 }
@@ -3788,8 +3835,12 @@ document.getElementById("contactOv").addEventListener("click", async e => {
     const j = await r.json();
     if(!j.ok){ st.textContent = j.error || "Envoi impossible."; b.disabled = false; return; }
     document.getElementById("ctSubject").value = ""; document.getElementById("ctMsg").value = "";
-    st.textContent = "Message envoyé. Merci !";
-    setTimeout(closeContact, 1400);
+    st.textContent = "Message envoyé. Merci !"; ctThread = null;
+    // Montrer le message envoyé avec son crochet ; sinon (ancien script), fermer comme avant
+    if(await loadMine() && mineData.length){
+      const t = thr(mineData.filter(x => x.message).sort((a, b) => String(b.date).localeCompare(String(a.date)))[0]);
+      mineOpen.add(t); renderMine(); document.getElementById("ctMine").scrollIntoView({block:"nearest"});
+    } else setTimeout(closeContact, 1400);
   }catch(err){ st.textContent = "Pas de connexion. Réessaie plus tard."; }
   b.disabled = false;
 });
@@ -3932,16 +3983,28 @@ let msgReplyOpen = null, msgDraft = {}, myReplies = [], replyPoll = 0;
 const thr = m => m.thread || m.id;
 function threadRows(t){ return msgData.filter(x => thr(x) === t).sort((a, b) => String(a.date).localeCompare(String(b.date))); }
 function shortWhen(iso){ const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("fr-CA", {weekday:"short", day:"numeric", month:"short"}) + ", " + fmtTime(d); }
+// Crochets comme dans les textos : un = envoyé, deux = lu
+function tick(on, txt){
+  return `<span class="tk${on ? " on" : ""}"><svg viewBox="0 0 ${on ? 22 : 16} 12" width="${on ? 20 : 15}" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6.5l4 4L14 1.5"/>${on ? `<path d="M10.5 9.5l1 1L20 1.5"/>` : ""}</svg>${esc(txt)}</span>`;
+}
 // Discussion complète : messages du joueur à gauche, réponses de l’administrateur à droite
 function convHtml(rows, playerName, mine){
-  return `<div class="conv">` + rows.map(x => (x.message ? `<div class="bub pl"><span class="bw">${esc(mine ? "Toi" : playerName)} · ${esc(shortWhen(x.date))}</span>${esc(x.message)}</div>` : "") +
-    (x.answer ? `<div class="bub ad"><span class="bw">${mine ? "Administrateur" : "Toi"} · ${esc(shortWhen(x.answerDate))}</span>${esc(x.answer)}</div>` : "")).join("") + `</div>`;
+  return `<div class="conv">` + rows.map(x => (x.message ? `<div class="bub pl"><span class="bw">${esc(mine ? "Toi" : playerName)} · ${esc(shortWhen(x.date))}</span>${esc(x.message)}${mine ? tick(x.read !== false || x.answer, x.read !== false || x.answer ? "Lu" : "Envoyé") : ""}</div>` : "") +
+    (x.answer ? `<div class="bub ad"><span class="bw">${mine ? "Administrateur" : "Toi"} · ${esc(shortWhen(x.answerDate))}</span>${esc(x.answer)}${mine ? "" : tick(x.answerSeen, x.answerSeen ? "Lu" : "Envoyé")}</div>` : "")).join("") + `</div>`;
 }
 function answerBlock(m){
   if(msgReplyOpen === m.id) return `<div class="rform"><label class="ctlbl" for="rtxt-${esc(m.id)}">Ta réponse à ${esc(m.who)}</label><textarea class="ctin rtxtA" id="rtxt-${esc(m.id)}" data-id="${esc(m.id)}" rows="4" maxlength="1500">${esc(msgDraft[m.id] != null ? msgDraft[m.id] : "")}</textarea>
     <div class="rbtns"><button class="bkbtn" data-rp="cancel">Annuler</button><button class="addbtn" data-rp="send" data-id="${esc(m.id)}">Envoyer la réponse</button></div><p class="hint rmsg" aria-live="polite" style="margin:4px 0 0"></p></div>`;
   if(false) return `<div class="ansbox"><span class="anshead">Ta réponse · ${esc(msgWhen(m.answerDate).replace("Envoyé", "envoyée"))}</span><div class="ansbody">${esc(m.answer)}</div><span class="ansseen">${m.answerSeen ? "✓ Lue par " + esc(m.who) : "Pas encore lue par " + esc(m.who)}</span></div>`;
   return "";
+}
+// Marquer lus tous les messages non lus d’une discussion
+function readThread(t){
+  const l = msgData.filter(x => thr(x) === t && !x.read);
+  l.forEach(x => { x.read = true; });
+  // Un envoi après l’autre ; seule la dernière réponse met l’écran à jour (sinon la carte réapparaîtrait un instant)
+  l.reduce((p, x, i) => p.then(() => i === l.length - 1 ? msgPost({action:"msgRead", id: x.id, read:true})
+    : fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"msgRead", id: x.id, read:true, who: who(), code: adminCode() || ""})}).catch(() => {})), Promise.resolve());
 }
 async function sendAnswer(id){
   const ta = document.getElementById("rtxt-" + id), txt = ta ? ta.value.trim() : "";
@@ -3953,7 +4016,7 @@ async function sendAnswer(id){
     const j = await r.json();
     if(!j.ok){ if(st) st.textContent = j.error || "Envoi impossible."; return; }
     msgReplyOpen = null; delete msgDraft[id]; const mm = msgData.find(x => x.id === id); msgOpen.add(mm ? thr(mm) : id);
-    msgData = j.messages || msgData; renderMsgAlert();
+    msgData = j.messages || msgData; if(mm) readThread(thr(mm)); renderMsgAlert();
   }catch(e){ if(st) st.textContent = "Pas de connexion. Réessaie plus tard."; }
 }
 document.addEventListener("input", e => { if(e.target.classList && e.target.classList.contains("rtxtA")) msgDraft[e.target.dataset.id] = e.target.value; });
@@ -3986,7 +4049,7 @@ function renderMsgArch(){
     return `<div class="seenrow">
       <span class="sn">${esc(first.subject.replace(/^re\s*:\s*/i, ""))}</span>
       <span class="sd"><b>${esc(first.who)}</b> · ${n} message${n > 1 ? "s" : ""} · dernier : ${esc(shortWhen(last.answerDate || last.date))}</span>
-      ${last.answer ? `<span class="sd">${last.answerSeen ? "✓ Ta dernière réponse a été lue" : "Ta dernière réponse n’a pas encore été lue"}</span>` : ""}
+      ${last.answer ? `<span class="sd">${tick(last.answerSeen, last.answerSeen ? "Ton dernier message a été lu" : "Ton dernier message est envoyé, pas encore lu")}</span>` : ""}
       ${open || msgReplyOpen === last.id ? convHtml(rows, first.who, false) + (last.reply ? `<span class="sd">Pour répondre : ${replyLink(last.reply)}</span>` : "") : ""}
       ${msgReplyOpen === last.id ? answerBlock(last) : ""}
       ${msgDelAsk === last.id ? `<div class="confirm" style="margin-top:6px"><span>Supprimer toute la discussion ?</span><div class="cbtns"><button class="cbtn yes" data-mx="delyes" data-id="${esc(last.id)}">Oui, supprimer</button><button class="cbtn" data-mx="delno">Non</button></div></div>` :
@@ -4163,11 +4226,13 @@ function renderMsgAlert(){
     return;
   }
   const unread = msgData.filter(m => !m.read);
+  // Une seule carte par discussion : le message non lu le plus récent (la discussion complète s’ouvre dedans)
+  const cards = Object.values(unread.reduce((o, m) => { const c = o[thr(m)]; if(!c || String(m.date) > String(c.date)) o[thr(m)] = m; return o; }, {}));
   box.hidden = !unread.length;
   setBadge("t-messages", unread.length, unread.length > 1 ? "messages non lus" : "message non lu", unread.map(m => ({g:"Messages non lus", t:`${m.who}${m.subject ? " — " + m.subject : m.message ? " — " + String(m.message).slice(0, 40) + (String(m.message).length > 40 ? "…" : "") : ""}`})));
   setAppIconBadge(unread.length);
   if(!unread.length){ box.innerHTML = ""; return; }
-  box.innerHTML = unread.map(m => `<div class="malert" role="alert">${WARN_SVG}
+  box.innerHTML = cards.map(m => `<div class="malert" role="alert">${WARN_SVG}
     <div class="mt"><b>Nouveau message de ${esc(m.who)}</b>
       <span class="mwhen">${esc(msgWhen(m.date))}</span>
       <span class="msub">Sujet : ${esc(m.subject)}</span>
@@ -4230,8 +4295,8 @@ document.getElementById("msgAlert").addEventListener("click", async e => {
   const b = e.target.closest("[data-ma]"); if(!b) return;
   const id = b.dataset.id;
   if(b.dataset.ma === "toggle"){ msgOpen.has(id) ? msgOpen.delete(id) : msgOpen.add(id); renderMsgAlert(); return; }
-  const m = msgData.find(x => x.id === id); if(m) m.read = true; msgOpen.delete(id); renderMsgAlert();
-  msgPost({action:"msgRead", id, read:true});
+  const m = msgData.find(x => x.id === id); msgOpen.delete(id);
+  if(m) readThread(thr(m)); renderMsgAlert();
 });
 /* ---------- Vue calendrier de la saison (grille par mois) ---------- */
 function renderMonthCal(){
@@ -4427,7 +4492,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-30.2";
+const APP_VERSION = "2026-12-31.1";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4492,6 +4557,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2026-12-31.1", ["Messages : comme dans les textos, un crochet quand le message est envoyé et deux crochets quand il a été lu.", "Contacter l’administrateur : tes messages envoyés et les réponses restent visibles au bas de la fenêtre."]],
   ["2026-12-30.2", ["Confidentialité : les données de paiement sont maintenant envoyées seulement à l’administrateur."]],
   ["2026-12-30.1", ["Onglets : « Joueurs » est maintenant avant « Remplaçants »."]],
   ["2026-12-29.4", ["Log (téléphone) : les Connexions sont maintenant en haut, suivies du Journal."]],
