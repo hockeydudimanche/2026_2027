@@ -295,6 +295,21 @@ input[type="date"]::-webkit-datetime-edit-day-field:focus,input[type="date"]::-w
 .fpfoot{display:flex;justify-content:space-between;margin-top:6px}
 .fplink{border:0;background:none;color:var(--blue);font:600 .85rem Barlow,sans-serif;cursor:pointer;padding:4px 6px}
 .fplink:disabled{opacity:.35;cursor:default}
+/* Téléphone : calendrier au centre de l’écran, on confirme avec OK */
+.fpback{position:fixed;inset:0;z-index:199;background:rgba(0,0,0,.55);touch-action:none}
+.frpick.big{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(350px,calc(100vw - 32px));max-height:calc(100dvh - 24px);overflow:auto;border-radius:28px;padding:20px 20px 12px;border:0}
+.fplbl{font-size:.9rem;color:var(--muted)}
+.fpbig{font:500 2rem/1.2 Barlow,sans-serif;margin:10px 0 14px}
+.frpick.big .fphead{margin-bottom:4px}
+.frpick.big .fpttl{font:600 1.05rem Barlow,sans-serif;order:-1;margin-right:auto}
+.frpick.big .fpnav{width:46px;height:46px;border-radius:50%}
+.frpick.big .fpgrid{gap:2px 0;justify-items:center;grid-auto-rows:44px;align-items:center;min-height:318px;align-content:start}
+.frpick.big .fpdh{font-size:.95rem;font-weight:500;color:var(--ink)}
+.frpick.big .fpd{width:42px;height:42px;border-radius:50%;font:400 1rem Barlow,sans-serif}
+.frpick.big .fpd.sel{font-weight:700}
+.frpick.big .fplink{font-size:1.05rem;min-height:46px;padding:6px 12px}
+.frpick.big .fpfoot span{flex:1}
+@media (max-height:560px){.frpick.big .fpbig,.fplbl{display:none}}
 .privwho{margin-top:12px!important;font-size:.85rem;color:var(--muted)}
 .robadge{font:600 .85rem Barlow,sans-serif;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:4px 10px;white-space:nowrap}
 .game.ro .chips .chip{cursor:pointer}
@@ -3552,8 +3567,10 @@ document.getElementById("joueurs").addEventListener("input", e => {
 });
 // Champ de date : un clic n’importe où ouvre le calendrier, toujours en français
 // (le calendrier du navigateur suit la langue de Chrome ou de Windows : il pouvait s’afficher en anglais).
-// Souris : notre calendrier français. Doigt (téléphone) : le calendrier du téléphone, déjà dans sa langue.
-let fpInput = null, fpY = 0, fpM = 0;
+// Souris ou doigt : toujours notre calendrier français. Au doigt, le champ passe en lecture seule pour que
+// le téléphone n’ouvre pas son propre calendrier (il suivrait la langue du téléphone).
+let fpInput = null, fpY = 0, fpM = 0, fpBig = false, fpSel = "";
+const fpTxt = d => d ? `${+d.slice(8)}${d.slice(8) === "01" ? "er" : ""} ${["janv.","févr.","mars","avr.","mai","juin","juill.","août","sept.","oct.","nov.","déc."][+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` : "Aucune date";
 const FP_MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 function fpEl(){
   let el = document.getElementById("frPick");
@@ -3567,15 +3584,17 @@ function fpEl(){
       if(b.dataset.fp === "prev"){ fpM--; if(fpM < 0){ fpM = 11; fpY--; } fpDraw(); }
       else if(b.dataset.fp === "next"){ fpM++; if(fpM > 11){ fpM = 0; fpY++; } fpDraw(); }
       else if(b.dataset.fp === "today"){ fpSet(todayStr()); }
-      else if(b.dataset.fp === "clear"){ fpSet(""); }
-      else if(b.dataset.d){ fpSet(b.dataset.d); }
+      else if(b.dataset.fp === "clear"){ if(fpBig){ fpSel = ""; fpDraw(); } else fpSet(""); }
+      else if(b.dataset.fp === "cancel"){ fpClose(); }
+      else if(b.dataset.fp === "ok"){ fpSet(fpSel); }
+      else if(b.dataset.d){ if(fpBig){ fpSel = b.dataset.d; fpDraw(); } else fpSet(b.dataset.d); }
     });
   }
   return el;
 }
 function fpDraw(){
   const el = fpEl(), i = fpInput; if(!i) return;
-  const min = i.min || "", max = i.max || "", cur = i.value, t = todayStr();
+  const min = i.min || "", max = i.max || "", cur = fpBig ? fpSel : i.value, t = todayStr();
   const pad = n => String(n).padStart(2, "0");
   const ok = d => (!min || d >= min) && (!max || d <= max);
   let cells = ["D","L","M","M","J","V","S"].map(d => `<div class="fpdh">${d}</div>`).join("");
@@ -3587,37 +3606,55 @@ function fpDraw(){
   }
   const prevOk = !min || `${fpM === 0 ? fpY - 1 : fpY}-${pad(fpM === 0 ? 12 : fpM)}-31` >= min;
   const nextOk = !max || `${fpM === 11 ? fpY + 1 : fpY}-${pad(fpM === 11 ? 1 : fpM + 2)}-01` <= max;
-  el.innerHTML = `<div class="fphead"><button type="button" class="fpnav" data-fp="prev" aria-label="Mois précédent"${prevOk ? "" : " disabled"}>‹</button><span class="fpttl">${FP_MOIS[fpM]} ${fpY}</span><button type="button" class="fpnav" data-fp="next" aria-label="Mois suivant"${nextOk ? "" : " disabled"}>›</button></div>
+  el.innerHTML = (fpBig ? `<div class="fplbl">Choisir une date</div><div class="fpbig" aria-live="polite">${fpTxt(fpSel)}</div>` : "") + `<div class="fphead"><button type="button" class="fpnav" data-fp="prev" aria-label="Mois précédent"${prevOk ? "" : " disabled"}>‹</button><span class="fpttl">${FP_MOIS[fpM]} ${fpY}</span><button type="button" class="fpnav" data-fp="next" aria-label="Mois suivant"${nextOk ? "" : " disabled"}>›</button></div>
     <div class="fpgrid">${cells}</div>
-    <div class="fpfoot"><button type="button" class="fplink" data-fp="clear">Effacer</button><button type="button" class="fplink" data-fp="today"${ok(t) ? "" : " disabled"}>Aujourd’hui</button></div>`;
+    <div class="fpfoot"><button type="button" class="fplink" data-fp="clear">Effacer</button>${fpBig ? `<span></span><button type="button" class="fplink" data-fp="cancel">Annuler</button><button type="button" class="fplink" data-fp="ok"${fpSel || i.value ? "" : " disabled"}>OK</button></div>` : `<button type="button" class="fplink" data-fp="today"${ok(t) ? "" : " disabled"}>Aujourd’hui</button></div>`}`;
 }
 function fpPlace(){
   const el = fpEl(), i = fpInput; if(!i || el.hidden) return;
+  if(fpBig) return;
   const r = i.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
   let x = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
   let y = r.bottom + 4; if(y + h > window.innerHeight - 8 && r.top - h - 4 > 8) y = r.top - h - 4;
   el.style.left = x + "px"; el.style.top = y + "px";
 }
 function fpOpen(i){
-  fpInput = i;
+  fpInput = i; fpBig = !!i.dataset.fp; fpSel = i.value;
+  let bk = document.getElementById("fpBack");
+  if(!bk){ bk = document.createElement("div"); bk.id = "fpBack"; bk.className = "fpback"; document.body.appendChild(bk); bk.addEventListener("click", fpClose); }
+  bk.hidden = !fpBig; fpEl().classList.toggle("big", fpBig);
   const base = i.value || (i.max && todayStr() > i.max ? i.max : i.min && todayStr() < i.min ? i.min : todayStr());
   fpY = +base.slice(0, 4); fpM = +base.slice(5, 7) - 1;
   const el = fpEl(); el.hidden = false; fpDraw(); fpPlace();
 }
-function fpClose(){ const el = document.getElementById("frPick"); if(el) el.hidden = true; fpInput = null; }
+function fpClose(){ const el = document.getElementById("frPick"); if(el) el.hidden = true; const bk = document.getElementById("fpBack"); if(bk) bk.hidden = true; fpInput = null; }
 function fpSet(v){
   const i = fpInput; fpClose(); if(!i) return;
   if(i.value !== v){ i.value = v; i.dispatchEvent(new Event("input", {bubbles:true})); i.dispatchEvent(new Event("change", {bubbles:true})); }
 }
 document.addEventListener("mousedown", e => {
   const pk = document.getElementById("frPick");
-  if(pk && !pk.hidden && !pk.contains(e.target) && e.target !== fpInput) fpClose();
+  if(pk && !pk.hidden && !pk.contains(e.target) && e.target !== fpInput && e.target.id !== "fpBack") fpClose();
   if(e.button !== 0) return;
   const i = e.target.closest && e.target.closest('input[type="date"]');
-  if(!i || i.disabled || i.readOnly) return;
+  if(!i || i.disabled || (i.readOnly && !i.dataset.fp)) return;
   e.preventDefault();   // pas de focus : aucune partie de la date (année, mois, jour) n’est surlignée
+  if(i.dataset.fp) return;   // au doigt : ouvert par le « click » plus bas
   if(fpInput === i){ fpClose(); return; }
   fpOpen(i);
+});
+document.addEventListener("pointerdown", e => {
+  if(e.pointerType !== "touch" && e.pointerType !== "pen") return;
+  const pk = document.getElementById("frPick"), i = e.target.closest && e.target.closest('input[type="date"]');
+  if(i && !i.disabled && !i.readOnly){ i.readOnly = true; i.dataset.fp = "1"; }
+  if(pk && !pk.hidden && !pk.contains(e.target) && i !== fpInput && e.target.id !== "fpBack") fpClose();
+}, true);
+document.addEventListener("click", e => {
+  const i = e.target.closest && e.target.closest('input[type="date"]'); if(!i) return;
+  const touch = window.matchMedia("(pointer:coarse)").matches;
+  if(!touch && !i.dataset.fp) return;
+  e.preventDefault();   // pas de calendrier du téléphone
+  if(!i.disabled && fpInput !== i){ i.readOnly = true; i.dataset.fp = "1"; fpOpen(i); }
 });
 document.addEventListener("keydown", e => { if(e.key === "Escape" && fpInput){ fpClose(); } });
 window.addEventListener("resize", () => fpPlace());
@@ -4494,7 +4531,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2027-01-01.2";
+const APP_VERSION = "2027-01-01.3";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4559,6 +4596,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2027-01-01.3", ["Téléphone : le calendrier pour choisir une date (dernier aiguisage, etc.) est maintenant toujours en français, même si le téléphone est en anglais."]],
   ["2027-01-01.2", ["Parties jouées : l’année est ajoutée à la mention « compté depuis le 22 déc. 2026 »."]],
   ["2027-01-01.1", ["Parties jouées : une mention « compté depuis le 22 déc. » pour les joueurs dont les parties sont comptées seulement depuis cette date."]],
   ["2026-12-31.1", ["Messages : comme dans les textos, un crochet quand le message est envoyé et deux crochets quand il a été lu.", "Contacter l’administrateur : tes messages envoyés et les réponses restent visibles au bas de la fenêtre."]],
