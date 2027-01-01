@@ -1725,7 +1725,7 @@ const LEAGUE_START = "2026-12-22";
 const toK = x => typeof x === "number" ? "p:" + x : x;
 const tracked = (k, date) => k.startsWith("p:") || date >= (sinceOf(k) && sinceOf(k) > LEAGUE_START ? sinceOf(k) : LEAGUE_START);
 // Joueurs de la ligue : leurs parties sont comptées seulement depuis LEAGUE_START (les 5 joueurs d’origine : depuis le début)
-const countNote = i => { const k = toK(i), sn = sinceOf(k); if(k.startsWith("p:") || (sn && sn > LEAGUE_START)) return ""; const d = toDate(LEAGUE_START); return `compté depuis le ${d.toLocaleDateString("fr-CA", {day:"numeric", month:"short"})}`; };
+const countNote = i => { const k = toK(i), sn = sinceOf(k); if(k.startsWith("p:") || (sn && sn > LEAGUE_START)) return ""; const d = toDate(LEAGUE_START); return `compté depuis le ${d.toLocaleDateString("fr-CA", {day:"numeric", month:"short", year:"numeric"})}`; };
 function bonusGames(i){
   const k = toK(i);
   const t = todayStr();
@@ -4494,7 +4494,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2027-01-01.1";
+const APP_VERSION = "2027-01-01.2";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4559,6 +4559,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2027-01-01.2", ["Parties jouées : l’année est ajoutée à la mention « compté depuis le 22 déc. 2026 »."]],
   ["2027-01-01.1", ["Parties jouées : une mention « compté depuis le 22 déc. » pour les joueurs dont les parties sont comptées seulement depuis cette date."]],
   ["2026-12-31.1", ["Messages : comme dans les textos, un crochet quand le message est envoyé et deux crochets quand il a été lu.", "Contacter l’administrateur : tes messages envoyés et les réponses restent visibles au bas de la fenêtre."]],
   ["2026-12-30.2", ["Confidentialité : les données de paiement sont maintenant envoyées seulement à l’administrateur."]],
