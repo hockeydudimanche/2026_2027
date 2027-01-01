@@ -1724,6 +1724,8 @@ const counts = g => g[1]===0 && !isCancelled(g[0]);
 const LEAGUE_START = "2026-12-22";
 const toK = x => typeof x === "number" ? "p:" + x : x;
 const tracked = (k, date) => k.startsWith("p:") || date >= (sinceOf(k) && sinceOf(k) > LEAGUE_START ? sinceOf(k) : LEAGUE_START);
+// Joueurs de la ligue : leurs parties sont comptées seulement depuis LEAGUE_START (les 5 joueurs d’origine : depuis le début)
+const countNote = i => { const k = toK(i), sn = sinceOf(k); if(k.startsWith("p:") || (sn && sn > LEAGUE_START)) return ""; const d = toDate(LEAGUE_START); return `compté depuis le ${d.toLocaleDateString("fr-CA", {day:"numeric", month:"short"})}`; };
 function bonusGames(i){
   const k = toK(i);
   const t = todayStr();
@@ -1980,7 +1982,7 @@ function tipForN(date, k){
   const s = stats(k);
   let out = `<span class="tn">${esc(kFull(k))}${isGoalie(k) ? " (G)" : ""}</span><br>`;
   if(isAbsK(date, k)) out += `<span class="tr">Raison : ${esc(reasonK(date,k) || "aucune indiquée")}</span><br>`;
-  out += `Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(k)}`;
+  out += `Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(k)}${countNote(k) ? `<br><span class="since">${countNote(k)}</span>` : ""}`;
   return `<span class="tip" aria-hidden="true">${out}</span>`;
 }
 /* ---------- Ajouter au calendrier (Google, Outlook, Teams, Apple / iCal) ---------- */
@@ -2072,7 +2074,7 @@ document.getElementById("calPop").addEventListener("click", e => {
 
 function statLine(i){
   const s = stats(i);
-  return `<div class="statline">Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(i)}</div>`;
+  return `<div class="statline">Parties jouées : ${s.played}<br>Parties manquées : ${s.absences}${bonusSummary(i)}${countNote(i) ? `<br><span class="since">${countNote(i)}</span>` : ""}</div>`;
 }
 function tipFor(date,i){
   const s = stats(i);
@@ -3496,7 +3498,7 @@ function renderPlayers(){
     const co = iceOf(k);
     const contactLn = co.tel || co.email ? `<span class="plinfo">${co.tel ? `<a href="${esc(telHref(co.tel))}">${ICO_CELL}${esc(fmtPhone(co.tel))}</a>` : ""}${co.email ? `<a href="mailto:${esc(co.email)}">${ICO_MAIL}${esc(co.email)}</a>` : ""}</span>`
       : me && !admin ? `<span class="plln">Info : <span class="plnone">(Facultatif)</span></span>` : "";
-    const playedLn = `<span class="plln">Parties jouées : <b>${s.played}</b>${sn ? ` <span class="plsince">· membre depuis le ${esc(dmy(sn))}</span>` : ""}</span>`;
+    const playedLn = `<span class="plln">Parties jouées : <b>${s.played}</b>${countNote(k) ? ` <span class="plsince">· ${countNote(k)}</span>` : ""}${sn ? ` <span class="plsince">· membre depuis le ${esc(dmy(sn))}</span>` : ""}</span>`;
     const absLn = `<span class="plln">Absences : <b>${s.absences}</b></span>`;
     const statLn = `<span class="plln plst">Stats : ${st.p ? `${st.g} but${st.g > 1 ? "s" : ""} · ${st.a} passe${st.a > 1 ? "s" : ""} · <b>${st.p} point${st.p > 1 ? "s" : ""}</b>` : `<span class="plnone">aucune entrée</span>`}</span>`;
     const sk = skateOf(k);
@@ -4492,7 +4494,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2026-12-31.1";
+const APP_VERSION = "2027-01-01.1";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4557,6 +4559,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2027-01-01.1", ["Parties jouées : une mention « compté depuis le 22 déc. » pour les joueurs dont les parties sont comptées seulement depuis cette date."]],
   ["2026-12-31.1", ["Messages : comme dans les textos, un crochet quand le message est envoyé et deux crochets quand il a été lu.", "Contacter l’administrateur : tes messages envoyés et les réponses restent visibles au bas de la fenêtre."]],
   ["2026-12-30.2", ["Confidentialité : les données de paiement sont maintenant envoyées seulement à l’administrateur."]],
   ["2026-12-30.1", ["Onglets : « Joueurs » est maintenant avant « Remplaçants »."]],
