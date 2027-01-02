@@ -99,6 +99,7 @@ h1{font:800 2.4rem/1 "Barlow Condensed",Impact,"Arial Narrow",sans-serif;margin:
 .paybtn[aria-pressed="true"]{background:var(--good);color:#fff}
 .paybtn:disabled{opacity:.4;cursor:default}
 .paydate{margin-top:10px;font-size:.95rem;font-weight:600;color:var(--good)}
+.bklost{margin:0 0 10px;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:.92rem}.bklost ol{margin:8px 0;padding:0 0 0 24px;max-height:230px;overflow:auto}.bklost li{margin:0 0 7px;overflow-wrap:anywhere}.bklost .when{color:var(--muted);font-size:.85rem}.bklost .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bklost .row .btn{box-sizing:border-box;min-height:40px;padding:6px 12px}.bklost p{margin:6px 0 0}
 .confirm{margin-top:12px;padding:12px;border-radius:8px;background:var(--redbg);color:var(--red);font-weight:600;font-size:.95rem}
 .cbtns{display:flex;gap:8px;margin-top:10px}
 .cbtn{flex:1;font:600 .95rem Barlow,sans-serif;min-height:42px;border-radius:8px;border:1px solid var(--red);background:var(--board);color:var(--red);cursor:pointer}
@@ -2651,7 +2652,7 @@ function renderFoot(force){
       <button class="btn${installOn() ? " ghost" : ""}" id="instToggle">${installOn() ? "Désactiver la bannière" : "Activer la bannière"}</button></div>
       <div class="panel"><h2>Sauvegardes</h2>
       <p>Une copie des données est gardée chaque jour où il y a un changement (les 30 dernières). Les messages, le Log et les coordonnées n’en font pas partie.</p>
-      <div id="bkBox"><button class="btn ghost" data-bkp="list">Voir les sauvegardes</button></div><p class="msg" id="bkMsg" role="status"></p></div>
+      <div id="bkBox">${bkpStart()}</div><p class="msg" id="bkMsg" role="status"></p></div>
       <div class="panel"><button class="link" id="adminOut">Quitter le mode administrateur sur cet appareil</button></div>`;
   } else {
     box.innerHTML = "";
@@ -3111,11 +3112,31 @@ document.getElementById("adminMenu").addEventListener("toggle", () => {
   if(document.getElementById("adminMenu").open) setTimeout(() => { const c = document.getElementById("codeIn"); if(c && c.offsetParent) c.focus(); }, 30);
 });
 document.getElementById("quickOut").addEventListener("click", () => {
-  ls.del(K.code); ls.del("hockey-help-adm"); forgetPay(); document.getElementById("adminMenu").removeAttribute("open");
+  bkpLost = null; ls.del(K.code); ls.del("hockey-help-adm"); forgetPay(); document.getElementById("adminMenu").removeAttribute("open");
   showTab("calendrier"); render(); renderFoot(true);
 });
 // Entrée dans la case du code = Valider
-let bkpList = [];
+let bkpList = [], bkpLost = null;
+// Lignes du Log qui ne touchent pas aux données sauvegardées (messages, coordonnées, journal)
+const BKP_SKIP = /^(Infos modifiées|Changement de nom : |Nom corrigé par|Correction de nom demandée|Message à l’administrateur|All Call|Message envoyé à|Réponse envoyée|Envoi annulé|\d+ discussions? supprimée|Journal( :| effacé))/;
+const bkpWhen = d => d.toLocaleDateString("fr-CA", {weekday:"short", day:"numeric", month:"short", year:"numeric"}) + ", " + fmtTime(d);
+async function bkpLoadLost(s){
+  const L = {id: s.id, label: bkpLbl(s), rows: [], notes: [], done: false, err: ""}, t0 = new Date(s.date).getTime();
+  try{
+    const j = await (await fetch(syncUrl() + "?action=log&code=" + encodeURIComponent(adminCode() || "") + "&t=" + Date.now())).json();
+    if(!j.ok || !Array.isArray(j.log) || isNaN(t0)) throw new Error("log");
+    const all = j.log.map(x => ({d: new Date(x[0]), who: x[1], what: x[2]})).filter(x => !isNaN(x.d)), since = all.filter(x => x.d.getTime() >= t0).reverse();
+    L.rows = since.filter(x => !BKP_SKIP.test(x.what));
+    if(since.some(x => /^Données restaurées/.test(x.what))) L.notes.push("Une restauration a déjà été faite dans cette période : les changements plus vieux qu’elle sont peut-être déjà annulés.");
+    if(since.some(x => /^Journal( :| effacé)/.test(x.what))) L.notes.push("Des lignes du Log ont été effacées depuis : la liste peut être incomplète.");
+    if(j.log.length >= 500 && all.length && all[all.length - 1].d.getTime() > t0) L.notes.push("Le Log est très long : seuls les 500 derniers événements sont lus, la liste peut être incomplète.");
+  }catch(e){ L.err = "Impossible de lire le Log : la liste des changements n’est pas disponible."; }
+  return L;
+}
+const bkpTitle = L => { const n = L.rows.length, p = n > 1 ? "s" : ""; return n ? `${n} changement${p} ${L.done ? `annulé${p}` : n > 1 ? "seront annulés" : "sera annulé"}` : `Aucun changement ${L.done ? "annulé" : "à annuler"}`; };
+const bkpText = L => ["Hockey du dimanche – changements annulés", "Sauvegarde : " + L.label, "Liste faite le " + bkpWhen(new Date()), "", ...L.rows.map((x, i) => `${i + 1}. [ ] ${bkpWhen(x.d)} – ${x.who} : ${x.what}`), ...(L.notes.length ? ["", ...L.notes.map(n => "Attention : " + n)] : [])].join("\r\n");
+const bkpLostHtml = L => `<div class="bklost">${L.err ? `<strong>${esc(L.err)}</strong>` : `<strong>${esc(bkpTitle(L))}${L.rows.length ? " :" : "."}</strong>${L.rows.length ? `<ol tabindex="0" aria-label="Changements">${L.rows.map(x => `<li><span class="when">${esc(bkpWhen(x.d))}</span><br><b>${esc(x.who)}</b> : ${esc(x.what)}</li>`).join("")}</ol>` : ""}${L.notes.map(n => `<p class="hint">⚠ ${esc(n)}</p>`).join("")}${L.rows.length ? `<div class="row"><button class="btn ghost" data-bkp="copy">Copier la liste</button><button class="btn ghost" data-bkp="save">Télécharger (.txt)</button></div>` : ""}`}</div>`;
+const bkpStart = () => (bkpLost && bkpLost.done ? bkpLostHtml(bkpLost) : "") + `<button class="btn ghost" data-bkp="list">Voir les sauvegardes</button>`;
 const bkpLbl = b => { const d = new Date(b.date); return isNaN(d) ? b.date : d.toLocaleDateString("fr-CA", {weekday:"short", day:"numeric", month:"short", year:"numeric"}) + ", " + fmtTime(d) + (b.type === "Quotidienne" ? "" : " (avant restauration)") + (b.ok ? "" : " – illisible"); };
 document.getElementById("adminBox").addEventListener("click", async e => {
   const b = e.target.closest("[data-bkp]"); if(!b || !isAdmin()) return;
@@ -3132,15 +3153,26 @@ document.getElementById("adminBox").addEventListener("click", async e => {
     }catch(err){ b.disabled = false; b.textContent = "Voir les sauvegardes"; msg.textContent = err instanceof TypeError ? "Pas de connexion." : err.message; }
   } else if(a === "ask"){
     const s = bkpList.find(x => x.id === document.getElementById("bkSel").value); if(!s) return;
-    box.innerHTML = `<div class="confirm"><span>Revenir aux données du ${esc(bkpLbl(s))} ? Tout ce qui a changé depuis sera remplacé. L’état actuel sera sauvegardé avant.</span><div class="cbtns"><button class="cbtn yes" data-bkp="yes" data-id="${esc(s.id)}">Oui, restaurer</button><button class="cbtn" data-bkp="no" data-id="${esc(s.id)}">Non</button></div></div>`;
-  } else if(a === "no") pick(b.dataset.id);
+    b.disabled = true; b.textContent = "Chargement…";
+    const L = await bkpLoadLost(s); if(!b.isConnected) return; bkpLost = L;
+    box.innerHTML = bkpLostHtml(L) + `<div class="confirm"><span>Revenir aux données du ${esc(bkpLbl(s))} ? Tout ce qui a changé depuis sera remplacé. L’état actuel sera sauvegardé avant.</span><div class="cbtns"><button class="cbtn yes" data-bkp="yes" data-id="${esc(s.id)}">Oui, restaurer</button><button class="cbtn" data-bkp="no" data-id="${esc(s.id)}">Non</button></div></div>`;
+  } else if(a === "no"){ bkpLost = null; pick(b.dataset.id); }
+  else if(a === "copy"){
+    const ok = bkpLost && await copyText(bkpText(bkpLost)); msg.style.color = ok ? "var(--good)" : ""; msg.textContent = ok ? "✓ Liste copiée. Colle-la dans tes notes ou un courriel." : "Copie impossible : utilise Télécharger.";
+  } else if(a === "save"){
+    if(!bkpLost) return;
+    const d = new Date(), l = document.createElement("a"); l.href = URL.createObjectURL(new Blob(["\ufeff" + bkpText(bkpLost)], {type:"text/plain;charset=utf-8"}));
+    l.download = `Hockey - changements annules ${logDay(d)} ${String(d.getHours()).padStart(2, "0")}h${String(d.getMinutes()).padStart(2, "0")}.txt`;
+    box.appendChild(l); l.click(); setTimeout(() => { URL.revokeObjectURL(l.href); l.remove(); }, 1000);
+    msg.style.color = "var(--good)"; msg.textContent = "✓ Liste téléchargée.";
+  }
   else if(a === "yes"){
     b.disabled = true; b.textContent = "Restauration…";
     try{
       const j = await (await fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"restore", id: b.dataset.id, who: who(), code: adminCode() || ""})})).json();
       if(!j.ok || !j.data) throw new Error(j.error || "Restauration impossible.");
       sendGen++; blocked = ""; offline = false; setData(j.data); markSynced(); render();
-      box.innerHTML = `<button class="btn ghost" data-bkp="list">Voir les sauvegardes</button>`; msg.style.color = "var(--good)"; msg.textContent = "✓ Données restaurées.";
+      if(bkpLost) bkpLost.done = true; box.innerHTML = bkpStart(); msg.style.color = "var(--good)"; msg.textContent = "✓ Données restaurées.";
     }catch(err){ pick(b.dataset.id); msg.textContent = err instanceof TypeError ? "Pas de connexion : rien n’a été restauré." : err.message; }
   }
 });
@@ -3184,7 +3216,7 @@ document.getElementById("adminBox").addEventListener("click", async e => {
     send({type:"settings", installOnly:true, installBan:on}, on ? "Bannière Installer l’application activée" : "Bannière Installer l’application désactivée");
     renderFoot(true); renderInstall();
   } else if(b.id === "adminOut"){
-    ls.del(K.code); ls.del("hockey-help-adm"); forgetPay(); document.getElementById("adminMenu").removeAttribute("open"); showTab("calendrier"); render(); renderFoot(true);
+    bkpLost = null; ls.del(K.code); ls.del("hockey-help-adm"); forgetPay(); document.getElementById("adminMenu").removeAttribute("open"); showTab("calendrier"); render(); renderFoot(true);
   }
 });
 
@@ -3463,7 +3495,7 @@ document.addEventListener("keydown", e => { if(e.key === "Escape" && !document.g
 document.addEventListener("click", e => { const b = e.target.closest("[data-rohopen]"); if(!b) return; e.preventDefault();
   const id = b.dataset.rohopen, s = id.startsWith("skr-") ? b.parentNode.querySelector(".skr") : document.getElementById(id); openRoh(s ? s.value : ""); });
 function skateRead(pre){ return {date: document.getElementById(pre + "SkD").value || "", roh: document.getElementById(pre + "SkR").value || ""}; }
-function skateSend(k, f){ const o = skateOf(k); if((o.date || "") === f.date && (o.roh || "") === f.roh) return; send({type:"skate", k, date: f.date, roh: f.roh}, `Aiguisage de ${kFull(k)} mis à jour`); }
+function skateSend(k, f){ const o = skateOf(k); if((o.date || "") === f.date && (o.roh || "") === f.roh) return; send({type:"skate", k, date: f.date, roh: f.roh}, `Aiguisage de ${kFull(k)} : ${f.date ? dmy(f.date) : "sans date"}${f.roh ? ", " + rohLbl(f.roh) : ""}`); }
 const telHref = t => "tel:" + String(t).replace(/[^0-9+]/g, "");
 let plJustAdded = null, plAddOpen = false, plAddErr = "", plAddG = false, plOffAsk = null, plOldOpen = false, plEdit = null, plEditErr = "", plPauseAsk = null;
 const dmy = d => d ? `${dayMonth(toDate(d))} ${d.slice(0,4)}` : "";
@@ -3508,7 +3540,7 @@ function plStatsSave(k){
   const x = document.activeElement; if(x && x.blur) x.blur();
   plStats = null;
   if(!Object.keys(rows).length){ render(); return; }
-  send({type:"stats", k, rows}, `Statistiques de ${kFull(k)} mises à jour`);
+  send({type:"stats", k, rows}, `Statistiques de ${kFull(k)} : ${Object.keys(rows).sort().map(d => `${dmy(d)} ${rows[d].g} B ${rows[d].a} P`).join(" ; ")}`);
 }
 function plIceSave(k){
   const g = id => document.getElementById(id).value.trim();
@@ -3799,7 +3831,8 @@ function plEditSave(k){
   plEdit = null; plEditErr = "";
   skateSend(k, skf);
   savePinfo(k, {tel, email: mail, iceName: document.getElementById("peIceN").value, iceTel: document.getElementById("peIceT").value, iceRel: document.getElementById("peIceR").value});
-  send(op, `Fiche de ${kFull(k)} modifiée`);
+  const nm = name.trim(), dt = [nm && nm !== kFull(k) ? "nom " + nm : "", g !== isGoalie(k) ? (g ? "gardien" : "pas gardien") : "", since ? "depuis le " + dmy(since) : "", op.status === "off" ? "retiré" : op.status === "active" ? "actif" : op.status === "pause" ? "en pause du " + dmy(op.pause.from) + (op.pause.to ? " au " + dmy(op.pause.to) : "") : ""].filter(Boolean).join(", ");
+  send(op, `Fiche de ${kFull(k)} modifiée${dt ? " : " + dt : ""}`);
 }
 function plSave(){
   const inp = document.getElementById("plName"); if(!inp) return;
@@ -4621,7 +4654,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2027-01-01.7";
+const APP_VERSION = "2027-01-01.8";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4686,6 +4719,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2027-01-01.8", ["Admin : avant de restaurer une sauvegarde, l’app montre les changements qui seront annulés. La liste peut être copiée ou téléchargée."]],
   ["2027-01-01.7", ["Admin : les cases et le menu ne dépassent plus (ordinateur et téléphone)."]],
   ["2027-01-01.6", ["Sauvegarde automatique des données, une fois par jour.", "Aide : si tu as choisi le mauvais nom, écris à l’administrateur et il le corrigera."]],
   ["2027-01-01.5", ["Messages (admin) : « Annuler l’envoi » sous un message que le joueur n’a pas encore lu."]],
