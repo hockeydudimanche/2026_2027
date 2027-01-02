@@ -937,7 +937,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
           <p><b>iPhone (Safari) :</b> ouvre le lien dans Safari, touche le bouton <b>Partager</b> (carré avec une flèche), puis <b>Sur l’écran d’accueil</b>.</p>
           <p>L’icône s’ouvre ensuite comme une vraie app, sans rien télécharger d’un magasin.</p></details>
         <details><summary>👋 La première fois : choisir mon nom</summary>
-          <p>Touche ton nom dans la liste. L’app s’en souviendra sur cet appareil. Si tu t’es trompé, touche <b>Changer de nom</b> en haut de la page.</p></details>
+          <p>Touche ton nom dans la liste. L’app s’en souviendra sur cet appareil. Si tu t’es trompé, touche <b>Contacter l’administrateur</b> : Eric corrigera ton nom.</p></details>
         <details><summary>❌ Me marquer absent (ou présent)</summary>
           <p>Dans <b>Calendrier</b>, touche <b>ton nom</b> sur la carte du match. Tu peux indiquer une raison si tu veux. Ton nom devient rouge et barré.</p>
           <p>Pour revenir, touche ton nom de nouveau et confirme. Plus tu avises tôt, plus c’est facile de trouver un remplaçant.</p></details>
@@ -1705,6 +1705,8 @@ const adminCode = () => ls.get(K.code);
 const ADMINS = ["Eric Marchand"];
 const canBeAdmin = () => ADMINS.includes(who());
 const isAdmin = () => canBeAdmin() && !!adminCode();
+// « Changer de nom » : seulement sur un appareil où le code admin a déjà été validé (jamais chez les joueurs)
+const canChangeWho = () => !!adminCode() || ADMINS.includes(ls.get(K.verified));
 
 const money = n => n.toLocaleString("fr-CA") + " $";
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2646,6 +2648,9 @@ function renderFoot(force){
       <div class="panel"><h2>Bannière « Installer l’application »</h2>
       <p>Propose aux joueurs d’ajouter l’application à l’écran d’accueil de leur téléphone. ${installOn() ? "<b>Activée</b> pour tous les joueurs." : "<b>Désactivée</b> : aucun joueur ne la voit."}</p>
       <button class="btn${installOn() ? " ghost" : ""}" id="instToggle">${installOn() ? "Désactiver la bannière" : "Activer la bannière"}</button></div>
+      <div class="panel"><h2>Sauvegardes</h2>
+      <p>Une copie des données est gardée chaque jour où il y a un changement (les 30 dernières). Les messages, le Log et les coordonnées n’en font pas partie.</p>
+      <div id="bkBox"><button class="btn ghost" data-bkp="list">Voir les sauvegardes</button></div><p class="msg" id="bkMsg" role="status"></p></div>
       <div class="panel"><button class="link" id="adminOut">Quitter le mode administrateur sur cet appareil</button></div>`;
   } else {
     box.innerHTML = "";
@@ -2653,14 +2658,15 @@ function renderFoot(force){
 }
 
 function render(){
-  try { syncGames(); syncRoster(); syncPrices(); renderPay(); renderPlayers(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); document.getElementById("contactWrap").hidden = isAdmin(); document.getElementById("changeWho").hidden = !adminCode(); document.getElementById("contactTopW").hidden = isAdmin(); pingSeen(); pollMsgs(); renderInstall(); }
+  try { syncGames(); syncRoster(); syncPrices(); renderPay(); renderPlayers(); renderCal(); renderLU(); renderBank(); renderTools(); renderFoot(); renderSync(); document.getElementById("contactWrap").hidden = isAdmin(); document.getElementById("changeWho").hidden = !canChangeWho(); document.getElementById("contactTopW").hidden = isAdmin(); pingSeen(); pollMsgs(); renderInstall(); }
   catch(err){ showErr(err); }
 }
-let flash = null;
+let flash = null, blocked = "";   // blocked : données illisibles dans la feuille, changements refusés par le script
 // Bandeau hors ligne : l’app reste consultable (calendrier, alignements, contacts d’urgence) avec les dernières données
 function todayStrOf(d){ return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 function renderOffBar(){
   const b = document.getElementById("offBar"); if(!b) return;
+  if(blocked){ b.hidden = false; b.innerHTML = `<b>⚠ ${esc(blocked)}</b>`; return; }
   b.hidden = !isOffline();
   if(!b.hidden) b.innerHTML = `<b>Hors ligne</b> · données du ${dataAt ? esc(dmy(todayStrOf(dataAt)) + ", " + fmtTime(dataAt)) : "dernier passage"}. Tu peux tout consulter ; les changements seront possibles dès que le réseau reviendra.`;
 }
@@ -2708,6 +2714,7 @@ async function refresh(){
   try{
     const r = await fetch(getUrl());
     const j = await r.json();
+    blocked = j.blocked ? j.error : "";
     if(!j.ok) throw new Error(j.error || "Réponse invalide");
     // Un changement a été fait pendant le chargement : ces données sont déjà périmées, on les ignore
     if(saving || gen !== sendGen) return;
@@ -2729,6 +2736,7 @@ function send(op, desc){
     try{
       const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify({op, desc, who: who(), code: adminCode() || ""})});
       const j = await r.json();
+      if(j.blocked) throw Object.assign(new Error(j.error), {blocked:true});
       saving--; offline = false; markSynced();
       // Plusieurs changements envoyés d’affilée (ex. échange de 2 joueurs) : on attend la dernière réponse,
       // sinon une réponse intermédiaire réafficherait un état à moitié fait (noms qui disparaissent puis reviennent)
@@ -2740,7 +2748,9 @@ function send(op, desc){
       // Revenir aux dernières données enregistrées : le changement n’a pas pu partir
       try{ const c = JSON.parse(ls.get(K.cache)); if(c && c.players){ D = c; syncRoster(); } }catch(err){}
       render();
-      renderSync("Pas de connexion : le changement n’a pas été enregistré. Réessaie quand le réseau reviendra.", true);
+      if(e && e.blocked) blocked = e.message;
+      renderSync(blocked ? "Le changement n’a pas été enregistré." : "Pas de connexion : le changement n’a pas été enregistré. Réessaie quand le réseau reviendra.", true);
+      if(blocked) renderOffBar();
       refresh();
     }
   });
@@ -3104,6 +3114,35 @@ document.getElementById("quickOut").addEventListener("click", () => {
   showTab("calendrier"); render(); renderFoot(true);
 });
 // Entrée dans la case du code = Valider
+let bkpList = [];
+const bkpLbl = b => { const d = new Date(b.date); return isNaN(d) ? b.date : d.toLocaleDateString("fr-CA", {weekday:"short", day:"numeric", month:"short", year:"numeric"}) + ", " + fmtTime(d) + (b.type === "Quotidienne" ? "" : " (avant restauration)") + (b.ok ? "" : " – illisible"); };
+document.getElementById("adminBox").addEventListener("click", async e => {
+  const b = e.target.closest("[data-bkp]"); if(!b || !isAdmin()) return;
+  const box = document.getElementById("bkBox"), msg = document.getElementById("bkMsg"), a = b.dataset.bkp;
+  const pick = id => { box.innerHTML = `<select class="field" id="bkSel" aria-label="Choisir une sauvegarde">${bkpList.map(x => `<option value="${esc(x.id)}"${x.ok ? "" : " disabled"}${x.id === id ? " selected" : ""}>${esc(bkpLbl(x))}</option>`).join("")}</select><button class="btn" data-bkp="ask">Restaurer…</button>`; };
+  msg.textContent = ""; msg.style.color = "";
+  if(a === "list"){
+    b.disabled = true; b.textContent = "Chargement…";
+    try{
+      const j = await (await fetch(syncUrl() + "?action=backups&code=" + encodeURIComponent(adminCode() || "") + "&t=" + Date.now())).json();
+      if(!j.ok || !Array.isArray(j.backups)) throw new Error(j.error || "Installe d’abord le nouveau Code.gs.");
+      bkpList = j.backups;
+      if(bkpList.length) pick(); else box.innerHTML = `<p style="margin:0">Aucune sauvegarde pour l’instant. La première se fera au prochain changement.</p>`;
+    }catch(err){ b.disabled = false; b.textContent = "Voir les sauvegardes"; msg.textContent = err instanceof TypeError ? "Pas de connexion." : err.message; }
+  } else if(a === "ask"){
+    const s = bkpList.find(x => x.id === document.getElementById("bkSel").value); if(!s) return;
+    box.innerHTML = `<div class="confirm"><span>Revenir aux données du ${esc(bkpLbl(s))} ? Tout ce qui a changé depuis sera remplacé. L’état actuel sera sauvegardé avant.</span><div class="cbtns"><button class="cbtn yes" data-bkp="yes" data-id="${esc(s.id)}">Oui, restaurer</button><button class="cbtn" data-bkp="no" data-id="${esc(s.id)}">Non</button></div></div>`;
+  } else if(a === "no") pick(b.dataset.id);
+  else if(a === "yes"){
+    b.disabled = true; b.textContent = "Restauration…";
+    try{
+      const j = await (await fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"restore", id: b.dataset.id, who: who(), code: adminCode() || ""})})).json();
+      if(!j.ok || !j.data) throw new Error(j.error || "Restauration impossible.");
+      sendGen++; blocked = ""; offline = false; setData(j.data); markSynced(); render();
+      box.innerHTML = `<button class="btn ghost" data-bkp="list">Voir les sauvegardes</button>`; msg.style.color = "var(--good)"; msg.textContent = "✓ Données restaurées.";
+    }catch(err){ pick(b.dataset.id); msg.textContent = err instanceof TypeError ? "Pas de connexion : rien n’a été restauré." : err.message; }
+  }
+});
 document.getElementById("adminBox").addEventListener("keydown", e => {
   if(e.key === "Enter" && e.target.id === "codeIn"){ e.preventDefault(); document.getElementById("codeGo").click(); }
 });
@@ -4581,7 +4620,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2027-01-01.5";
+const APP_VERSION = "2027-01-01.6";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4646,6 +4685,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2027-01-01.6", ["Sauvegarde automatique des données, une fois par jour.", "Aide : si tu as choisi le mauvais nom, écris à l’administrateur et il le corrigera."]],
   ["2027-01-01.5", ["Messages (admin) : « Annuler l’envoi » sous un message que le joueur n’a pas encore lu."]],
   ["2027-01-01.4", ["Calendrier : quand un match est ajouté ou déplacé, un bouton « Ajouter à mon calendrier » apparaît sur sa carte."]],
   ["2027-01-01.3", ["Téléphone : le calendrier pour choisir une date (dernier aiguisage, etc.) est maintenant toujours en français, même si le téléphone est en anglais."]],
