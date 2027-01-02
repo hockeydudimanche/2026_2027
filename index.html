@@ -809,6 +809,13 @@ header .htools.hcal .hpop{left:auto;right:0;width:min(290px,88vw);margin:0}
 #ctMine summary::-webkit-details-marker{display:none}
 #ctMine .sd{display:block}
 #ctMine .conv{margin:0 0 10px}
+/* Annuler l’envoi d’un message pas encore lu */
+.unl{align-self:flex-end;background:none;border:0;padding:4px 2px;min-height:32px;font:600 .85rem Barlow,sans-serif;color:var(--red);text-decoration:underline;cursor:pointer}
+.malert .unl{color:#A00D24}
+.sd .unl{margin-left:10px;padding:0 2px}
+.unc{align-self:flex-end;max-width:340px;margin-top:2px}
+.sd .unmsg{display:block}
+.unmsg{align-self:flex-end;color:var(--red);font-weight:600;font-size:.88rem}
 /* Crochets : 1 = envoyé, 2 = lu */
 .tk{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:3px;font-size:.75rem;font-weight:600;line-height:1;white-space:normal}
 .tk svg{flex-shrink:0}
@@ -4051,9 +4058,28 @@ function tick(on, txt){
   return `<span class="tk${on ? " on" : ""}"><svg viewBox="0 0 ${on ? 22 : 16} 12" width="${on ? 20 : 15}" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 6.5l4 4L14 1.5"/>${on ? `<path d="M10.5 9.5l1 1L20 1.5"/>` : ""}</svg>${esc(txt)}</span>`;
 }
 // Discussion complète : messages du joueur à gauche, réponses de l’administrateur à droite
+let unAsk = null, unErr = null;
+function unsendHtml(x){
+  if(!x.answer || x.answerSeen) return unErr && unErr.id === x.id ? `<span class="unmsg">${esc(unErr.t)}</span>` : "";
+  return (unErr && unErr.id === x.id ? `<span class="unmsg">${esc(unErr.t)}</span>` : "") + (unAsk === x.id
+    ? `<div class="confirm unc"><span>Annuler l’envoi de ce message ? Le joueur ne le verra pas.</span><div class="cbtns"><button class="cbtn yes" data-un="yes" data-id="${esc(x.id)}">Oui, annuler l’envoi</button><button class="cbtn" data-un="no">Non</button></div></div>`
+    : `<button type="button" class="unl" data-un="ask" data-id="${esc(x.id)}">Annuler l’envoi</button>`);
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-un]"); if(!b || !isAdmin()) return;
+  unErr = null;
+  if(b.dataset.un !== "yes"){ unAsk = b.dataset.un === "ask" ? b.dataset.id : null; renderMsgAlert(); return; }
+  const id = b.dataset.id; b.disabled = true; b.textContent = "Annulation…";
+  try{
+    const r = await fetch(syncUrl(), {method:"POST", body: JSON.stringify({action:"msgUnsend", id, who: who(), code: adminCode() || ""})}), j = await r.json();
+    if(j.messages) msgData = j.messages;
+    if(!j.ok) unErr = {id, t: j.error || "Annulation impossible."};
+  }catch(err){ unErr = {id, t:"Pas de connexion : le message n’a pas été annulé."}; }
+  unAsk = null; renderMsgAlert();
+});
 function convHtml(rows, playerName, mine){
   return `<div class="conv">` + rows.map(x => (x.message ? `<div class="bub pl"><span class="bw">${esc(mine ? "Toi" : playerName)} · ${esc(shortWhen(x.date))}</span>${esc(x.message)}${mine ? tick(x.read !== false || x.answer, x.read !== false || x.answer ? "Lu" : "Envoyé") : ""}</div>` : "") +
-    (x.answer ? `<div class="bub ad"><span class="bw">${mine ? "Administrateur" : "Toi"} · ${esc(shortWhen(x.answerDate))}</span>${esc(x.answer)}${mine ? "" : tick(x.answerSeen, x.answerSeen ? "Lu" : "Envoyé")}</div>` : "")).join("") + `</div>`;
+    (x.answer ? `<div class="bub ad"><span class="bw">${mine ? "Administrateur" : "Toi"} · ${esc(shortWhen(x.answerDate))}</span>${esc(x.answer)}${mine ? "" : tick(x.answerSeen, x.answerSeen ? "Lu" : "Envoyé")}</div>${mine ? "" : unsendHtml(x)}` : "")).join("") + `</div>`;
 }
 function answerBlock(m){
   if(msgReplyOpen === m.id) return `<div class="rform"><label class="ctlbl" for="rtxt-${esc(m.id)}">Ta réponse à ${esc(m.who)}</label><textarea class="ctin rtxtA" id="rtxt-${esc(m.id)}" data-id="${esc(m.id)}" rows="4" maxlength="1500">${esc(msgDraft[m.id] != null ? msgDraft[m.id] : "")}</textarea>
@@ -4112,7 +4138,7 @@ function renderMsgArch(){
     return `<div class="seenrow">
       <span class="sn">${esc(first.subject.replace(/^re\s*:\s*/i, ""))}</span>
       <span class="sd"><b>${esc(first.who)}</b> · ${n} message${n > 1 ? "s" : ""} · dernier : ${esc(shortWhen(last.answerDate || last.date))}</span>
-      ${last.answer ? `<span class="sd">${tick(last.answerSeen, last.answerSeen ? "Ton dernier message a été lu" : "Ton dernier message est envoyé, pas encore lu")}</span>` : ""}
+      ${last.answer ? `<span class="sd">${tick(last.answerSeen, last.answerSeen ? "Ton dernier message a été lu" : "Ton dernier message est envoyé, pas encore lu")}${open || msgReplyOpen === last.id ? "" : unsendHtml(last)}</span>` : ""}
       ${open || msgReplyOpen === last.id ? convHtml(rows, first.who, false) + (last.reply ? `<span class="sd">Pour répondre : ${replyLink(last.reply)}</span>` : "") : ""}
       ${msgReplyOpen === last.id ? answerBlock(last) : ""}
       ${msgDelAsk === last.id ? `<div class="confirm" style="margin-top:6px"><span>Supprimer toute la discussion ?</span><div class="cbtns"><button class="cbtn yes" data-mx="delyes" data-id="${esc(last.id)}">Oui, supprimer</button><button class="cbtn" data-mx="delno">Non</button></div></div>` :
@@ -4555,7 +4581,7 @@ document.getElementById("setupGo").addEventListener("click", async () => {
 // Chaque nouvelle version d’index.html a un numéro différent. À l’ouverture, au retour sur l’app
 // et toutes les 15 minutes, l’app relit index.html sur GitHub en ignorant la mémoire du navigateur.
 // Si le numéro a changé, elle se recharge toute seule (sauf si on est en train d’écrire : elle attend).
-const APP_VERSION = "2027-01-01.4";
+const APP_VERSION = "2027-01-01.5";
 let updPending = false, updChecking = false, updLast = 0;
 function busyTyping(){
   const a = document.activeElement;
@@ -4620,6 +4646,7 @@ window.addEventListener("offline", () => { offline = true; renderSync(); });
 window.addEventListener("online", () => { offline = false; renderSync(); refresh(); });
 // Nouveautés par version (la plus récente en premier) : affichées quand on touche le numéro de version
 const CHANGELOG = [
+  ["2027-01-01.5", ["Messages (admin) : « Annuler l’envoi » sous un message que le joueur n’a pas encore lu."]],
   ["2027-01-01.4", ["Calendrier : quand un match est ajouté ou déplacé, un bouton « Ajouter à mon calendrier » apparaît sur sa carte."]],
   ["2027-01-01.3", ["Téléphone : le calendrier pour choisir une date (dernier aiguisage, etc.) est maintenant toujours en français, même si le téléphone est en anglais."]],
   ["2027-01-01.2", ["Parties jouées : l’année est ajoutée à la mention « compté depuis le 22 déc. 2026 »."]],
